@@ -1,0 +1,1945 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Cadastrar Funcionários
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-11">
+
+            <!-- ================================================= -->
+            <!-- CABEÇALHO -->
+            <!-- ================================================= -->
+
+            <div class="mb-4">
+
+                <span class="badge bg-primary mb-2">
+                    Configuração Inicial
+                </span>
+
+                <h1 class="h2 fw-bold mb-2">
+                    Cadastrar funcionários
+                </h1>
+
+                <p class="text-muted mb-0">
+                    Cadastre os primeiros funcionários de
+                    <strong>{{ escola.nome }}</strong>.
+                </p>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- CREDENCIAIS -->
+            <!-- ================================================= -->
+
+            {% if credenciais %}
+
+                <div class="alert alert-success border-0 shadow-sm mb-4">
+
+                    <div class="d-flex gap-3">
+
+                        <div class="fs-2">
+                            <i class="bi bi-key-fill"></i>
+                        </div>
+
+                        <div class="flex-grow-1">
+
+                            <h2 class="h5 fw-bold">
+                                Conta criada com sucesso
+                            </h2>
+
+                            <p class="mb-3">
+                                Guarde estas credenciais e entregue-as
+                                de forma segura ao funcionário.
+                            </p>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-4">
+
+                                    <div class="small text-muted">
+                                        Funcionário
+                                    </div>
+
+                                    <strong>
+                                        {{ credenciais.nome }}
+                                    </strong>
+
+                                </div>
+
+                                <div class="col-md-4">
+
+                                    <div class="small text-muted">
+                                        Utilizador
+                                    </div>
+
+                                    <code class="fs-6">
+                                        {{ credenciais.username }}
+                                    </code>
+
+                                </div>
+
+                                <div class="col-md-4">
+
+                                    <div class="small text-muted">
+                                        Palavra-passe provisória
+                                    </div>
+
+                                    <code class="fs-6">
+                                        {{ credenciais.password }}
+                                    </code>
+
+                                </div>
+
+                            </div>
+
+                            <div class="small mt-3">
+
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+
+                                Esta palavra-passe não será apresentada
+                                novamente pelo sistema.
+
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mt-4">
+
+    <a
+        href="{{ url_for('onboarding.credenciais_funcionario') }}"
+        class="btn btn-success">
+
+        <i class="bi bi-printer me-2"></i>
+
+        Imprimir credenciais
+
+    </a>
+
+
+    <a
+        href="{{ url_for('onboarding.credenciais_funcionario') }}"
+        class="btn btn-outline-success">
+
+        <i class="bi bi-file-earmark-pdf me-2"></i>
+
+        Guardar em PDF
+
+    </a>
+
+</div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- ================================================= -->
+            <!-- PROGRESSO -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <span class="text-muted">
+                            Progresso do onboarding
+                        </span>
+
+                        <strong>
+                            {{ progresso }}%
+                        </strong>
+
+                    </div>
+
+                    <div
+                        class="progress"
+                        style="height: 10px;">
+
+                        <div
+                            class="progress-bar"
+                            style="width: {{ progresso }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- FORMULÁRIO -->
+            <!-- ================================================= -->
+
+            <form method="POST">
+
+                <input
+                    type="hidden"
+                    name="acao"
+                    value="criar">
+
+
+                <!-- ================================================= -->
+                <!-- IDENTIFICAÇÃO -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h2 class="h5 fw-bold mb-0">
+                            Identificação
+                        </h2>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Nome *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nome"
+                                    class="form-control"
+                                    maxlength="100"
+                                    value="{{ dados_funcionario.nome }}"
+                                    required>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Sobrenome *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="sobrenome"
+                                    class="form-control"
+                                    maxlength="150"
+                                    value="{{ dados_funcionario.sobrenome }}"
+                                    required>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Tipo de documento
+                                </label>
+
+                                <select
+                                    name="tipo_documento"
+                                    class="form-select">
+
+                                    <option
+                                        value="BI"
+                                        {% if dados_funcionario.tipo_documento == "BI" %}
+                                            selected
+                                        {% endif %}>
+
+                                        Bilhete de Identidade
+
+                                    </option>
+
+                                    <option
+                                        value="PASSAPORTE"
+                                        {% if dados_funcionario.tipo_documento == "PASSAPORTE" %}
+                                            selected
+                                        {% endif %}>
+
+                                        Passaporte
+
+                                    </option>
+
+                                    <option
+                                        value="OUTRO"
+                                        {% if dados_funcionario.tipo_documento == "OUTRO" %}
+                                            selected
+                                        {% endif %}>
+
+                                        Outro
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Número do documento
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="numero_documento"
+                                    class="form-control"
+                                    value="{{ dados_funcionario.numero_documento }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    NIF
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nif"
+                                    class="form-control"
+                                    value="{{ dados_funcionario.nif }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Segurança Social
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="numero_seguranca_social"
+                                    class="form-control"
+                                    value="{{ dados_funcionario.numero_seguranca_social }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Data de nascimento
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="data_nascimento"
+                                    class="form-control"
+                                    value="{{ dados_funcionario.data_nascimento }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Sexo
+                                </label>
+
+                                <select
+                                    name="sexo"
+                                    class="form-select">
+
+                                    <option value="">
+                                        Selecione...
+                                    </option>
+
+                                    <option
+                                        value="masculino"
+                                        {% if dados_funcionario.sexo == "masculino" %}
+                                            selected
+                                        {% endif %}>
+
+                                        Masculino
+
+                                    </option>
+
+                                    <option
+                                        value="feminino"
+                                        {% if dados_funcionario.sexo == "feminino" %}
+                                            selected
+                                        {% endif %}>
+
+                                        Feminino
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- CONTACTOS -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h2 class="h5 fw-bold mb-0">
+                            Contactos
+                        </h2>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    E-mail
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    class="form-control"
+                                    value="{{ dados_funcionario.email }}">
+
+                            </div>
+
+
+                            <div class="col-md-3">
+
+                                <label class="form-label fw-semibold">
+                                    Telefone
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="telefone"
+                                    class="form-control"
+                                    value="{{ dados_funcionario.telefone }}">
+
+                            </div>
+
+
+                            <div class="col-md-3">
+
+                                <label class="form-label fw-semibold">
+                                    Telefone alternativo
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="telefone_alternativo"
+                                    class="form-control"
+                                    value="{{ dados_funcionario.telefone_alternativo }}">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- LOCALIZAÇÃO -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h2 class="h5 fw-bold mb-0">
+                            Localização
+                        </h2>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    País
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="pais"
+                                    class="form-control"
+                                    value="{{ dados_funcionario.pais }}"
+                                    readonly>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Província
+                                </label>
+
+                                <select
+                                    id="provincia_id"
+                                    name="provincia_id"
+                                    class="form-select">
+
+                                    <option value="">
+                                        Selecione...
+                                    </option>
+
+                                    {% for provincia in provincias %}
+
+                                        <option
+                                            value="{{ provincia.id }}"
+                                            {% if dados_funcionario.provincia_id|string == provincia.id|string %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ provincia.nome }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Município
+                                </label>
+
+                                <select
+                                    id="municipio_id"
+                                    name="municipio_id"
+                                    data-selecionado="{{ dados_funcionario.municipio_id }}"
+                                    class="form-select">
+
+                                    <option value="">
+                                        Selecione a província
+                                    </option>
+
+                                    {% for municipio in municipios %}
+
+                                        <option
+                                            value="{{ municipio.id }}"
+                                            {% if dados_funcionario.municipio_id|string == municipio.id|string %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ municipio.nome }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label class="form-label fw-semibold">
+                                    Endereço
+                                </label>
+
+                                <textarea
+                                    name="endereco"
+                                    rows="2"
+                                    class="form-control">{{ dados_funcionario.endereco }}</textarea>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- ESTRUTURA ORGANIZACIONAL -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h2 class="h5 fw-bold mb-1">
+                            Estrutura organizacional
+                        </h2>
+
+                        <div class="small text-muted">
+                            Selecione o departamento para carregar
+                            automaticamente os cargos e funções disponíveis.
+                        </div>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="row g-3">
+
+                            <!-- DEPARTAMENTO -->
+
+                            <div class="col-md-4">
+
+                                <label
+                                    for="departamento_id"
+                                    class="form-label fw-semibold">
+
+                                    Departamento *
+
+                                </label>
+
+                                <select
+                                    id="departamento_id"
+                                    name="departamento_id"
+                                    class="form-select"
+                                    required>
+
+                                    <option value="">
+                                        Selecione...
+                                    </option>
+
+                                    {% for departamento in departamentos %}
+
+                                        <option
+                                            value="{{ departamento.id }}"
+                                            {% if dados_vinculo.departamento_id|string == departamento.id|string %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ departamento.nome }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- CARGO -->
+
+                            <div class="col-md-4">
+
+                                <label
+                                    for="cargo_id"
+                                    class="form-label fw-semibold">
+
+                                    Cargo *
+
+                                </label>
+
+                                <select
+                                    id="cargo_id"
+                                    name="cargo_id"
+                                    data-selecionado="{{ dados_vinculo.cargo_id }}"
+                                    class="form-select"
+                                    required>
+
+                                    <option value="">
+                                        Selecione primeiro o departamento
+                                    </option>
+
+                                    {% for cargo in cargos %}
+
+                                        <option
+                                            value="{{ cargo.id }}"
+                                            {% if dados_vinculo.cargo_id|string == cargo.id|string %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ cargo.nome }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- FUNÇÃO -->
+
+                            <div class="col-md-4">
+
+                                <label
+                                    for="funcao_id"
+                                    class="form-label fw-semibold">
+
+                                    Função
+
+                                </label>
+
+                                <select
+                                    id="funcao_id"
+                                    name="funcao_id"
+                                    data-selecionado="{{ dados_vinculo.funcao_id }}"
+                                    class="form-select">
+
+                                    <option value="">
+                                        Selecione primeiro o departamento
+                                    </option>
+
+                                    {% for funcao in funcoes %}
+
+                                        <option
+                                            value="{{ funcao.id }}"
+                                            {% if dados_vinculo.funcao_id|string == funcao.id|string %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ funcao.nome }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                                <div class="form-text">
+                                    A função pode ser deixada em branco
+                                    quando não for aplicável.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- VÍNCULO PROFISSIONAL -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h2 class="h5 fw-bold mb-0">
+                            Vínculo profissional
+                        </h2>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Tipo de vínculo *
+                                </label>
+
+                                <select
+                                    name="tipo_vinculo"
+                                    class="form-select"
+                                    required>
+
+                                    {% for valor, texto in [
+                                        ("contrato", "Contrato"),
+                                        ("efetivo", "Efetivo"),
+                                        ("temporario", "Temporário"),
+                                        ("prestacao_servico", "Prestação de serviço"),
+                                        ("estagio", "Estágio"),
+                                        ("outro", "Outro")
+                                    ] %}
+
+                                        <option
+                                            value="{{ valor }}"
+                                            {% if dados_vinculo.tipo_vinculo == valor %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ texto }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Número do contrato
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="numero_contrato"
+                                    class="form-control"
+                                    value="{{ dados_vinculo.numero_contrato }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Regime de trabalho
+                                </label>
+
+                                <select
+                                    name="regime_trabalho"
+                                    class="form-select">
+
+                                    {% for valor, texto in [
+                                        ("tempo_integral", "Tempo integral"),
+                                        ("tempo_parcial", "Tempo parcial"),
+                                        ("por_turno", "Por turno"),
+                                        ("horista", "Horista"),
+                                        ("outro", "Outro")
+                                    ] %}
+
+                                        <option
+                                            value="{{ valor }}"
+                                            {% if dados_vinculo.regime_trabalho == valor %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ texto }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Data de admissão *
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="data_admissao"
+                                    class="form-control"
+                                    value="{{ dados_vinculo.data_admissao }}"
+                                    required>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Data de início
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="data_inicio"
+                                    class="form-control"
+                                    value="{{ dados_vinculo.data_inicio }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Data de término
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="data_fim"
+                                    class="form-control"
+                                    value="{{ dados_vinculo.data_fim }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Período experimental até
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="periodo_experimental_ate"
+                                    class="form-control"
+                                    value="{{ dados_vinculo.periodo_experimental_ate }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Carga horária semanal
+                                </label>
+
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="0.5"
+                                    name="carga_horaria_semanal"
+                                    class="form-control"
+                                    value="{{ dados_vinculo.carga_horaria_semanal }}">
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Salário base
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        name="salario_base"
+                                        class="form-control"
+                                        value="{{ dados_vinculo.salario_base }}">
+
+                                    <span class="input-group-text">
+                                        AOA
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================================================= -->
+                <!-- ACESSO AO SISTEMA -->
+                <!-- ================================================= -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <h2 class="h5 fw-bold mb-0">
+                            Acesso ao sistema
+                        </h2>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="form-check form-switch mb-3">
+
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="criar_acesso"
+                                name="criar_acesso"
+                                value="1"
+                                {% if criar_acesso %}
+                                    checked
+                                {% endif %}>
+
+                            <label
+                                class="form-check-label fw-semibold"
+                                for="criar_acesso">
+
+                                Criar conta de acesso para este funcionário
+
+                            </label>
+
+                        </div>
+
+
+                        <div
+                            id="bloco_acesso"
+                            class="border rounded p-3 bg-light">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+
+                                    <label
+                                        for="perfil_id"
+                                        class="form-label fw-semibold">
+
+                                        Perfil
+
+                                    </label>
+
+                                    <select
+                                        id="perfil_id"
+                                        name="perfil_id"
+                                        class="form-select">
+
+                                        <option value="">
+                                            Selecione...
+                                        </option>
+
+                                        {% for perfil in perfis %}
+
+                                            <option
+                                                value="{{ perfil.id }}"
+                                                {% if perfil_id|string == perfil.id|string %}
+                                                    selected
+                                                {% endif %}>
+
+                                                {{ perfil.nome }}
+
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                    <div
+                                        id="perfil_sugerido_info"
+                                        class="form-text">
+
+                                        O perfil será sugerido automaticamente
+                                        de acordo com o cargo e a função. Pode
+                                        alterá-lo antes de cadastrar.
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="col-md-6 d-flex align-items-end">
+
+                                    <div class="small text-muted">
+
+                                        O username e a palavra-passe
+                                        provisória serão gerados
+                                        automaticamente.
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="d-flex justify-content-end mb-4">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary px-4">
+
+                        <i class="bi bi-person-plus me-2"></i>
+
+                        Cadastrar funcionário
+
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- ================================================= -->
+            <!-- FUNCIONÁRIOS CADASTRADOS -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <h2 class="h5 fw-bold mb-1">
+                        Funcionários cadastrados
+                    </h2>
+
+                    <div class="small text-muted">
+                        {{ total_ativos }} funcionário(s) ativo(s).
+                    </div>
+
+                </div>
+
+
+                {% if funcionarios %}
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle mb-0">
+
+                            <thead class="table-light">
+
+                                <tr>
+
+                                    <th>Código</th>
+                                    <th>Funcionário</th>
+                                    <th>Departamento</th>
+                                    <th>Cargo</th>
+                                    <th>Função</th>
+                                    <th>Acesso</th>
+                                    <th>Estado</th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {% for funcionario in funcionarios %}
+
+                                    <tr>
+
+                                        <td>
+                                            <code>
+                                                {{ funcionario.codigo }}
+                                            </code>
+                                        </td>
+
+
+                                        <td>
+
+                                            <div class="fw-semibold">
+                                                {{ funcionario.nome_completo }}
+                                            </div>
+
+                                            {% if funcionario.email %}
+
+                                                <div class="small text-muted">
+                                                    {{ funcionario.email }}
+                                                </div>
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        {% set vinculo = funcionario.vinculo_atual %}
+
+
+                                        <td>
+
+                                            {% if vinculo and vinculo.departamento %}
+
+                                                {{ vinculo.departamento.nome }}
+
+                                            {% else %}
+
+                                                —
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if vinculo and vinculo.cargo %}
+
+                                                {{ vinculo.cargo.nome }}
+
+                                            {% else %}
+
+                                                —
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if vinculo and vinculo.funcao %}
+
+                                                {{ vinculo.funcao.nome }}
+
+                                            {% else %}
+
+                                                —
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if funcionario.possui_acesso_sistema %}
+
+                                                <span class="badge bg-primary">
+                                                    Com acesso
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge bg-light text-dark border">
+                                                    Sem acesso
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if funcionario.estado == "ativo" %}
+
+                                                <span class="badge bg-success">
+                                                    Ativo
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge bg-secondary">
+                                                    {{ funcionario.estado|capitalize }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="card-body py-5 text-center">
+
+                        <div class="display-6 text-muted mb-3">
+                            <i class="bi bi-people"></i>
+                        </div>
+
+                        <h3 class="h5">
+                            Nenhum funcionário cadastrado
+                        </h3>
+
+                        <p class="text-muted mb-0">
+                            Utilize o formulário acima para cadastrar
+                            o primeiro funcionário.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- CONCLUIR -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="row align-items-center g-3">
+
+                        <div class="col">
+
+                            <h2 class="h5 fw-bold mb-1">
+                                Finalizar configuração inicial
+                            </h2>
+
+                            <p class="text-muted mb-0">
+
+                                Ao concluir esta etapa, o onboarding
+                                chegará a 100% e o acesso normal
+                                ao sistema será libertado.
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="col-md-auto">
+
+                            <form method="POST">
+
+                                <input
+                                    type="hidden"
+                                    name="acao"
+                                    value="concluir">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-success px-4"
+                                    {% if total_ativos == 0 %}
+                                        disabled
+                                    {% endif %}>
+
+                                    <i class="bi bi-check-circle me-2"></i>
+
+                                    Concluir configuração
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="mt-4">
+
+                <a
+                    href="{{ url_for('onboarding.dashboard') }}"
+                    class="btn btn-light">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Voltar
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const departamento =
+            document.getElementById(
+                "departamento_id"
+            );
+
+        const cargo =
+            document.getElementById(
+                "cargo_id"
+            );
+
+        const funcao =
+            document.getElementById(
+                "funcao_id"
+            );
+
+        const provincia =
+            document.getElementById(
+                "provincia_id"
+            );
+
+        const municipio =
+            document.getElementById(
+                "municipio_id"
+            );
+
+        const criarAcesso =
+            document.getElementById(
+                "criar_acesso"
+            );
+
+        const blocoAcesso =
+            document.getElementById(
+                "bloco_acesso"
+            );
+
+        const perfil =
+            document.getElementById(
+                "perfil_id"
+            );
+
+        const email =
+            document.getElementById(
+                "email"
+            );
+
+        const perfilSugeridoInfo =
+            document.getElementById(
+                "perfil_sugerido_info"
+            );
+
+
+        const urlCargos =
+            "{{ url_for('onboarding.api_cargos_departamento') }}";
+
+        const urlFuncoes =
+            "{{ url_for('onboarding.api_funcoes_departamento') }}";
+
+        const urlPerfilSugerido =
+            "{{ url_for('onboarding.api_perfil_sugerido') }}";
+
+        const urlMunicipiosModelo =
+            "{{ url_for('localizacao.listar_municipios', provincia_id=0) }}";
+
+
+        function atualizarAcesso() {
+
+            const ativo =
+                criarAcesso.checked;
+
+            blocoAcesso.style.display =
+                ativo
+                ? "block"
+                : "none";
+
+            perfil.required =
+                ativo;
+
+            email.required =
+                ativo;
+        }
+
+
+        async function carregarCargos(
+            departamentoId,
+            selecionado=null
+        ) {
+
+            cargo.disabled =
+                true;
+
+            cargo.innerHTML =
+                '<option value="">A carregar...</option>';
+
+            if (!departamentoId) {
+
+                cargo.innerHTML =
+                    '<option value="">Selecione primeiro o departamento</option>';
+
+                return;
+            }
+
+            try {
+
+                const resposta =
+                    await fetch(
+                        `${urlCargos}?departamento_id=${departamentoId}`
+                    );
+
+                const resultado =
+                    await resposta.json();
+
+                cargo.innerHTML =
+                    '<option value="">Selecione...</option>';
+
+                resultado.dados.forEach(
+                    function (item) {
+
+                        const opcao =
+                            document.createElement(
+                                "option"
+                            );
+
+                        opcao.value =
+                            item.id;
+
+                        opcao.textContent =
+                            item.nome;
+
+                        if (
+                            selecionado
+                            && String(
+                                item.id
+                            )
+                            === String(
+                                selecionado
+                            )
+                        ) {
+
+                            opcao.selected =
+                                true;
+                        }
+
+                        cargo.appendChild(
+                            opcao
+                        );
+                    }
+                );
+
+                cargo.disabled =
+                    false;
+
+                if (
+                    selecionado
+                    && !perfil.value
+                ) {
+                    sugerirPerfilAcesso();
+                }
+
+            } catch (erro) {
+
+                cargo.innerHTML =
+                    '<option value="">Erro ao carregar cargos</option>';
+            }
+        }
+
+
+        async function carregarFuncoes(
+            departamentoId,
+            selecionado=null
+        ) {
+
+            funcao.disabled =
+                true;
+
+            funcao.innerHTML =
+                '<option value="">A carregar...</option>';
+
+            if (!departamentoId) {
+
+                funcao.innerHTML =
+                    '<option value="">Selecione primeiro o departamento</option>';
+
+                return;
+            }
+
+            try {
+
+                const resposta =
+                    await fetch(
+                        `${urlFuncoes}?departamento_id=${departamentoId}`
+                    );
+
+                const resultado =
+                    await resposta.json();
+
+                funcao.innerHTML =
+                    '<option value="">Nenhuma / Não aplicável</option>';
+
+                resultado.dados.forEach(
+                    function (item) {
+
+                        const opcao =
+                            document.createElement(
+                                "option"
+                            );
+
+                        opcao.value =
+                            item.id;
+
+                        opcao.textContent =
+                            item.nome;
+
+                        if (
+                            selecionado
+                            && String(
+                                item.id
+                            )
+                            === String(
+                                selecionado
+                            )
+                        ) {
+
+                            opcao.selected =
+                                true;
+                        }
+
+                        funcao.appendChild(
+                            opcao
+                        );
+                    }
+                );
+
+                funcao.disabled =
+                    false;
+
+            } catch (erro) {
+
+                funcao.innerHTML =
+                    '<option value="">Erro ao carregar funções</option>';
+            }
+        }
+
+
+        async function sugerirPerfilAcesso() {
+
+            const cargoId =
+                cargo.value;
+
+            const funcaoId =
+                funcao.value;
+
+            if (!cargoId && !funcaoId) {
+
+                if (perfilSugeridoInfo) {
+                    perfilSugeridoInfo.textContent =
+                        "Selecione o cargo para receber uma sugestão de perfil.";
+                }
+
+                return;
+            }
+
+            try {
+
+                const parametros =
+                    new URLSearchParams();
+
+                if (cargoId) {
+                    parametros.set(
+                        "cargo_id",
+                        cargoId
+                    );
+                }
+
+                if (funcaoId) {
+                    parametros.set(
+                        "funcao_id",
+                        funcaoId
+                    );
+                }
+
+                const resposta =
+                    await fetch(
+                        `${urlPerfilSugerido}?${parametros.toString()}`,
+                        {
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        }
+                    );
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        `HTTP ${resposta.status}`
+                    );
+                }
+
+                const resultado =
+                    await resposta.json();
+
+                if (!resultado.sucesso) {
+                    throw new Error(
+                        resultado.mensagem
+                        || "Não foi possível sugerir o perfil."
+                    );
+                }
+
+                const dados =
+                    resultado.dados || {};
+
+                if (dados.perfil_id) {
+
+                    const opcaoExiste =
+                        Array.from(
+                            perfil.options
+                        ).some(
+                            function (opcao) {
+                                return (
+                                    String(opcao.value)
+                                    === String(dados.perfil_id)
+                                );
+                            }
+                        );
+
+                    if (opcaoExiste) {
+                        perfil.value =
+                            String(dados.perfil_id);
+                    }
+                }
+
+                if (perfilSugeridoInfo) {
+
+                    if (dados.perfil_nome) {
+                        perfilSugeridoInfo.textContent =
+                            `Perfil sugerido: ${dados.perfil_nome}. Pode alterá-lo antes de cadastrar.`;
+                    } else {
+                        perfilSugeridoInfo.textContent =
+                            `Sugestão prevista: ${dados.perfil_codigo || "Funcionário"}. Este perfil ainda não existe no catálogo da escola.`;
+                    }
+                }
+
+            } catch (erro) {
+
+                console.error(
+                    "Erro ao sugerir perfil:",
+                    erro
+                );
+
+                if (perfilSugeridoInfo) {
+                    perfilSugeridoInfo.textContent =
+                        "Não foi possível sugerir o perfil automaticamente. Selecione-o manualmente.";
+                }
+            }
+        }
+
+
+        async function carregarMunicipios(
+            provinciaId,
+            selecionado=null
+        ) {
+
+            municipio.disabled =
+                true;
+
+            municipio.innerHTML =
+                '<option value="">A carregar...</option>';
+
+            if (!provinciaId) {
+
+                municipio.innerHTML =
+                    '<option value="">Selecione a província</option>';
+
+                return;
+            }
+
+            try {
+
+                const urlMunicipios =
+                    urlMunicipiosModelo.replace(
+                        "/0/",
+                        `/${provinciaId}/`
+                    );
+
+                const resposta =
+                    await fetch(
+                        urlMunicipios,
+                        {
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        }
+                    );
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        `HTTP ${resposta.status}`
+                    );
+                }
+
+                const resultado =
+                    await resposta.json();
+
+                if (!resultado.sucesso) {
+                    throw new Error(
+                        resultado.mensagem
+                        || "Erro ao carregar municípios."
+                    );
+                }
+
+                municipio.innerHTML =
+                    '<option value="">Selecione...</option>';
+
+                resultado.dados.forEach(
+                    function (item) {
+
+                        const opcao =
+                            document.createElement(
+                                "option"
+                            );
+
+                        opcao.value =
+                            item.id;
+
+                        opcao.textContent =
+                            item.nome;
+
+                        if (
+                            selecionado
+                            && String(
+                                item.id
+                            )
+                            === String(
+                                selecionado
+                            )
+                        ) {
+
+                            opcao.selected =
+                                true;
+                        }
+
+                        municipio.appendChild(
+                            opcao
+                        );
+                    }
+                );
+
+                municipio.disabled =
+                    false;
+
+            } catch (erro) {
+
+                console.error(
+                    "Erro ao carregar municípios:",
+                    erro
+                );
+
+                municipio.innerHTML =
+                    '<option value="">Erro ao carregar municípios</option>';
+
+                municipio.disabled =
+                    true;
+            }
+        }
+
+
+        departamento.addEventListener(
+            "change",
+            function () {
+
+                const departamentoId =
+                    departamento.value;
+
+                perfil.value = "";
+
+                if (perfilSugeridoInfo) {
+                    perfilSugeridoInfo.textContent =
+                        "Selecione o cargo para receber uma sugestão de perfil.";
+                }
+
+                carregarCargos(
+                    departamentoId
+                );
+
+                carregarFuncoes(
+                    departamentoId
+                );
+            }
+        );
+
+
+        cargo.addEventListener(
+            "change",
+            function () {
+
+                sugerirPerfilAcesso();
+            }
+        );
+
+
+        funcao.addEventListener(
+            "change",
+            function () {
+
+                sugerirPerfilAcesso();
+            }
+        );
+
+
+        provincia.addEventListener(
+            "change",
+            function () {
+
+                carregarMunicipios(
+                    provincia.value
+                );
+            }
+        );
+
+
+        criarAcesso.addEventListener(
+            "change",
+            atualizarAcesso
+        );
+
+
+        atualizarAcesso();
+
+
+        const departamentoInicial =
+            departamento.value;
+
+        const cargoInicial =
+            cargo.dataset
+            .selecionado;
+
+        const funcaoInicial =
+            funcao.dataset
+            .selecionado;
+
+
+        if (departamentoInicial) {
+
+            carregarCargos(
+                departamentoInicial,
+                cargoInicial
+            );
+
+            carregarFuncoes(
+                departamentoInicial,
+                funcaoInicial
+            );
+        }
+
+
+        const municipioInicial =
+            municipio.dataset
+            .selecionado;
+
+        if (
+            provincia.value
+            && municipioInicial
+        ) {
+
+            carregarMunicipios(
+                provincia.value,
+                municipioInicial
+            );
+        }
+
+    }
+);
+
+</script>
+
+{% endblock %}

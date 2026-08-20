@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block titulo %}Auditoria Financeira{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Auditoria Financeira</h1>
+            <div class="text-muted">
+                Linha do tempo de pagamentos e estornos registados pela escola.
+            </div>
+        </div>
+
+        <a
+            href="{{ url_for('financeiro_escolar.dashboard') }}"
+            class="btn btn-outline-primary"
+        >
+            Dashboard
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Momento</th>
+                        <th>Evento</th>
+                        <th>Aluno</th>
+                        <th>Recibo / Pagamento</th>
+                        <th class="text-end">Valor</th>
+                        <th>Responsável</th>
+                        <th>Detalhe</th>
+                        <th class="text-end pe-4">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for evento in eventos %}
+                    {% set pagamento = evento.pagamento %}
+                    <tr>
+                        <td class="ps-4">
+                            {% if evento.momento and evento.momento.strftime %}
+                                {{ evento.momento.strftime("%d/%m/%Y %H:%M") }}
+                            {% else %}
+                                {{ evento.momento or "—" }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if evento.tipo == "pagamento" %}
+                            <span class="badge bg-success">Pagamento</span>
+                            {% else %}
+                            <span class="badge bg-danger">Estorno</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ evento.aluno.nome_completo if evento.aluno else "—" }}
+                        </td>
+
+                        <td>
+                            {% if pagamento %}
+                            <code>{{ pagamento.recibo_numero or pagamento.codigo }}</code>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end fw-semibold">
+                            {% if pagamento %}
+                            {{ "{:,.2f}".format(pagamento.valor or 0) }} {{ pagamento.moeda or "AOA" }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ evento.utilizador.nome_completo if evento.utilizador else "Não identificado" }}
+                        </td>
+
+                        <td>
+                            {% if evento.tipo == "estorno" and evento.estorno %}
+                                {{ evento.estorno.motivo }}
+                            {% elif pagamento %}
+                                {{ pagamento.forma_pagamento|replace("_", " ")|title }}
+                                {% if pagamento.banco %}
+                                <div class="small text-muted">{{ pagamento.banco }}</div>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end pe-4">
+                            {% if pagamento %}
+                            <a
+                                href="{{ url_for('financeiro_escolar.recibo', pagamento_id=pagamento.id) }}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Recibo
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            Ainda não existem movimentos para auditoria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,1450 @@
+{% extends "base.html" %}
+
+{% block titulo %}Turmas e Plano Curricular{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Turmas e Plano Curricular
+            </h1>
+
+            <div class="text-muted">
+                Aplique a matriz curricular publicada à turma
+                e atribua os professores às disciplinas.
+            </div>
+        </div>
+
+        <a
+            href="{{ url_for('academico.nucleo_dashboard') }}"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-grid me-2"></i>
+            Núcleo Académico
+        </a>
+
+    </div>
+
+
+
+    {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <strong>
+                Salas da escola
+            </strong>
+
+            <span class="small text-muted">
+                {{ salas|length }} sala(s) ativa(s)
+            </span>
+        </div>
+
+        <div class="card-body">
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'academico.nucleo_criar_sala'
+                ) }}"
+            >
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-2">
+                        <label class="form-label">
+                            Código *
+                        </label>
+                        <input
+                            type="text"
+                            name="codigo"
+                            class="form-control"
+                            placeholder="Ex.: S10"
+                            maxlength="50"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">
+                            Nome *
+                        </label>
+                        <input
+                            type="text"
+                            name="nome"
+                            class="form-control"
+                            placeholder="Ex.: Sala 10"
+                            maxlength="120"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">
+                            Capacidade
+                        </label>
+                        <input
+                            type="number"
+                            name="capacidade"
+                            class="form-control"
+                            min="1"
+                            placeholder="30"
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">
+                            Bloco
+                        </label>
+                        <input
+                            type="text"
+                            name="bloco"
+                            class="form-control"
+                            placeholder="Ex.: Bloco A"
+                        >
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label">
+                            Localização
+                        </label>
+                        <input
+                            type="text"
+                            name="localizacao"
+                            class="form-control"
+                            placeholder="Ex.: 1.º piso"
+                        >
+                    </div>
+
+                    <div class="col-md-1">
+                        <button
+                            type="submit"
+                            class="btn btn-outline-primary w-100"
+                            title="Criar sala"
+                        >
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            {% if salas %}
+
+            <div class="table-responsive mt-4">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Sala</th>
+                            <th>Capacidade</th>
+                            <th>Bloco</th>
+                            <th>Localização</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for sala in salas %}
+
+                        <tr>
+                            <td class="font-monospace">
+                                {{ sala.codigo }}
+                            </td>
+
+                            <td class="fw-semibold">
+                                {{ sala.nome }}
+                            </td>
+
+                            <td>
+                                {{ sala.capacidade or "—" }}
+                            </td>
+
+                            <td>
+                                {{ sala.bloco or "—" }}
+                            </td>
+
+                            <td>
+                                {{ sala.localizacao or "—" }}
+                            </td>
+
+                            <td class="text-end">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#editarSala{{ sala.id }}"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                    Editar
+                                </button>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'academico.nucleo_arquivar_sala',
+                                        sala_id=sala.id
+                                    ) }}"
+                                    class="d-inline"
+                                    onsubmit="return confirm(
+                                        'Arquivar esta sala? Ela deixará de estar disponível para novas turmas.'
+                                    );"
+                                >
+                                    <button
+                                        class="btn btn-sm btn-outline-danger"
+                                    >
+                                        <i class="bi bi-archive"></i>
+                                        Arquivar
+                                    </button>
+                                </form>
+
+                            </td>
+                        </tr>
+
+                        <tr class="collapse" id="editarSala{{ sala.id }}">
+                            <td colspan="6" class="bg-light">
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'academico.nucleo_editar_sala',
+                                        sala_id=sala.id
+                                    ) }}"
+                                    class="row g-3 align-items-end p-2"
+                                >
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">
+                                            Código
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="codigo"
+                                            class="form-control"
+                                            value="{{ sala.codigo }}"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">
+                                            Nome
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="nome"
+                                            class="form-control"
+                                            value="{{ sala.nome }}"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">
+                                            Capacidade
+                                        </label>
+                                        <input
+                                            type="number"
+                                            name="capacidade"
+                                            min="1"
+                                            class="form-control"
+                                            value="{{ sala.capacidade or '' }}"
+                                        >
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">
+                                            Bloco
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="bloco"
+                                            class="form-control"
+                                            value="{{ sala.bloco or '' }}"
+                                        >
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">
+                                            Localização
+                                        </label>
+                                        <input
+                                            type="text"
+                                            name="localizacao"
+                                            class="form-control"
+                                            value="{{ sala.localizacao or '' }}"
+                                        >
+                                    </div>
+
+                                    <div class="col-md-1">
+                                        <button
+                                            class="btn btn-primary w-100"
+                                            title="Guardar"
+                                        >
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </div>
+
+                                </form>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="small text-muted mt-3">
+                Crie pelo menos uma sala antes de criar
+                turmas com alocação física.
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <strong>
+                Nova turma
+            </strong>
+        </div>
+
+        <div class="card-body">
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'academico.nucleo_criar_turma'
+                ) }}"
+                id="formNovaTurma"
+            >
+
+                <div class="row g-3">
+
+                    <div class="col-lg-6">
+
+                        <label class="form-label">
+                            Oferta de Classe *
+                        </label>
+
+                        <select
+                            name="oferta_classe_id"
+                            id="novaTurmaOferta"
+                            class="form-select"
+                            required
+                        >
+
+                            <option value="">
+                                Selecione...
+                            </option>
+
+                            {% for oferta in ofertas_classes %}
+
+                            <option
+                                value="{{ oferta.id }}"
+                                data-ano="{{ oferta.ano_letivo.nome }}"
+                                data-classe="{{ oferta.classe.nome }}"
+                                data-oferta="{{ oferta.nome }}"
+                            >
+                                {{ oferta.ano_letivo.nome }}
+                                — {{ oferta.nome }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="form-text">
+                            O ano letivo e a classe serão herdados
+                            automaticamente desta oferta.
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-lg-3">
+
+                        <label class="form-label">
+                            Ano letivo
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novaTurmaAno"
+                            class="form-control"
+                            value="—"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div class="col-lg-3">
+
+                        <label class="form-label">
+                            Classe
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novaTurmaClasse"
+                            class="form-control"
+                            value="—"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Código *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="codigo"
+                            class="form-control"
+                            placeholder="Ex.: 10-CB-A"
+                            maxlength="50"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-8">
+
+                        <label class="form-label">
+                            Nome da turma *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="nome"
+                            class="form-control"
+                            placeholder="Ex.: 10.ª Classe A"
+                            maxlength="120"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Turno
+                        </label>
+
+                        <select
+                            name="turno"
+                            class="form-select"
+                        >
+                            <option value="">
+                                Não definido
+                            </option>
+                            <option value="manha">
+                                Manhã
+                            </option>
+                            <option value="tarde">
+                                Tarde
+                            </option>
+                            <option value="noite">
+                                Noite
+                            </option>
+                            <option value="integral">
+                                Integral
+                            </option>
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Sala
+                        </label>
+
+                        <select
+                            name="sala_id"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Sem sala definida
+                            </option>
+
+                            {% for sala in salas %}
+
+                            <option
+                                value="{{ sala.id }}"
+                                data-capacidade="{{ sala.capacidade or '' }}"
+                            >
+                                {{ sala.nome }}
+                                {% if sala.capacidade %}
+                                — {{ sala.capacidade }} lugares
+                                {% endif %}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="form-text">
+                            A disponibilidade real é validada
+                            pelo ano letivo e turno ao guardar.
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-2">
+
+                        <label class="form-label">
+                            Capacidade
+                        </label>
+
+                        <input
+                            type="number"
+                            name="capacidade"
+                            class="form-control"
+                            min="1"
+                            placeholder="30"
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Diretor de Turma
+                        </label>
+
+                        <select
+                            name="diretor_turma_id"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Não definido
+                            </option>
+
+                            {% for professor in professores %}
+
+                            <option value="{{ professor.id }}">
+                                {{ professor.nome_completo }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-10">
+
+                        <label class="form-label">
+                            Descrição
+                        </label>
+
+                        <input
+                            type="text"
+                            name="descricao"
+                            class="form-control"
+                            maxlength="255"
+                            placeholder="Opcional"
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-2">
+
+                        <label class="form-label">
+                            Ordem
+                        </label>
+
+                        <input
+                            type="number"
+                            name="ordem"
+                            class="form-control"
+                            value="0"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="d-flex justify-content-end mt-4">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Criar turma
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="alert alert-info border-0 shadow-sm mb-4">
+
+        <i class="bi bi-diagram-3 me-2"></i>
+
+        Fluxo oficial:
+
+        <strong>
+            Turma → Oferta de Classe → Matriz publicada
+            → Disciplinas automáticas → Professores
+        </strong>.
+
+        As disciplinas da turma não são selecionadas manualmente.
+
+    </div>
+
+
+    {% if turmas %}
+
+        {% for turma in turmas %}
+
+        {% set oferta_turma = ofertas_por_turma.get(turma.id) %}
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div
+                class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+            >
+
+                <div>
+
+                    <div class="fw-bold fs-5">
+                        {{ turma.nome }}
+                    </div>
+
+                    <div class="small text-muted">
+                        {{ turma.codigo }}
+                        · {{ turma.ano_letivo.nome }}
+                        · {{ turma.classe.nome }}
+                        {% if turma.turno %}
+                        · {{ turma.turno|capitalize }}
+                        {% endif %}
+                        {% if turma.sala_obj %}
+                        · {{ turma.sala_obj.nome }}
+                        {% endif %}
+                    </div>
+
+                </div>
+
+
+                {% if oferta_turma %}
+
+                <span class="badge bg-success">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Plano aplicado
+                </span>
+
+                {% else %}
+
+                <span class="badge bg-warning text-dark">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    Sem plano curricular
+                </span>
+
+                {% endif %}
+
+                {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+                <div class="d-flex gap-2">
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#editarTurma{{ turma.id }}"
+                    >
+                        <i class="bi bi-pencil me-1"></i>
+                        Editar
+                    </button>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'academico.nucleo_arquivar_turma',
+                            turma_id=turma.id
+                        ) }}"
+                        onsubmit="return confirm(
+                            'Arquivar esta turma? O plano e as disciplinas operacionais também serão encerrados, preservando o histórico.'
+                        );"
+                    >
+                        <button
+                            class="btn btn-sm btn-outline-danger"
+                        >
+                            <i class="bi bi-archive me-1"></i>
+                            Arquivar
+                        </button>
+                    </form>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+            <div
+                class="collapse border-top"
+                id="editarTurma{{ turma.id }}"
+            >
+
+                <div class="card-body bg-light">
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'academico.nucleo_editar_turma',
+                            turma_id=turma.id
+                        ) }}"
+                    >
+
+                        <div class="row g-3">
+
+                            <div class="col-md-3">
+                                <label class="form-label">
+                                    Código
+                                </label>
+                                <input
+                                    type="text"
+                                    name="codigo"
+                                    class="form-control"
+                                    value="{{ turma.codigo }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label">
+                                    Nome
+                                </label>
+                                <input
+                                    type="text"
+                                    name="nome"
+                                    class="form-control"
+                                    value="{{ turma.nome }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label">
+                                    Ano letivo
+                                </label>
+                                <input
+                                    class="form-control"
+                                    value="{{ turma.ano_letivo.nome }}"
+                                    readonly
+                                >
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label">
+                                    Classe
+                                </label>
+                                <input
+                                    class="form-control"
+                                    value="{{ turma.classe.nome }}"
+                                    readonly
+                                >
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">
+                                    Turno
+                                </label>
+                                <select
+                                    name="turno"
+                                    class="form-select"
+                                >
+                                    <option value="">
+                                        Não definido
+                                    </option>
+                                    <option value="manha" {% if turma.turno == "manha" %}selected{% endif %}>
+                                        Manhã
+                                    </option>
+                                    <option value="tarde" {% if turma.turno == "tarde" %}selected{% endif %}>
+                                        Tarde
+                                    </option>
+                                    <option value="noite" {% if turma.turno == "noite" %}selected{% endif %}>
+                                        Noite
+                                    </option>
+                                    <option value="integral" {% if turma.turno == "integral" %}selected{% endif %}>
+                                        Integral
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">
+                                    Sala
+                                </label>
+                                <select
+                                    name="sala_id"
+                                    class="form-select"
+                                >
+                                    <option value="">
+                                        Sem sala definida
+                                    </option>
+
+                                    {% for sala in salas %}
+                                    <option
+                                        value="{{ sala.id }}"
+                                        {% if turma.sala_id == sala.id %}selected{% endif %}
+                                    >
+                                        {{ sala.nome }}
+                                        {% if sala.capacidade %}
+                                        — {{ sala.capacidade }} lugares
+                                        {% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label">
+                                    Capacidade
+                                </label>
+                                <input
+                                    type="number"
+                                    name="capacidade"
+                                    min="1"
+                                    class="form-control"
+                                    value="{{ turma.capacidade or '' }}"
+                                >
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    Diretor de Turma
+                                </label>
+                                <select
+                                    name="diretor_turma_id"
+                                    class="form-select"
+                                >
+                                    <option value="">
+                                        Não definido
+                                    </option>
+
+                                    {% for professor in professores %}
+                                    <option
+                                        value="{{ professor.id }}"
+                                        {% if turma.diretor_turma_id == professor.id %}selected{% endif %}
+                                    >
+                                        {{ professor.nome_completo }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-md-10">
+                                <label class="form-label">
+                                    Descrição
+                                </label>
+                                <input
+                                    type="text"
+                                    name="descricao"
+                                    class="form-control"
+                                    value="{{ turma.descricao or '' }}"
+                                >
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label">
+                                    Ordem
+                                </label>
+                                <input
+                                    type="number"
+                                    name="ordem"
+                                    class="form-control"
+                                    value="{{ turma.ordem or 0 }}"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-3">
+                            <button class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>
+                                Guardar alterações
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="card-body">
+
+                {% if not oferta_turma %}
+
+                <!-- ========================================= -->
+                <!-- APLICAR MATRIZ À TURMA                    -->
+                <!-- ========================================= -->
+
+                {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'academico.nucleo_sincronizar_turma',
+                        turma_id=turma.id
+                    ) }}"
+                    class="form-sincronizar-turma"
+                    data-turma="{{ turma.id }}"
+                >
+
+                    <div class="row g-3 align-items-end">
+
+                        <div class="col-lg-5">
+
+                            <label class="form-label">
+                                Oferta de Classe *
+                            </label>
+
+                            <select
+                                name="oferta_classe_id"
+                                class="form-select select-oferta"
+                                required
+                            >
+
+                                <option value="">
+                                    Selecione...
+                                </option>
+
+                                {% for oferta in ofertas_classes %}
+
+                                    {% if (
+                                        oferta.ano_letivo_id
+                                        == turma.ano_letivo_id
+                                        and oferta.classe_id
+                                        == turma.classe_id
+                                    ) %}
+
+                                    <option
+                                        value="{{ oferta.id }}"
+                                    >
+                                        {{ oferta.nome }}
+                                    </option>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            </select>
+
+                            <div class="form-text">
+                                Apenas ofertas do mesmo ano e classe
+                                desta turma são apresentadas.
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-lg-5">
+
+                            <label class="form-label">
+                                Matriz Curricular publicada *
+                            </label>
+
+                            <select
+                                name="matriz_curricular_id"
+                                class="form-select select-matriz"
+                                required
+                                disabled
+                            >
+
+                                <option value="">
+                                    Selecione primeiro a Oferta
+                                </option>
+
+                                {% for matriz in matrizes %}
+
+                                <option
+                                    value="{{ matriz.id }}"
+                                    data-oferta="{{ matriz.oferta_classe_id }}"
+                                    hidden
+                                >
+                                    {{ matriz.nome }}
+                                    {% if matriz.versao %}
+                                    — V{{ matriz.versao }}
+                                    {% endif %}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <div class="form-text">
+                                Somente matrizes publicadas da oferta.
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-lg-2">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary w-100 btn-aplicar"
+                                disabled
+                            >
+                                <i class="bi bi-arrow-repeat me-1"></i>
+                                Aplicar plano
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+                {% else %}
+
+                <div class="text-muted">
+                    Não possui permissão para aplicar
+                    o plano curricular.
+                </div>
+
+                {% endif %}
+
+
+                {% else %}
+
+                <!-- ========================================= -->
+                <!-- CONTEXTO APLICADO                         -->
+                <!-- ========================================= -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">
+                            Oferta de Classe
+                        </div>
+                        <div class="fw-semibold">
+                            {{ oferta_turma.oferta_classe.nome }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="small text-muted">
+                            Matriz Curricular
+                        </div>
+                        <div class="fw-semibold">
+                            {{ oferta_turma.matriz_curricular.nome }}
+                        </div>
+                        <div class="small text-muted">
+                            {{ oferta_turma.matriz_curricular.codigo }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="small text-muted">
+                            Disciplinas
+                        </div>
+                        <div class="fw-semibold">
+                            {{ oferta_turma.disciplinas|length }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Disciplina</th>
+                                <th>Aulas/sem.</th>
+                                <th>Min./aula</th>
+                                <th>Carga sem.</th>
+                                <th style="min-width: 280px;">
+                                    Professor
+                                </th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for item in oferta_turma.disciplinas %}
+
+                            {% if (
+                                item.estado == "ativo"
+                                and item.arquivado_em is none
+                            ) %}
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="fw-semibold">
+                                        {{ item.disciplina.nome }}
+                                    </div>
+
+                                    <div class="small text-muted">
+                                        {{ item.disciplina.codigo }}
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+                                    {{ item.aulas_semanais or "—" }}
+                                </td>
+
+
+                                <td>
+                                    {{ item.duracao_aula_minutos or "—" }}
+                                </td>
+
+
+                                <td>
+                                    {% if item.carga_horaria_semanal is not none %}
+                                        {{ item.carga_horaria_semanal }} h
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+
+                                <td>
+
+                                    {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for(
+                                            'academico.nucleo_associar_professor',
+                                            oferta_disciplina_id=item.id
+                                        ) }}"
+                                        class="d-flex gap-2"
+                                    >
+
+                                        <select
+                                            name="professor_id"
+                                            class="form-select form-select-sm"
+                                        >
+
+                                            <option value="">
+                                                Sem professor
+                                            </option>
+
+                                            {% for professor in professores %}
+
+                                            <option
+                                                value="{{ professor.id }}"
+                                                {% if item.professor_id == professor.id %}selected{% endif %}
+                                            >
+                                                {{ professor.nome_completo }}
+                                            </option>
+
+                                            {% endfor %}
+
+                                        </select>
+
+
+                                        <button
+                                            class="btn btn-sm btn-outline-primary"
+                                            title="Guardar professor"
+                                        >
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+
+                                    </form>
+
+                                    {% else %}
+
+                                        {% if item.professor %}
+                                            {{ item.professor.nome_completo }}
+                                        {% else %}
+                                            <span class="text-muted">
+                                                Não atribuído
+                                            </span>
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endif %}
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+
+    {% else %}
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body text-center py-5">
+
+            <i class="bi bi-people fs-1 text-muted"></i>
+
+            <div class="fw-semibold mt-3">
+                Nenhuma turma ativa encontrada
+            </div>
+
+            <div class="text-muted mt-1">
+                Crie primeiro as turmas académicas
+                para poder aplicar os planos curriculares.
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const novaTurmaOferta = (
+            document.getElementById(
+                "novaTurmaOferta"
+            )
+        );
+
+        const novaTurmaAno = (
+            document.getElementById(
+                "novaTurmaAno"
+            )
+        );
+
+        const novaTurmaClasse = (
+            document.getElementById(
+                "novaTurmaClasse"
+            )
+        );
+
+        if (
+            novaTurmaOferta
+            && novaTurmaAno
+            && novaTurmaClasse
+        ) {
+
+            function atualizarContextoNovaTurma() {
+
+                const option = (
+                    novaTurmaOferta.options[
+                        novaTurmaOferta.selectedIndex
+                    ]
+                );
+
+                novaTurmaAno.value = (
+                    option
+                    && option.value
+                    ? option.dataset.ano
+                    : "—"
+                );
+
+                novaTurmaClasse.value = (
+                    option
+                    && option.value
+                    ? option.dataset.classe
+                    : "—"
+                );
+
+            }
+
+            novaTurmaOferta.addEventListener(
+                "change",
+                atualizarContextoNovaTurma
+            );
+
+            atualizarContextoNovaTurma();
+
+        }
+
+
+        document.querySelectorAll(
+            ".form-sincronizar-turma"
+        ).forEach(
+            function (form) {
+
+                const oferta = (
+                    form.querySelector(
+                        ".select-oferta"
+                    )
+                );
+
+                const matriz = (
+                    form.querySelector(
+                        ".select-matriz"
+                    )
+                );
+
+                const botao = (
+                    form.querySelector(
+                        ".btn-aplicar"
+                    )
+                );
+
+
+                function atualizarMatrizes() {
+
+                    matriz.value = "";
+
+                    let quantidade = 0;
+
+                    Array.from(
+                        matriz.options
+                    ).forEach(
+                        function (
+                            option,
+                            index
+                        ) {
+
+                            if (index === 0) {
+                                return;
+                            }
+
+                            const visivel = (
+                                oferta.value
+                                && option.dataset.oferta
+                                === oferta.value
+                            );
+
+                            option.hidden = !visivel;
+
+                            if (visivel) {
+                                quantidade += 1;
+                            }
+
+                        }
+                    );
+
+                    matriz.disabled = (
+                        !oferta.value
+                        || quantidade === 0
+                    );
+
+                    if (quantidade === 0) {
+
+                        matriz.options[0]
+                            .textContent = (
+                                oferta.value
+                                ? "Nenhuma matriz publicada para esta oferta"
+                                : "Selecione primeiro a Oferta"
+                            );
+
+                    }
+                    else {
+
+                        matriz.options[0]
+                            .textContent = (
+                                "Selecione a matriz..."
+                            );
+
+                    }
+
+                    botao.disabled = true;
+
+                }
+
+
+                function atualizarBotao() {
+
+                    botao.disabled = !(
+                        oferta.value
+                        && matriz.value
+                    );
+
+                }
+
+
+                oferta.addEventListener(
+                    "change",
+                    atualizarMatrizes
+                );
+
+                matriz.addEventListener(
+                    "change",
+                    atualizarBotao
+                );
+
+                atualizarMatrizes();
+
+            }
+        );
+
+    }
+);
+</script>
+
+{% endblock %}

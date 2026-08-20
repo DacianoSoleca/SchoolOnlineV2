@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block titulo %}Nova comunidade{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="mb-4">
+        <a
+            href="{{ url_for('mensagens.grupos') }}"
+            class="small text-decoration-none"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Comunidades
+        </a>
+
+        <h1 class="h2 fw-bold mt-2 mb-1">
+            Nova comunidade
+        </h1>
+
+        <div class="text-muted">
+            Selecione o público. O sistema adicionará automaticamente
+            os utilizadores correspondentes da sua escola.
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form method="POST" id="formComunidade">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Nome da comunidade
+                            </label>
+                            <input
+                                type="text"
+                                name="nome"
+                                maxlength="180"
+                                class="form-control"
+                                placeholder="Ex.: Comunicado aos alunos da Turma A"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Área / público
+                            </label>
+
+                            <select
+                                name="publico"
+                                id="publico"
+                                class="form-select"
+                                required
+                            >
+                                <option value="">Selecione...</option>
+                                <option value="direcao">Direção e Secretaria</option>
+                                <option value="docentes">Docentes</option>
+                                <option value="turma">Alunos por turma</option>
+                            </select>
+
+                            <div class="form-text">
+                                Não é necessário selecionar pessoas uma a uma.
+                            </div>
+                        </div>
+
+                        <div class="mb-3 d-none" id="blocoTurma">
+                            <label class="form-label fw-semibold">
+                                Turma
+                            </label>
+
+                            <select
+                                name="turma_id"
+                                id="turmaId"
+                                class="form-select"
+                            >
+                                <option value="">Selecione a turma...</option>
+                                {% for turma in turmas %}
+                                <option value="{{ turma.id }}">
+                                    {{ turma.nome }}
+                                    {% if turma.ano_letivo %}
+                                        · {{ turma.ano_letivo.descricao }}
+                                    {% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            <div class="form-text">
+                                Serão incluídos apenas alunos com matrícula ativa
+                                e utilizador ativo no Portal do Aluno.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                Descrição
+                            </label>
+                            <textarea
+                                name="descricao"
+                                rows="4"
+                                maxlength="500"
+                                class="form-control"
+                                placeholder="Objetivo ou regras desta comunidade."
+                            ></textarea>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-people-fill me-2"></i>
+                                Criar comunidade
+                            </button>
+
+                            <a
+                                href="{{ url_for('mensagens.grupos') }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="rounded-3 bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width:48px;height:48px;">
+                        <i class="bi bi-people-fill fs-4"></i>
+                    </div>
+
+                    <h2 class="h5 fw-bold">
+                        Seleção automática
+                    </h2>
+
+                    <p class="text-muted small mb-3">
+                        O criador não aparece como destinatário. Ele entra
+                        automaticamente como administrador da comunidade.
+                    </p>
+
+                    <div class="small">
+                        <div class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Direção e Secretaria</div>
+                        <div class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Todos os docentes ativos</div>
+                        <div><i class="bi bi-check-circle text-success me-2"></i>Alunos da turma selecionada</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const publico = document.getElementById('publico');
+    const blocoTurma = document.getElementById('blocoTurma');
+    const turmaId = document.getElementById('turmaId');
+
+    function atualizar() {
+        const usaTurma = publico.value === 'turma';
+        blocoTurma.classList.toggle('d-none', !usaTurma);
+        turmaId.required = usaTurma;
+        if (!usaTurma) turmaId.value = '';
+    }
+
+    publico.addEventListener('change', atualizar);
+    atualizar();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block titulo %}Chamada{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <a href="{{ url_for('academico.nucleo_frequencia') }}" class="text-decoration-none">← Presenças e Faltas</a>
+            <h1 class="h2 fw-bold mt-2 mb-1">{{ aula.turma.nome }} — {{ aula.oferta_turma_disciplina.disciplina.nome }}</h1>
+            <div class="text-muted">{{ aula.data_aula.strftime('%d/%m/%Y') }} · {{ aula.hora_inicio.strftime('%H:%M') }}–{{ aula.hora_fim.strftime('%H:%M') }} · Professor: {{ aula.professor.nome_completo if aula.professor else '—' }}</div>
+        </div>
+        {% if aula.estado == 'fechada' %}<span class="badge bg-dark fs-6 p-2"><i class="bi bi-lock me-1"></i>Chamada fechada</span>{% endif %}
+    </div>
+
+    {% if not pode_editar %}<div class="alert alert-info border-0"><i class="bi bi-eye me-2"></i>Consulta somente. A chamada só pode ser alterada pelo professor responsável enquanto estiver aberta.</div>{% endif %}
+
+    <form method="POST">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between"><strong>Alunos da turma</strong><span class="text-muted small">{{ aula.frequencias|length }} aluno(s)</span></div>
+            <div class="card-body p-0">
+                {% if aula.frequencias %}<div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th class="ps-4">Aluno</th><th style="width:260px">Situação</th><th>Observação</th><th style="min-width:280px">Justificação formal</th></tr></thead>
+                    <tbody>{% for f in aula.frequencias %}<tr>
+                        <td class="ps-4"><div class="fw-semibold">{{ f.aluno.nome_completo }}</div><div class="small text-muted">{{ f.aluno.codigo }}</div></td>
+                        <td>
+                        {% if f.situacao == 'falta_justificada' %}
+                            <span class="badge bg-warning text-dark p-2">Falta justificada</span>
+                        {% else %}
+                            <select name="situacao_{{ f.id }}" class="form-select" {% if not pode_editar %}disabled{% endif %}>
+                                <option value="presente" {% if f.situacao == 'presente' %}selected{% endif %}>Presente</option>
+                                <option value="falta" {% if f.situacao == 'falta' %}selected{% endif %}>Falta</option>
+                            </select>
+                        {% endif %}
+                        </td>
+                        <td><input name="observacao_{{ f.id }}" class="form-control" value="{{ f.observacoes or '' }}" placeholder="Opcional" {% if not pode_editar or f.situacao == 'falta_justificada' %}disabled{% endif %}></td>
+                        <td>
+                          {% if f.situacao == 'falta_justificada' %}
+                            {% set j = f.justificativas|selectattr('estado','equalto','aprovada')|list|first %}
+                            <div class="small"><strong>{{ j.motivo if j else 'Justificada' }}</strong>{% if j and j.documento_referencia %}<br><span class="text-muted">Doc.: {{ j.documento_referencia }}</span>{% endif %}</div>
+                            {% if pode_justificar %}<form method="POST" action="{{ url_for('academico.nucleo_reverter_justificacao', frequencia_id=f.id) }}" class="mt-2"><input type="hidden" name="aula_id" value="{{ aula.id }}"><button class="btn btn-sm btn-outline-danger">Reverter</button></form>{% endif %}
+                          {% elif f.situacao == 'falta' and pode_justificar %}
+                            <form method="POST" action="{{ url_for('academico.nucleo_justificar_falta', frequencia_id=f.id) }}" class="row g-1">
+                              <input type="hidden" name="aula_id" value="{{ aula.id }}">
+                              <div class="col-12"><input name="motivo" class="form-control form-control-sm" placeholder="Motivo da justificação" required></div>
+                              <div class="col-8"><input name="documento_referencia" class="form-control form-control-sm" placeholder="Documento/ref. (opcional)"></div>
+                              <div class="col-4"><button class="btn btn-sm btn-outline-success w-100">Justificar</button></div>
+                            </form>
+                          {% elif f.situacao == 'falta' %}<span class="small text-muted">Aguardando Direção</span>{% else %}<span class="text-muted">—</span>{% endif %}
+                        </td>
+                    </tr>{% endfor %}</tbody>
+                </table></div>{% else %}<div class="text-center py-5 text-muted">Nenhum aluno com matrícula ativa nesta turma.</div>{% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4"><div class="card-body"><div class="row g-3">
+            <div class="col-lg-8"><label class="form-label">Conteúdo lecionado</label><textarea name="conteudo_lecionado" class="form-control" rows="3" {% if not pode_editar %}disabled{% endif %}>{{ aula.conteudo_lecionado or '' }}</textarea></div>
+            <div class="col-lg-4"><label class="form-label">Observações da aula</label><textarea name="observacoes" class="form-control" rows="3" {% if not pode_editar %}disabled{% endif %}>{{ aula.observacoes or '' }}</textarea></div>
+        </div></div></div>
+
+        {% if pode_editar %}<button class="btn btn-primary"><i class="bi bi-check-lg me-2"></i>Guardar chamada</button>{% endif %}
+    </form>
+
+    {% if pode_editar %}
+    <form method="POST" action="{{ url_for('academico.nucleo_fechar_chamada', aula_id=aula.id) }}" class="d-inline-block ms-2" onsubmit="return confirm('Fechar esta chamada? Depois do fecho não será possível alterar a frequência.');">
+        <button class="btn btn-outline-danger"><i class="bi bi-lock me-1"></i>Fechar chamada</button>
+    </form>
+    {% endif %}
+
+    {% if aula.estado == 'fechada' and pode_justificar %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h6 fw-bold">Correção de chamada fechada</h2>
+            <div class="text-muted small mb-3">A reabertura fica registada no histórico. O professor responsável deverá efetuar a correção e fechar novamente a chamada.</div>
+            <form method="POST" action="{{ url_for('academico.nucleo_reabrir_chamada', aula_id=aula.id) }}" class="row g-2 align-items-end">
+                <div class="col-lg-9"><label class="form-label">Motivo da reabertura *</label><input name="motivo" class="form-control" minlength="5" required placeholder="Ex.: correção de falta lançada por engano"></div>
+                <div class="col-lg-3"><button class="btn btn-outline-danger w-100"><i class="bi bi-unlock me-1"></i>Reabrir chamada</button></div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if aula.historico %}
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white py-3"><strong>Histórico da chamada</strong></div>
+        <div class="card-body p-0"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead class="table-light"><tr><th class="ps-4">Data/Hora</th><th>Ação</th><th>Utilizador</th><th>Estado</th><th>Motivo</th></tr></thead>
+            <tbody>{% for h in aula.historico %}<tr>
+                <td class="ps-4">{{ h.criado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ h.acao|replace('_',' ')|title }}</td>
+                <td>{{ h.utilizador.nome if h.utilizador and h.utilizador.nome else (h.utilizador.username if h.utilizador else '—') }}</td>
+                <td>{{ h.estado_anterior or '—' }} → {{ h.estado_novo or '—' }}</td>
+                <td>{{ h.motivo or '—' }}</td>
+            </tr>{% endfor %}</tbody>
+        </table></div></div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

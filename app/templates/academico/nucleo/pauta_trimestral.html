@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block titulo %}Pauta Trimestral{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Pauta Trimestral</h1>
+            <div class="text-muted">
+                Resultados consolidados por turma e período letivo.
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 no-print">
+            <a href="{{ url_for('academico.nucleo_pauta_anual') }}" class="btn btn-outline-primary">
+                <i class="bi bi-calendar3 me-2"></i>Pauta Anual
+            </a>
+            <button type="button" onclick="window.print()" class="btn btn-outline-dark">
+                <i class="bi bi-printer me-2"></i>Imprimir / PDF
+            </button>
+            <a href="{{ url_for('academico.nucleo_avaliacoes') }}" class="btn btn-outline-secondary">Avaliações e Notas</a>
+        </div>
+    </div>
+
+
+    <div class="alert alert-light border mb-4">
+        <i class="bi bi-info-circle me-2"></i>
+        A pauta é de consulta da Direção. As notas e médias são produzidas
+        pelos professores nas disciplinas que lhes estão atribuídas.
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET" class="row g-3 align-items-end">
+
+                <div class="col-lg-5">
+                    <label class="form-label">Período letivo *</label>
+                    <select
+                        name="periodo_letivo_id"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">Selecione...</option>
+                        {% for periodo in periodos %}
+                        <option
+                            value="{{ periodo.id }}"
+                            {% if filtros.periodo_letivo_id == periodo.id %}selected{% endif %}
+                        >
+                            {{ periodo.ano_letivo.nome }} — {{ periodo.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-5">
+                    <label class="form-label">Turma *</label>
+                    <select
+                        name="oferta_turma_id"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">Selecione...</option>
+                        {% for item in turmas %}
+                        <option
+                            value="{{ item.id }}"
+                            {% if filtros.oferta_turma_id == item.id %}selected{% endif %}
+                        >
+                            {{ item.ano_letivo.nome }} — {{ item.turma.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <button class="btn btn-primary w-100">
+                        <i class="bi bi-table me-2"></i>
+                        Ver pauta
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    {% if pauta %}
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="small text-muted">Ano letivo</div>
+                    <div class="fw-semibold">
+                        {{ pauta.oferta_turma.ano_letivo.nome }}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="small text-muted">Período</div>
+                    <div class="fw-semibold">{{ pauta.periodo.nome }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="small text-muted">Turma</div>
+                    <div class="fw-semibold">{{ pauta.turma.nome }}</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="small text-muted">Alunos ativos</div>
+                    <div class="fw-semibold">{{ pauta.linhas|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <strong>Resultados do período</strong>
+            <span class="small text-muted">
+                MT = Média Trimestral
+            </span>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="min-width: 220px;">Aluno</th>
+
+                            {% for disciplina in pauta.disciplinas %}
+                            <th class="text-center" style="min-width: 115px;">
+                                <div>{{ disciplina.disciplina.nome }}</div>
+                                <div class="small text-muted fw-normal">MT · Freq.</div>
+                            </th>
+                            {% endfor %}
+
+                            <th class="text-center">Pos.</th>
+                            <th class="text-center">Neg.</th>
+                            <th class="text-center">Inc.</th>
+                            <th class="text-center">Resultado</th>
+                            <th class="text-center no-print">Boletim</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for linha in pauta.linhas %}
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-semibold">
+                                    {{ linha.aluno.nome_completo }}
+                                </div>
+                                <div class="small text-muted">
+                                    {{ linha.aluno.codigo }}
+                                </div>
+                            </td>
+
+                            {% for celula in linha.celulas %}
+                            <td class="text-center">
+                                {% if celula.media is none %}
+                                    <span class="text-muted">—</span>
+                                    <div>
+                                        <span class="badge bg-secondary mt-1">
+                                            Incompleta
+                                        </span>
+                                    </div>
+                                {% elif celula.estado == 'aprovado' %}
+                                    <strong>{{ celula.media }}</strong>
+                                    <div>
+                                        <span class="badge bg-success mt-1">
+                                            Positiva
+                                        </span>
+                                    </div>
+                                {% elif celula.estado == 'reprovado' %}
+                                    <strong>{{ celula.media }}</strong>
+                                    <div>
+                                        <span class="badge bg-danger mt-1">
+                                            Negativa
+                                        </span>
+                                    </div>
+                                {% else %}
+                                    <strong>{{ celula.media }}</strong>
+                                    <div>
+                                        <span class="badge bg-secondary mt-1">
+                                            Incompleta
+                                        </span>
+                                    </div>
+                                {% endif %}
+                                {% if celula.frequencia.total %}<div class="small mt-1 {% if celula.frequencia.abaixo_minimo %}text-danger fw-bold{% else %}text-muted{% endif %}">Freq. {{ celula.frequencia.percentual }}%</div>{% endif %}
+                            </td>
+                            {% endfor %}
+
+                            <td class="text-center fw-semibold text-success">
+                                {{ linha.positivas }}
+                            </td>
+                            <td class="text-center fw-semibold text-danger">
+                                {{ linha.negativas }}
+                            </td>
+                            <td class="text-center fw-semibold text-secondary">
+                                {{ linha.incompletas }}
+                            </td>
+                            <td class="text-center">
+                                {% if linha.resultado_trimestre.codigo == 'aprovado' %}
+                                    <span class="badge bg-success">Aprovado</span>
+                                {% elif linha.resultado_trimestre.codigo == 'reprovado' %}
+                                    <span class="badge bg-danger">Reprovado</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Incompleto</span>
+                                {% endif %}
+                                <div class="small text-muted mt-1">{{ linha.resultado_trimestre.observacao }}</div>
+                            </td>
+                            <td class="text-center no-print">
+                                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('academico.nucleo_boletim_trimestral', matricula_id=linha.matricula.id, periodo_letivo_id=pauta.periodo.id) }}">
+                                    <i class="bi bi-file-earmark-text"></i> Boletim
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if not pauta.linhas %}
+            <div class="text-center py-5">
+                <i class="bi bi-people fs-1 text-muted"></i>
+                <div class="fw-semibold mt-3">
+                    Nenhum aluno ativo nesta turma
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+<style>@media print {.no-print,.sidebar,.navbar{display:none!important}.container-fluid{padding:0!important}.card{box-shadow:none!important;border:0!important}body{background:#fff!important}}</style>

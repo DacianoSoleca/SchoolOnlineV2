@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Pauta Anual{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+ <div class="d-flex justify-content-between align-items-start mb-4"><div><h1 class="h2 fw-bold mb-1">Pauta Anual</h1><div class="text-muted">Consolidação dos resultados de todos os períodos do ano letivo.</div></div><div class="d-flex gap-2 no-print"><button onclick="window.print()" class="btn btn-outline-dark"><i class="bi bi-printer me-2"></i>Imprimir / PDF</button><a href="{{ url_for('academico.nucleo_pauta_trimestral') }}" class="btn btn-outline-secondary">Pauta Trimestral</a></div></div>
+ <div class="alert alert-info">A Média Final (MF) é apresentada quando existem resultados. A situação final só é fechada quando todos os períodos configurados do ano possuem MT.</div>
+ <div class="card border-0 shadow-sm mb-4 no-print"><div class="card-body"><form method="GET" class="row g-3 align-items-end"><div class="col-lg-10"><label class="form-label">Turma *</label><select name="oferta_turma_id" class="form-select" required><option value="">Selecione...</option>{% for t in turmas %}<option value="{{ t.id }}" {% if filtros.oferta_turma_id==t.id %}selected{% endif %}>{{ t.ano_letivo.nome }} — {{ t.turma.nome }}</option>{% endfor %}</select></div><div class="col-lg-2"><button class="btn btn-primary w-100">Gerar pauta</button></div></form></div></div>
+ {% if pauta %}<div class="mb-3"><strong>{{ escola.nome }}</strong> · {{ pauta.oferta_turma.ano_letivo.nome }} · {{ pauta.turma.nome }}</div>
+ <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-bordered table-sm align-middle mb-0"><thead class="table-light">
+ <tr><th rowspan="2">Aluno</th>{% for d in pauta.disciplinas %}<th class="text-center" colspan="{{ pauta.periodos|length + 2 }}">{{ d.disciplina.nome }}</th>{% endfor %}<th rowspan="2" class="text-center align-middle">Resultado Final</th></tr>
+ <tr>{% for d in pauta.disciplinas %}{% for p in pauta.periodos %}<th class="text-center">{{ p.nome }}</th>{% endfor %}<th class="text-center">MF</th><th class="text-center">Freq.</th>{% endfor %}</tr>
+ </thead><tbody>
+ {% for l in pauta.linhas %}
+ <tr>
+   <td><strong>{{ l.aluno.nome_completo }}</strong><br><small>{{ l.aluno.codigo }}</small></td>
+   {% for c in l.celulas %}
+     {% for pp in c.periodos %}<td class="text-center">{{ pp.media if pp.media is not none else '—' }}</td>{% endfor %}
+     <td class="text-center"><strong>{{ c.media_final if c.media_final is not none else '—' }}</strong>{% if c.situacao=='aprovado' %}<br><span class="badge bg-success">Positiva</span>{% elif c.situacao=='reprovado' %}<br><span class="badge bg-danger">Negativa</span>{% else %}<br><span class="badge bg-secondary">Incompleta</span>{% endif %}</td><td class="text-center">{% if c.frequencia.total %}<strong class="{% if c.frequencia.abaixo_minimo %}text-danger{% endif %}">{{ c.frequencia.percentual }}%</strong>{% if c.frequencia.abaixo_minimo %}<br><span class="badge bg-danger">Abaixo</span>{% endif %}{% else %}—{% endif %}</td>
+   {% endfor %}
+   <td class="text-center">
+     {% if l.resultado_anual.codigo == 'aprovado' %}<span class="badge bg-success">Aprovado</span>
+     {% elif l.resultado_anual.codigo == 'recurso' %}<span class="badge bg-warning text-dark">Recurso</span>
+     {% elif l.resultado_anual.codigo == 'reprovado' %}<span class="badge bg-danger">Reprovado</span>
+     {% else %}<span class="badge bg-secondary">Incompleto</span>{% endif %}
+     <div class="small text-muted mt-1">{{ l.resultado_anual.observacao }}</div>
+   </td>
+ </tr>
+ {% endfor %}
+ </tbody></table></div></div>{% endif %}
+</div><style>@media print {.no-print,.sidebar,.navbar{display:none!important}.container-fluid{padding:0!important}.card{box-shadow:none!important}body{background:#fff!important;font-size:10px}}</style>
+{% endblock %}

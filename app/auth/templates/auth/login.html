@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Iniciar Sessão
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7 col-lg-5">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4 p-lg-5">
+
+                    <div class="text-center mb-4">
+
+                        <h2 class="fw-bold mb-2">
+                            Gestão Escolar V2
+                        </h2>
+
+                        <p class="text-muted mb-0">
+                            Inicie sessão para continuar
+                        </p>
+
+                    </div>
+
+                    <form method="POST">
+
+                        <div class="mb-3">
+
+                            <label
+                                for="identificador"
+                                class="form-label fw-semibold">
+
+                                Utilizador ou e-mail
+
+                            </label>
+
+                            <input
+                                type="text"
+                                id="identificador"
+                                name="identificador"
+                                class="form-control"
+                                value="{{ identificador or '' }}"
+                                autocomplete="username"
+                                required
+                                autofocus>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label
+                                for="password"
+                                class="form-label fw-semibold">
+
+                                Palavra-passe
+
+                            </label>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="form-control"
+                                autocomplete="current-password"
+                                required>
+
+                        </div>
+
+                        <div class="form-check mb-4">
+
+                            <input
+                                type="checkbox"
+                                id="lembrar"
+                                name="lembrar"
+                                value="1"
+                                class="form-check-input">
+
+                            <label
+                                for="lembrar"
+                                class="form-check-label">
+
+                                Manter sessão iniciada
+
+                            </label>
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100">
+
+                            Iniciar Sessão
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Mapa de Inadimplência{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div><h1 class="h2 fw-bold mb-1">Mapa de Inadimplência</h1><div class="text-muted">Parcelas vencidas com saldo por aluno.</div></div>
+    <a href="{{ url_for('financeiro_escolar.dashboard') }}" class="btn btn-outline-primary"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Alunos em atraso</div><div class="h4 fw-bold mb-0">{{ mapa.total_alunos }}</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Parcelas vencidas</div><div class="h4 fw-bold mb-0">{{ mapa.total_parcelas }}</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Saldo vencido</div><div class="h4 fw-bold text-danger mb-0">{{ "{:,.2f}".format(mapa.total_vencido) }} Kz</div></div></div></div>
+  </div>
+  <div class="card border-0 shadow-sm mb-4"><div class="card-body"><form method="GET" class="row g-3 align-items-end">
+    <div class="col-md-7"><label class="form-label">Pesquisar</label><input type="search" class="form-control" name="q" value="{{ filtros.q }}" placeholder="Aluno, serviço, cobrança ou referência"></div>
+    <div class="col-md-3"><label class="form-label">Atraso mínimo</label><select name="dias" class="form-select">{% for dias in [1,7,15,30,60,90] %}<option value="{{ dias }}" {% if filtros.dias == dias %}selected{% endif %}>{{ dias }} dia(s)</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Filtrar</button></div>
+  </form></div></div>
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th class="ps-4">Aluno</th><th>Serviço</th><th>Parcela</th><th>Vencimento</th><th class="text-center">Dias</th><th class="text-end">Saldo vencido</th><th class="text-end pe-4">Cobrança</th></tr></thead>
+    <tbody>{% for item in mapa.itens %}<tr>
+      <td class="ps-4 fw-semibold">{{ item.aluno.nome_completo }}</td>
+      <td>{{ item.cobranca.servico_nome }}</td>
+      <td>{{ item.parcela.numero }}{% if item.parcela.competencia %}<div class="small text-muted">{{ item.parcela.competencia }}</div>{% endif %}</td>
+      <td>{{ item.parcela.data_vencimento.strftime("%d/%m/%Y") }}</td>
+      <td class="text-center"><span class="badge bg-danger">{{ item.dias_atraso }}</span></td>
+      <td class="text-end fw-bold text-danger">{{ "{:,.2f}".format(item.saldo) }} Kz</td>
+      <td class="text-end pe-4"><a href="{{ url_for('financeiro_escolar.cobranca', cobranca_id=item.cobranca.id) }}" class="btn btn-sm btn-outline-primary">Abrir</a></td>
+    </tr>{% else %}<tr><td colspan="7" class="text-center text-muted py-5">Nenhuma parcela vencida encontrada.</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+{% endblock %}

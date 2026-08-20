@@ -1,0 +1,19 @@
+body{
+    min-height:100vh;
+}
+
+.card{
+    border-radius:12px;
+}
+
+.btn{
+    border-radius:8px;
+}
+
+.form-control{
+    border-radius:8px;
+}
+
+.navbar-brand{
+    letter-spacing:.4px;
+}

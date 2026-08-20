@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block titulo %}Ofertas de Classe{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Ofertas de Classe</h1>
+      <div class="text-muted">Contextualize cada classe por ano letivo e estrutura académica.</div>
+    </div>
+    <a href="{{ url_for('academico.nucleo_dashboard') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-grid me-2"></i>Núcleo Académico
+    </a>
+  </div>
+
+  <div class="alert alert-info border-0 shadow-sm">
+    <i class="bi bi-diagram-3 me-2"></i>
+    A sequência académica é validada nesta ordem:
+    <strong>Subsistema → Ciclo → Área → Curso → Classe</strong>.
+    Área e Curso aparecem apenas quando forem aplicáveis.
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3"><strong>Nova oferta</strong></div>
+    <div class="card-body">
+      {% if not ciclos_classes %}
+      <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Configure abaixo quais Classes pertencem a cada Ciclo antes de criar ofertas.
+      </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('academico.nucleo_criar_oferta_classe') }}" id="form-oferta-classe">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <label class="form-label">1. Subsistema *</label>
+            <select name="subsistema_id" id="subsistema_id" class="form-select" required>
+              <option value="">Selecione o subsistema...</option>
+              {% for item in subsistemas %}<option value="{{ item.id }}">{{ item.nome }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <div class="col-lg-4">
+            <label class="form-label">2. Ciclo *</label>
+            <select name="ciclo_id" id="ciclo_id" class="form-select" required disabled>
+              <option value="">Selecione primeiro o subsistema</option>
+              {% for item in ciclos %}
+              <option value="{{ item.id }}" data-subsistema="{{ item.subsistema_id }}">{{ item.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-lg-4">
+            <label class="form-label">3. Área <span id="area-obrigatoria" class="text-danger d-none">*</span></label>
+            <select name="area_id" id="area_id" class="form-select" disabled>
+              <option value="">Não aplicável</option>
+              {% for item in areas %}
+              <option value="{{ item.id }}" data-subsistema="{{ item.subsistema_id }}" data-ciclo="{{ item.ciclo_id or '' }}">{{ item.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-lg-4">
+            <label class="form-label">4. Curso <span id="curso-obrigatorio" class="text-danger d-none">*</span></label>
+            <select name="curso_id" id="curso_id" class="form-select" disabled>
+              <option value="">Não aplicável</option>
+              {% for item in cursos %}
+              <option value="{{ item.id }}" data-subsistema="{{ item.subsistema_id }}" data-ciclo="{{ item.ciclo_id or '' }}" data-area="{{ item.area_id or '' }}">{{ item.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-lg-4">
+            <label class="form-label">5. Classe *</label>
+            <select name="classe_id" id="classe_id" class="form-select" required disabled>
+              <option value="">Selecione primeiro o ciclo</option>
+              {% for item in classes %}<option value="{{ item.id }}">{{ item.nome }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <div class="col-lg-4">
+            <label class="form-label">Ano letivo *</label>
+            <select name="ano_letivo_id" class="form-select" required>
+              <option value="">Selecione...</option>
+              {% for item in anos %}<option value="{{ item.id }}">{{ item.nome }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <div class="col-lg-3"><label class="form-label">Código *</label><input name="codigo" class="form-control" placeholder="Ex.: OF-10-CFB-2026" required></div>
+          <div class="col-lg-6"><label class="form-label">Nome *</label><input name="nome" class="form-control" placeholder="Ex.: 10.ª Classe — Ciências Físicas e Biológicas" required></div>
+          <div class="col-lg-3"><label class="form-label">Ordem</label><input name="ordem" type="number" min="0" value="0" class="form-control"></div>
+          <div class="col-12">
+            <label class="form-check"><input type="checkbox" name="permite_matriculas" value="1" class="form-check-input" checked><span class="form-check-label">Permitir matrículas nesta oferta</span></label>
+          </div>
+          <div class="col-12 text-end"><button type="submit" class="btn btn-primary" id="btn-criar-oferta" disabled><i class="bi bi-plus-lg me-2"></i>Criar oferta</button></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+      <strong>Classes permitidas por Ciclo</strong>
+      <div class="small text-muted">Esta configuração é a fonte de verdade usada pelo filtro e pelo backend.</div>
+    </div>
+    <div class="card-body">
+      <div class="accordion" id="accordion-ciclos">
+        {% for ciclo in ciclos %}
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="heading-ciclo-{{ ciclo.id }}">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ciclo-config-{{ ciclo.id }}">
+              <span><strong>{{ ciclo.nome }}</strong><span class="d-block small text-muted">{{ ciclo.subsistema.nome }}</span></span>
+            </button>
+          </h2>
+          <div id="ciclo-config-{{ ciclo.id }}" class="accordion-collapse collapse" data-bs-parent="#accordion-ciclos">
+            <div class="accordion-body">
+              <form method="POST" action="{{ url_for('academico.nucleo_configurar_classes_ciclo', ciclo_id=ciclo.id) }}">
+                <div class="row g-2">
+                  {% for classe in classes %}
+                  {% set selecionada = ciclos_classes | selectattr('ciclo_id', 'equalto', ciclo.id) | selectattr('classe_id', 'equalto', classe.id) | selectattr('estado', 'equalto', 'ativo') | list | length > 0 %}
+                  <div class="col-sm-6 col-md-4 col-xl-3">
+                    <label class="form-check border rounded p-3 w-100">
+                      <input type="checkbox" name="classes_ids" value="{{ classe.id }}" class="form-check-input me-2" {% if selecionada %}checked{% endif %}>
+                      <span class="form-check-label">{{ classe.nome }}</span>
+                    </label>
+                  </div>
+                  {% endfor %}
+                </div>
+                <div class="text-end mt-3"><button class="btn btn-outline-primary"><i class="bi bi-check2 me-1"></i>Guardar classes do ciclo</button></div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center"><strong>Ofertas existentes</strong><span class="small text-muted">{{ ofertas|length }} oferta(s)</span></div>
+    <div class="card-body p-0">
+      {% if ofertas %}
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th class="ps-4">Ano</th><th>Oferta</th><th>Classe</th><th>Estrutura</th><th>Estado</th><th class="text-end pe-4">Matriz</th></tr></thead><tbody>
+      {% for oferta in ofertas %}
+      <tr><td class="ps-4">{{ oferta.ano_letivo.nome }}</td><td><div class="fw-semibold">{{ oferta.nome }}</div><div class="small text-muted">{{ oferta.codigo }}</div></td><td>{{ oferta.classe.nome }}</td><td><div>{{ oferta.subsistema.nome }}</div><div class="small text-muted">{{ oferta.ciclo.nome if oferta.ciclo else "—" }}{% if oferta.area %} · {{ oferta.area.nome }}{% endif %}{% if oferta.curso %} · {{ oferta.curso.nome }}{% endif %}</div></td><td>{% if oferta.estado == "ativo" %}<span class="badge bg-success">Ativa</span>{% else %}<span class="badge bg-secondary">{{ oferta.estado|capitalize }}</span>{% endif %}</td><td class="text-end pe-4">{% if oferta.estado == "ativo" and current_user.possui_permissao("ACADEMICO_GERIR") %}<a href="{{ url_for('academico.nucleo_matriz_da_oferta', oferta_id=oferta.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-table me-1"></i>Configurar matriz</a>{% else %}<span class="text-muted">—</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+      {% else %}
+      <div class="text-center text-muted py-5"><i class="bi bi-layers fs-1"></i><div class="fw-semibold mt-3">Nenhuma oferta criada.</div><div class="mt-1">Configure primeiro as classes dos ciclos e depois crie a primeira oferta.</div></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const subsistema = document.getElementById("subsistema_id");
+  const ciclo = document.getElementById("ciclo_id");
+  const area = document.getElementById("area_id");
+  const curso = document.getElementById("curso_id");
+  const classe = document.getElementById("classe_id");
+  const botao = document.getElementById("btn-criar-oferta");
+  const areaObrigatoria = document.getElementById("area-obrigatoria");
+  const cursoObrigatorio = document.getElementById("curso-obrigatorio");
+
+  const classesPorCiclo = {};
+  {% for vinculo in ciclos_classes if vinculo.estado == "ativo" %}
+  if (!classesPorCiclo["{{ vinculo.ciclo_id }}"]) classesPorCiclo["{{ vinculo.ciclo_id }}"] = [];
+  classesPorCiclo["{{ vinculo.ciclo_id }}"].push("{{ vinculo.classe_id }}");
+  {% endfor %}
+
+  function resetSelect(select, mensagem) {
+    select.value = "";
+    Array.from(select.options).forEach(function (option, index) {
+      if (index === 0) { option.hidden = false; option.textContent = mensagem; return; }
+      option.hidden = true;
+    });
+    select.disabled = true;
+    select.required = false;
+  }
+
+  function visiveis(select) {
+    return Array.from(select.options).filter(function (option) { return option.value && !option.hidden; });
+  }
+
+  function atualizarBotao() {
+    const areaTem = visiveis(area).length > 0;
+    const cursoTem = visiveis(curso).length > 0;
+    botao.disabled = !(subsistema.value && ciclo.value && classe.value && (!areaTem || area.value) && (!cursoTem || curso.value));
+  }
+
+  function carregarCiclos() {
+    resetSelect(ciclo, "Selecione o ciclo...");
+    resetSelect(area, "Não aplicável");
+    resetSelect(curso, "Não aplicável");
+    resetSelect(classe, "Selecione primeiro o ciclo");
+    areaObrigatoria.classList.add("d-none");
+    cursoObrigatorio.classList.add("d-none");
+    if (!subsistema.value) { atualizarBotao(); return; }
+    Array.from(ciclo.options).forEach(function (option, index) {
+      if (index === 0) return;
+      option.hidden = option.dataset.subsistema !== subsistema.value;
+    });
+    ciclo.disabled = visiveis(ciclo).length === 0;
+    ciclo.required = !ciclo.disabled;
+    atualizarBotao();
+  }
+
+  function carregarCiclo() {
+    resetSelect(area, "Não aplicável");
+    resetSelect(curso, "Não aplicável");
+    resetSelect(classe, "Selecione a classe...");
+    areaObrigatoria.classList.add("d-none");
+    cursoObrigatorio.classList.add("d-none");
+    if (!ciclo.value) { atualizarBotao(); return; }
+
+    Array.from(area.options).forEach(function (option, index) {
+      if (index === 0) return;
+      const cicloArea = option.dataset.ciclo || "";
+      option.hidden = !(option.dataset.subsistema === subsistema.value && (!cicloArea || cicloArea === ciclo.value));
+    });
+    const areas = visiveis(area);
+    area.disabled = areas.length === 0;
+    area.required = areas.length > 0;
+    areaObrigatoria.classList.toggle("d-none", areas.length === 0);
+
+    const permitidas = classesPorCiclo[ciclo.value] || [];
+    Array.from(classe.options).forEach(function (option, index) {
+      if (index === 0) return;
+      option.hidden = !permitidas.includes(option.value);
+    });
+    classe.disabled = permitidas.length === 0;
+    classe.required = !classe.disabled;
+    carregarCursos();
+    atualizarBotao();
+  }
+
+  function carregarCursos() {
+    resetSelect(curso, "Não aplicável");
+    cursoObrigatorio.classList.add("d-none");
+    if (!ciclo.value) { atualizarBotao(); return; }
+    Array.from(curso.options).forEach(function (option, index) {
+      if (index === 0) return;
+      const cicloCurso = option.dataset.ciclo || "";
+      const areaCurso = option.dataset.area || "";
+      const mesmoSubsistema = option.dataset.subsistema === subsistema.value;
+      const mesmoCiclo = !cicloCurso || cicloCurso === ciclo.value;
+      const mesmaArea = area.value ? (!areaCurso || areaCurso === area.value) : !areaCurso;
+      option.hidden = !(mesmoSubsistema && mesmoCiclo && mesmaArea);
+    });
+    const cursos = visiveis(curso);
+    curso.disabled = cursos.length === 0;
+    curso.required = cursos.length > 0;
+    cursoObrigatorio.classList.toggle("d-none", cursos.length === 0);
+    atualizarBotao();
+  }
+
+  subsistema.addEventListener("change", carregarCiclos);
+  ciclo.addEventListener("change", carregarCiclo);
+  area.addEventListener("change", carregarCursos);
+  curso.addEventListener("change", atualizarBotao);
+  classe.addEventListener("change", atualizarBotao);
+  carregarCiclos();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block titulo %}Novo vínculo profissional{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <a href="{{ url_for('funcionarios.detalhe', funcionario_id=funcionario.id) }}" class="text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i>Voltar à ficha
+            </a>
+            <h1 class="h2 fw-bold mt-2 mb-1">Novo vínculo profissional</h1>
+            <div class="text-muted">
+                Funcionário: <strong>{{ funcionario.nome_completo }}</strong>
+                <span class="ms-2">{{ funcionario.codigo }}</span>
+            </div>
+        </div>
+        <span class="badge bg-warning text-dark fs-6">{{ funcionario.estado|capitalize }}</span>
+    </div>
+
+    <form method="POST" autocomplete="off">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <strong>Estrutura organizacional</strong>
+                <div class="small text-muted mt-1">
+                    Selecione o departamento para carregar automaticamente os cargos e funções disponíveis.
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-lg-4">
+                        <label for="departamento_id" class="form-label">Departamento *</label>
+                        <select id="departamento_id" name="departamento_id" class="form-select" required>
+                            <option value="">Selecione...</option>
+                            {% for departamento in departamentos %}
+                                <option value="{{ departamento.id }}" {% if dados_vinculo.departamento_id|string == departamento.id|string %}selected{% endif %}>
+                                    {{ departamento.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="cargo_id" class="form-label">Cargo *</label>
+                        <select id="cargo_id" name="cargo_id" class="form-select" required>
+                            <option value="">Selecione primeiro o departamento...</option>
+                            {% for cargo in cargos %}
+                                <option value="{{ cargo.id }}" {% if dados_vinculo.cargo_id|string == cargo.id|string %}selected{% endif %}>
+                                    {{ cargo.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="funcao_id" class="form-label">Função</label>
+                        <select id="funcao_id" name="funcao_id" class="form-select">
+                            <option value="">Sem função específica</option>
+                            {% for funcao in funcoes %}
+                                <option value="{{ funcao.id }}" {% if dados_vinculo.funcao_id|string == funcao.id|string %}selected{% endif %}>
+                                    {{ funcao.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">A função pode ficar em branco quando não for aplicável.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Dados do vínculo</strong></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-lg-4">
+                        <label for="tipo_vinculo" class="form-label">Tipo de vínculo *</label>
+                        {% set tipo_atual = dados_vinculo.tipo_vinculo or 'contrato' %}
+                        <select id="tipo_vinculo" name="tipo_vinculo" class="form-select" required>
+                            <option value="contrato" {% if tipo_atual == 'contrato' %}selected{% endif %}>Contrato</option>
+                            <option value="efetivo" {% if tipo_atual == 'efetivo' %}selected{% endif %}>Efetivo</option>
+                            <option value="temporario" {% if tipo_atual == 'temporario' %}selected{% endif %}>Temporário</option>
+                            <option value="prestacao_servico" {% if tipo_atual == 'prestacao_servico' %}selected{% endif %}>Prestação de serviço</option>
+                            <option value="estagio" {% if tipo_atual == 'estagio' %}selected{% endif %}>Estágio</option>
+                            <option value="outro" {% if tipo_atual == 'outro' %}selected{% endif %}>Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="numero_contrato" class="form-label">Número do contrato</label>
+                        <input type="text" id="numero_contrato" name="numero_contrato" class="form-control" value="{{ dados_vinculo.numero_contrato or '' }}" maxlength="60">
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="regime_trabalho" class="form-label">Regime de trabalho</label>
+                        {% set regime_atual = dados_vinculo.regime_trabalho or 'tempo_integral' %}
+                        <select id="regime_trabalho" name="regime_trabalho" class="form-select">
+                            <option value="tempo_integral" {% if regime_atual == 'tempo_integral' %}selected{% endif %}>Tempo integral</option>
+                            <option value="tempo_parcial" {% if regime_atual == 'tempo_parcial' %}selected{% endif %}>Tempo parcial</option>
+                            <option value="por_turno" {% if regime_atual == 'por_turno' %}selected{% endif %}>Por turno</option>
+                            <option value="horista" {% if regime_atual == 'horista' %}selected{% endif %}>Horista</option>
+                            <option value="outro" {% if regime_atual == 'outro' %}selected{% endif %}>Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="data_admissao" class="form-label">Data de admissão *</label>
+                        <input type="date" id="data_admissao" name="data_admissao" class="form-control" value="{{ dados_vinculo.data_admissao or '' }}" required>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="data_inicio" class="form-label">Data de início</label>
+                        <input type="date" id="data_inicio" name="data_inicio" class="form-control" value="{{ dados_vinculo.data_inicio or '' }}">
+                        <div class="form-text">Se ficar em branco, será usada a data de admissão.</div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="data_fim" class="form-label">Data de término</label>
+                        <input type="date" id="data_fim" name="data_fim" class="form-control" value="{{ dados_vinculo.data_fim or '' }}">
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="periodo_experimental_ate" class="form-label">Período experimental até</label>
+                        <input type="date" id="periodo_experimental_ate" name="periodo_experimental_ate" class="form-control" value="{{ dados_vinculo.periodo_experimental_ate or '' }}">
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="carga_horaria_semanal" class="form-label">Carga horária semanal</label>
+                        <div class="input-group">
+                            <input type="number" id="carga_horaria_semanal" name="carga_horaria_semanal" class="form-control" min="0" step="0.01" value="{{ dados_vinculo.carga_horaria_semanal or '' }}">
+                            <span class="input-group-text">h</span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label for="salario_base" class="form-label">Salário base</label>
+                        <div class="input-group">
+                            <input type="number" id="salario_base" name="salario_base" class="form-control" min="0" step="0.01" value="{{ dados_vinculo.salario_base or '' }}">
+                            <input type="text" name="moeda" class="form-control" style="max-width: 90px;" value="{{ dados_vinculo.moeda or 'AOA' }}" maxlength="10">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Observações</strong></div>
+            <div class="card-body">
+                <textarea id="observacoes_vinculo" name="observacoes_vinculo" class="form-control" rows="4" placeholder="Informações adicionais sobre este vínculo profissional.">{{ dados_vinculo.observacoes_vinculo or '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <a href="{{ url_for('funcionarios.detalhe', funcionario_id=funcionario.id) }}" class="btn btn-light">Cancelar</a>
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-briefcase me-2"></i>Criar vínculo profissional
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const departamento = document.getElementById("departamento_id");
+    const cargo = document.getElementById("cargo_id");
+    const funcao = document.getElementById("funcao_id");
+    const urlCargosBase = "{{ url_for('funcionarios.api_cargos') }}";
+    const urlFuncoesBase = "{{ url_for('funcionarios.api_funcoes') }}";
+
+    function setLoading(select, texto) {
+        select.innerHTML = `<option value="">${texto}</option>`;
+        select.disabled = true;
+    }
+
+    async function carregarCargos(departamentoId, selecionado = "") {
+        if (!departamentoId) {
+            cargo.innerHTML = '<option value="">Selecione primeiro o departamento...</option>';
+            cargo.disabled = true;
+            return;
+        }
+        setLoading(cargo, "Carregando cargos...");
+        try {
+            const resposta = await fetch(`${urlCargosBase}?departamento_id=${encodeURIComponent(departamentoId)}`);
+            if (!resposta.ok) throw new Error("Falha ao carregar cargos.");
+            const resultado = await resposta.json();
+            const dados = resultado.dados || resultado.cargos || [];
+            cargo.innerHTML = '<option value="">Selecione...</option>';
+            for (const item of dados) {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.textContent = item.nome;
+                if (String(item.id) === String(selecionado)) option.selected = true;
+                cargo.appendChild(option);
+            }
+            cargo.disabled = false;
+        } catch (erro) {
+            console.error(erro);
+            cargo.innerHTML = '<option value="">Erro ao carregar cargos</option>';
+            cargo.disabled = true;
+        }
+    }
+
+    async function carregarFuncoes(departamentoId, selecionado = "") {
+        if (!departamentoId) {
+            funcao.innerHTML = '<option value="">Sem função específica</option>';
+            funcao.disabled = true;
+            return;
+        }
+        setLoading(funcao, "Carregando funções...");
+        try {
+            const resposta = await fetch(`${urlFuncoesBase}?departamento_id=${encodeURIComponent(departamentoId)}`);
+            if (!resposta.ok) throw new Error("Falha ao carregar funções.");
+            const resultado = await resposta.json();
+            const dados = resultado.dados || resultado.funcoes || [];
+            funcao.innerHTML = '<option value="">Sem função específica</option>';
+            for (const item of dados) {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.textContent = item.nome;
+                if (String(item.id) === String(selecionado)) option.selected = true;
+                funcao.appendChild(option);
+            }
+            funcao.disabled = false;
+        } catch (erro) {
+            console.error(erro);
+            funcao.innerHTML = '<option value="">Erro ao carregar funções</option>';
+            funcao.disabled = true;
+        }
+    }
+
+    departamento.addEventListener("change", async function () {
+        const id = departamento.value;
+        await Promise.all([
+            carregarCargos(id),
+            carregarFuncoes(id),
+        ]);
+    });
+
+    const departamentoInicial = departamento.value;
+    const cargoInicial = "{{ dados_vinculo.cargo_id or '' }}";
+    const funcaoInicial = "{{ dados_vinculo.funcao_id or '' }}";
+
+    if (departamentoInicial) {
+        Promise.all([
+            carregarCargos(departamentoInicial, cargoInicial),
+            carregarFuncoes(departamentoInicial, funcaoInicial),
+        ]);
+    } else {
+        cargo.disabled = true;
+        funcao.disabled = true;
+    }
+});
+</script>
+{% endblock %}

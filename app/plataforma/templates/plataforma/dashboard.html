@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Dashboard da Plataforma
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h1 class="h3 fw-bold mb-1">
+                Dashboard da Plataforma
+            </h1>
+
+            <p class="text-muted mb-0">
+                Gestão global das escolas da plataforma.
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('plataforma.criar_escola') }}"
+            class="btn btn-primary">
+
+            <i class="bi bi-building-add me-2"></i>
+            Nova escola
+
+        </a>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Total de escolas
+                    </span>
+
+                    <h2 class="fw-bold mt-2 mb-0">
+                        {{ total_escolas }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Escolas ativas
+                    </span>
+
+                    <h2 class="fw-bold text-success mt-2 mb-0">
+                        {{ escolas_ativas }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Escolas inativas
+                    </span>
+
+                    <h2 class="fw-bold text-danger mt-2 mb-0">
+                        {{ escolas_inativas }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Utilizadores escolares
+                    </span>
+
+                    <h2 class="fw-bold text-primary mt-2 mb-0">
+                        {{ total_utilizadores_escolares }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white d-flex justify-content-between">
+
+            <strong>
+                Escolas recentes
+            </strong>
+
+            <a
+                href="{{ url_for('plataforma.listar_escolas') }}"
+                class="text-decoration-none">
+
+                Ver todas
+
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Escola</th>
+                        <th>Código</th>
+                        <th>Localização</th>
+                        <th>Estado</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for escola in escolas_recentes %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ escola.nome }}</strong>
+                            </td>
+
+                            <td>{{ escola.codigo }}</td>
+
+                            <td>
+                                {{ escola.municipio or '-' }}
+                                {% if escola.provincia %}
+                                    / {{ escola.provincia }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                {% if escola.estado == "ativo" %}
+
+                                    <span class="badge bg-success">
+                                        Ativa
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        {{ escola.estado|capitalize }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td
+                                colspan="4"
+                                class="text-center text-muted py-5">
+
+                                Nenhuma escola foi criada.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

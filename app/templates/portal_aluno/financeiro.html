@@ -1,0 +1,561 @@
+{% extends "portal_aluno/base.html" %}
+
+{% block titulo %}Meu financeiro
+<div class="card border-0 shadow-sm mt-4">
+
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <strong>Pagamentos</strong>
+
+        <span class="small text-muted">
+            {{ pagamentos|length }} pagamento(s)
+        </span>
+    </div>
+
+    <div class="card-body p-0">
+
+        {% if pagamentos %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Recibo</th>
+                        <th>Data</th>
+                        <th>Forma</th>
+                        <th class="text-end">Valor</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for pagamento in pagamentos %}
+
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-semibold font-monospace">
+                                {{ pagamento.recibo_numero }}
+                            </div>
+
+                            <div class="small text-muted">
+                                {{ pagamento.codigo }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{
+                                pagamento.data_pagamento.strftime("%d/%m/%Y")
+                                if pagamento.data_pagamento
+                                else "—"
+                            }}
+                        </td>
+
+                        <td>
+                            {{ pagamento.forma_pagamento|replace("_", " ")|title }}
+
+                            {% if pagamento.banco %}
+                            <div class="small text-muted">
+                                {{ pagamento.banco }}
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end fw-semibold">
+                            {{ "{:,.2f}".format(pagamento.valor) }}
+                            {{ pagamento.moeda }}
+                        </td>
+
+                        <td>
+                            {% if pagamento.estado == "confirmado" %}
+                            <span class="badge bg-success">
+                                Confirmado
+                            </span>
+
+                            {% elif pagamento.estado == "estornado" %}
+                            <span class="badge bg-danger">
+                                Estornado
+                            </span>
+
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                {{ pagamento.estado|capitalize }}
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end pe-4">
+                            <a
+                                href="{{ url_for(
+                                    'portal_aluno.recibo_pagamento',
+                                    pagamento_id=pagamento.id
+                                ) }}"
+                                class="btn btn-sm btn-outline-primary"
+                                title="Ver recibo"
+                            >
+                                <i class="bi bi-receipt"></i>
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5">
+            <i class="bi bi-receipt fs-1 text-muted"></i>
+
+            <div class="fw-semibold mt-3">
+                Nenhum pagamento registado
+            </div>
+
+            <div class="text-muted mt-1">
+                Os pagamentos confirmados pela escola aparecerão aqui.
+            </div>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            Meu financeiro
+        </h1>
+
+        <div class="text-muted">
+            Consulte as cobranças emitidas para o seu cadastro.
+        </div>
+    </div>
+
+</div>
+
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card portal-stat-card h-100">
+            <div class="card-body">
+                <div class="small text-muted">
+                    Total cobrado
+                </div>
+
+                <div class="fs-4 fw-bold mt-1">
+                    {{
+                        "{:,.2f}".format(
+                            resumo.total_cobrado
+                        )
+                    }}
+                    {{ resumo.moeda }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card portal-stat-card h-100">
+            <div class="card-body">
+                <div class="small text-muted">
+                    Total pago
+                </div>
+
+                <div class="fs-4 fw-bold text-success mt-1">
+                    {{
+                        "{:,.2f}".format(
+                            resumo.total_pago
+                        )
+                    }}
+                    {{ resumo.moeda }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card portal-stat-card h-100">
+            <div class="card-body">
+                <div class="small text-muted">
+                    Saldo pendente
+                </div>
+
+                <div class="fs-4 fw-bold mt-1">
+                    {{
+                        "{:,.2f}".format(
+                            resumo.total_pendente
+                        )
+                    }}
+                    {{ resumo.moeda }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card portal-stat-card h-100">
+            <div class="card-body">
+                <div class="small text-muted">
+                    Cobranças pendentes
+                </div>
+
+                <div class="fs-4 fw-bold mt-1">
+                    {{ resumo.pendentes }}
+                </div>
+
+                <div class="small text-muted">
+                    {{ resumo.pagas }} paga(s)
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <form
+            method="GET"
+            class="row g-3 align-items-end"
+        >
+
+            <div class="col-lg-7">
+
+                <label class="form-label">
+                    Pesquisar
+                </label>
+
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    value="{{ filtros.q }}"
+                    placeholder="Serviço, referência ou código"
+                >
+
+            </div>
+
+
+            <div class="col-lg-3">
+
+                <label class="form-label">
+                    Estado
+                </label>
+
+                <select
+                    name="estado"
+                    class="form-select"
+                >
+                    <option value="">
+                        Todos
+                    </option>
+
+                    <option
+                        value="pendente"
+                        {% if filtros.estado == "pendente" %}selected{% endif %}
+                    >
+                        Pendente
+                    </option>
+
+                    <option
+                        value="parcial"
+                        {% if filtros.estado == "parcial" %}selected{% endif %}
+                    >
+                        Parcial
+                    </option>
+
+                    <option
+                        value="paga"
+                        {% if filtros.estado == "paga" %}selected{% endif %}
+                    >
+                        Paga
+                    </option>
+
+                    <option
+                        value="isenta"
+                        {% if filtros.estado == "isenta" %}selected{% endif %}
+                    >
+                        Isenta
+                    </option>
+
+                    <option
+                        value="cancelada"
+                        {% if filtros.estado == "cancelada" %}selected{% endif %}
+                    >
+                        Cancelada
+                    </option>
+                </select>
+
+            </div>
+
+
+            <div class="col-lg-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary w-100"
+                >
+                    <i class="bi bi-search me-1"></i>
+                    Filtrar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+        <strong>
+            Cobranças
+        </strong>
+
+        <span class="small text-muted">
+            {{ cobrancas|length }} resultado(s)
+        </span>
+
+    </div>
+
+
+    <div class="card-body p-0">
+
+        {% if cobrancas %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">
+                            Serviço
+                        </th>
+
+                        <th>
+                            Referência
+                        </th>
+
+                        <th>
+                            Emissão
+                        </th>
+
+                        <th>
+                            1.º vencimento
+                        </th>
+
+                        <th class="text-end">
+                            Total
+                        </th>
+
+                        <th class="text-end">
+                            Pago
+                        </th>
+
+                        <th class="text-end">
+                            Saldo
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th class="text-end pe-4">
+                            Ações
+                        </th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for cobranca in cobrancas %}
+
+                    <tr>
+
+                        <td class="ps-4">
+
+                            <div class="fw-semibold">
+                                {{ cobranca.servico_nome }}
+                            </div>
+
+                            <div class="small text-muted">
+                                {{ cobranca.servico_categoria|replace("_", " ")|title }}
+                            </div>
+
+                        </td>
+
+
+                        <td>
+
+                            <div class="font-monospace small">
+                                {{ cobranca.referencia }}
+                            </div>
+
+                            <div class="small text-muted">
+                                {{ cobranca.tipo_cobranca|replace("_", " ")|title }}
+                            </div>
+
+                        </td>
+
+
+                        <td>
+                            {{
+                                cobranca.data_emissao.strftime("%d/%m/%Y")
+                                if cobranca.data_emissao
+                                else "—"
+                            }}
+                        </td>
+
+
+                        <td>
+                            {{
+                                cobranca.primeiro_vencimento.strftime("%d/%m/%Y")
+                                if cobranca.primeiro_vencimento
+                                else "—"
+                            }}
+                        </td>
+
+
+                        <td class="text-end">
+                            {{
+                                "{:,.2f}".format(
+                                    cobranca.valor_total
+                                )
+                            }}
+                            {{ cobranca.moeda }}
+                        </td>
+
+
+                        <td class="text-end text-success">
+                            {{
+                                "{:,.2f}".format(
+                                    cobranca.valor_pago
+                                )
+                            }}
+                            {{ cobranca.moeda }}
+                        </td>
+
+
+                        <td class="text-end fw-semibold">
+                            {{
+                                "{:,.2f}".format(
+                                    cobranca.saldo
+                                )
+                            }}
+                            {{ cobranca.moeda }}
+                        </td>
+
+
+                        <td>
+
+                            {% if cobranca.estado == "paga" %}
+
+                            <span class="badge bg-success">
+                                Paga
+                            </span>
+
+                            {% elif cobranca.estado == "parcial" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Parcial
+                            </span>
+
+                            {% elif cobranca.estado == "pendente" %}
+
+                            <span class="badge bg-secondary">
+                                Pendente
+                            </span>
+
+                            {% elif cobranca.estado == "isenta" %}
+
+                            <span class="badge bg-info text-dark">
+                                Isenta
+                            </span>
+
+                            {% elif cobranca.estado == "cancelada" %}
+
+                            <span class="badge bg-danger">
+                                Cancelada
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-secondary">
+                                {{ cobranca.estado|capitalize }}
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-end pe-4">
+                            <a
+                                href="{{ url_for(
+                                    'portal_aluno.detalhe_cobranca',
+                                    cobranca_id=cobranca.id
+                                ) }}"
+                                class="btn btn-sm btn-outline-primary"
+                                title="Ver cobrança"
+                            >
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5">
+
+            <i class="bi bi-wallet2 fs-1 text-muted"></i>
+
+            <div class="fw-semibold mt-3">
+                Nenhuma cobrança encontrada
+            </div>
+
+            <div class="text-muted mt-1">
+                Não existem cobranças correspondentes aos filtros selecionados.
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+
+{% endblock %}

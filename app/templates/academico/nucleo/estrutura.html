@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block titulo %}Estrutura Academica{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+  <div class="mb-4">
+    <a href="{{ url_for('academico.nucleo_dashboard') }}" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Nucleo Academico</a>
+    <h1 class="h2 fw-bold mt-2 mb-1">Estrutura Academica</h1>
+    <div class="text-muted">Configure de cima para baixo: Subsistema -> Ciclo -> Area -> Curso.</div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-xl-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between"><strong>Subsistemas</strong><span class="badge bg-light text-dark">{{ subsistemas|length }}</span></div>
+        <div class="card-body">
+          {% if current_user.possui_permissao('ACADEMICO_GERIR') %}
+          <form method="POST" action="{{ url_for('academico.nucleo_criar_subsistema') }}" class="row g-2 mb-4">
+            <div class="col-md-3"><input name="codigo" class="form-control" placeholder="Codigo" required></div>
+            <div class="col-md-6"><input name="nome" class="form-control" placeholder="Nome" required></div>
+            <div class="col-md-3"><input name="ordem" type="number" min="0" value="0" class="form-control"></div>
+            <div class="col-12"><input name="descricao" class="form-control" placeholder="Descricao opcional"></div>
+            <div class="col-12 text-end"><button class="btn btn-primary">Adicionar</button></div>
+          </form>
+          {% endif %}
+          {% for item in subsistemas %}
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between"><div><div class="fw-semibold">{{ item.nome }}</div><div class="small text-muted">{{ item.codigo }}</div></div>{% if item.e_sistema %}<span class="badge bg-primary">Sistema</span>{% endif %}</div>
+            {% if current_user.possui_permissao('ACADEMICO_GERIR') %}
+            <div class="d-flex gap-2 mt-3">
+              <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#s{{ item.id }}">Editar</button>
+              {% if not item.e_sistema %}<form method="POST" action="{{ url_for('academico.nucleo_arquivar_subsistema', item_id=item.id) }}"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('Arquivar este subsistema?');">Arquivar</button></form>{% endif %}
+            </div>
+            <div class="collapse mt-3" id="s{{ item.id }}"><form method="POST" action="{{ url_for('academico.nucleo_editar_subsistema', item_id=item.id) }}" class="row g-2"><div class="col-md-3"><input name="codigo" value="{{ item.codigo }}" class="form-control form-control-sm" required></div><div class="col-md-6"><input name="nome" value="{{ item.nome }}" class="form-control form-control-sm" required></div><div class="col-md-3"><input name="ordem" type="number" min="0" value="{{ item.ordem }}" class="form-control form-control-sm"></div><div class="col-12"><input name="descricao" value="{{ item.descricao or '' }}" class="form-control form-control-sm"></div><div class="col-12 text-end"><button class="btn btn-sm btn-primary">Guardar</button></div></form></div>
+            {% endif %}
+          </div>
+          {% else %}<div class="text-muted">Nenhum subsistema criado.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between"><strong>Ciclos</strong><span class="badge bg-light text-dark">{{ ciclos|length }}</span></div>
+        <div class="card-body">
+          {% if current_user.possui_permissao('ACADEMICO_GERIR') %}
+          <form method="POST" action="{{ url_for('academico.nucleo_criar_ciclo') }}" class="row g-2 mb-4"><div class="col-12"><select name="subsistema_id" class="form-select" required><option value="">Subsistema...</option>{% for s in subsistemas %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></div><div class="col-md-3"><input name="codigo" class="form-control" placeholder="Codigo" required></div><div class="col-md-6"><input name="nome" class="form-control" placeholder="Nome" required></div><div class="col-md-3"><input name="ordem" type="number" min="0" value="0" class="form-control"></div><div class="col-12 text-end"><button class="btn btn-primary">Adicionar</button></div></form>
+          {% endif %}
+          {% for item in ciclos %}<div class="border rounded p-3 mb-3"><div class="fw-semibold">{{ item.nome }}</div><div class="small text-muted">{{ item.subsistema.nome }} · {{ item.codigo }}</div>{% if current_user.possui_permissao('ACADEMICO_GERIR') %}<div class="d-flex gap-2 mt-3"><button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#c{{ item.id }}">Editar</button>{% if not item.e_sistema %}<form method="POST" action="{{ url_for('academico.nucleo_arquivar_ciclo', item_id=item.id) }}"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('Arquivar este ciclo?');">Arquivar</button></form>{% endif %}</div><div class="collapse mt-3" id="c{{ item.id }}"><form method="POST" action="{{ url_for('academico.nucleo_editar_ciclo', item_id=item.id) }}" class="row g-2"><div class="col-12"><select name="subsistema_id" class="form-select form-select-sm" required>{% for s in subsistemas %}<option value="{{ s.id }}" {% if s.id == item.subsistema_id %}selected{% endif %}>{{ s.nome }}</option>{% endfor %}</select></div><div class="col-md-3"><input name="codigo" value="{{ item.codigo }}" class="form-control form-control-sm" required></div><div class="col-md-6"><input name="nome" value="{{ item.nome }}" class="form-control form-control-sm" required></div><div class="col-md-3"><input name="ordem" type="number" min="0" value="{{ item.ordem }}" class="form-control form-control-sm"></div><div class="col-12 text-end"><button class="btn btn-sm btn-primary">Guardar</button></div></form></div>{% endif %}</div>{% else %}<div class="text-muted">Nenhum ciclo criado.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between"><strong>Areas de Formacao</strong><span class="badge bg-light text-dark">{{ areas|length }}</span></div>
+        <div class="card-body">
+          {% if current_user.possui_permissao('ACADEMICO_GERIR') %}
+          <form method="POST" action="{{ url_for('academico.nucleo_criar_area') }}" class="row g-2 mb-4 js-dependent-form"><div class="col-md-6"><select name="subsistema_id" class="form-select js-subsistema" required><option value="">Subsistema...</option>{% for s in subsistemas %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></div><div class="col-md-6"><select name="ciclo_id" class="form-select js-ciclo"><option value="">Ciclo opcional...</option>{% for c in ciclos %}<option value="{{ c.id }}" data-subsistema="{{ c.subsistema_id }}">{{ c.nome }}</option>{% endfor %}</select></div><div class="col-md-3"><input name="codigo" class="form-control" placeholder="Codigo" required></div><div class="col-md-6"><input name="nome" class="form-control" placeholder="Nome" required></div><div class="col-md-3"><input name="ordem" type="number" min="0" value="0" class="form-control"></div><div class="col-12 text-end"><button class="btn btn-primary">Adicionar</button></div></form>
+          {% endif %}
+          {% for item in areas %}<div class="border rounded p-3 mb-3"><div class="fw-semibold">{{ item.nome }}</div><div class="small text-muted">{{ item.subsistema.nome }}{% if item.ciclo %} · {{ item.ciclo.nome }}{% endif %}</div>{% if current_user.possui_permissao('ACADEMICO_GERIR') %}<div class="d-flex gap-2 mt-3"><button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#a{{ item.id }}">Editar</button>{% if not item.e_sistema %}<form method="POST" action="{{ url_for('academico.nucleo_arquivar_area', item_id=item.id) }}"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('Arquivar esta area?');">Arquivar</button></form>{% endif %}</div><div class="collapse mt-3" id="a{{ item.id }}"><form method="POST" action="{{ url_for('academico.nucleo_editar_area', item_id=item.id) }}" class="row g-2 js-dependent-form"><div class="col-md-6"><select name="subsistema_id" class="form-select form-select-sm js-subsistema" required>{% for s in subsistemas %}<option value="{{ s.id }}" {% if s.id == item.subsistema_id %}selected{% endif %}>{{ s.nome }}</option>{% endfor %}</select></div><div class="col-md-6"><select name="ciclo_id" class="form-select form-select-sm js-ciclo"><option value="">Sem ciclo</option>{% for c in ciclos %}<option value="{{ c.id }}" data-subsistema="{{ c.subsistema_id }}" {% if c.id == item.ciclo_id %}selected{% endif %}>{{ c.nome }}</option>{% endfor %}</select></div><div class="col-md-3"><input name="codigo" value="{{ item.codigo }}" class="form-control form-control-sm" required></div><div class="col-md-6"><input name="nome" value="{{ item.nome }}" class="form-control form-control-sm" required></div><div class="col-md-3"><input name="ordem" type="number" min="0" value="{{ item.ordem }}" class="form-control form-control-sm"></div><div class="col-12 text-end"><button class="btn btn-sm btn-primary">Guardar</button></div></form></div>{% endif %}</div>{% else %}<div class="text-muted">Nenhuma area criada.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 d-flex justify-content-between"><strong>Cursos</strong><span class="badge bg-light text-dark">{{ cursos|length }}</span></div>
+        <div class="card-body">
+          {% if current_user.possui_permissao('ACADEMICO_GERIR') %}
+          <form method="POST" action="{{ url_for('academico.nucleo_criar_curso') }}" class="row g-2 mb-4 js-dependent-form"><div class="col-md-4"><select name="subsistema_id" class="form-select js-subsistema" required><option value="">Subsistema...</option>{% for s in subsistemas %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></div><div class="col-md-4"><select name="ciclo_id" class="form-select js-ciclo"><option value="">Ciclo opcional...</option>{% for c in ciclos %}<option value="{{ c.id }}" data-subsistema="{{ c.subsistema_id }}">{{ c.nome }}</option>{% endfor %}</select></div><div class="col-md-4"><select name="area_id" class="form-select js-area"><option value="">Area opcional...</option>{% for a in areas %}<option value="{{ a.id }}" data-subsistema="{{ a.subsistema_id }}" data-ciclo="{{ a.ciclo_id or '' }}">{{ a.nome }}</option>{% endfor %}</select></div><div class="col-md-3"><input name="codigo" class="form-control" placeholder="Codigo" required></div><div class="col-md-6"><input name="nome" class="form-control" placeholder="Nome" required></div><div class="col-md-3"><input name="duracao_anos" type="number" min="1" class="form-control" placeholder="Duracao"></div><div class="col-12 text-end"><button class="btn btn-primary">Adicionar</button></div></form>
+          {% endif %}
+          {% for item in cursos %}<div class="border rounded p-3 mb-3"><div class="fw-semibold">{{ item.nome }}</div><div class="small text-muted">{{ item.subsistema.nome }}{% if item.ciclo %} · {{ item.ciclo.nome }}{% endif %}{% if item.area %} · {{ item.area.nome }}{% endif %}</div>{% if current_user.possui_permissao('ACADEMICO_GERIR') %}<div class="d-flex gap-2 mt-3"><button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#u{{ item.id }}">Editar</button>{% if not item.e_sistema %}<form method="POST" action="{{ url_for('academico.nucleo_arquivar_curso', item_id=item.id) }}"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('Arquivar este curso?');">Arquivar</button></form>{% endif %}</div><div class="collapse mt-3" id="u{{ item.id }}"><form method="POST" action="{{ url_for('academico.nucleo_editar_curso', item_id=item.id) }}" class="row g-2 js-dependent-form"><div class="col-md-4"><select name="subsistema_id" class="form-select form-select-sm js-subsistema" required>{% for s in subsistemas %}<option value="{{ s.id }}" {% if s.id == item.subsistema_id %}selected{% endif %}>{{ s.nome }}</option>{% endfor %}</select></div><div class="col-md-4"><select name="ciclo_id" class="form-select form-select-sm js-ciclo"><option value="">Sem ciclo</option>{% for c in ciclos %}<option value="{{ c.id }}" data-subsistema="{{ c.subsistema_id }}" {% if c.id == item.ciclo_id %}selected{% endif %}>{{ c.nome }}</option>{% endfor %}</select></div><div class="col-md-4"><select name="area_id" class="form-select form-select-sm js-area"><option value="">Sem area</option>{% for a in areas %}<option value="{{ a.id }}" data-subsistema="{{ a.subsistema_id }}" data-ciclo="{{ a.ciclo_id or '' }}" {% if a.id == item.area_id %}selected{% endif %}>{{ a.nome }}</option>{% endfor %}</select></div><div class="col-md-3"><input name="codigo" value="{{ item.codigo }}" class="form-control form-control-sm" required></div><div class="col-md-6"><input name="nome" value="{{ item.nome }}" class="form-control form-control-sm" required></div><div class="col-md-3"><input name="duracao_anos" type="number" min="1" value="{{ item.duracao_anos or '' }}" class="form-control form-control-sm"></div><div class="col-12 text-end"><button class="btn btn-sm btn-primary">Guardar</button></div></form></div>{% endif %}</div>{% else %}<div class="text-muted">Nenhum curso criado.</div>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.js-dependent-form').forEach(function (form) {
+    const subsistema = form.querySelector('.js-subsistema');
+    const ciclo = form.querySelector('.js-ciclo');
+    const area = form.querySelector('.js-area');
+    if (!subsistema) return;
+    function atualizar() {
+      const sid = subsistema.value;
+      if (ciclo) {
+        Array.from(ciclo.options).forEach(function (o) {
+          if (!o.value) { o.hidden = false; return; }
+          o.hidden = o.dataset.subsistema !== sid;
+        });
+        if (ciclo.selectedOptions.length && ciclo.selectedOptions[0].hidden) ciclo.value = '';
+      }
+      const cid = ciclo ? ciclo.value : '';
+      if (area) {
+        Array.from(area.options).forEach(function (o) {
+          if (!o.value) { o.hidden = false; return; }
+          const same = o.dataset.subsistema === sid;
+          const ac = o.dataset.ciclo || '';
+          o.hidden = !(same && (!ac || !cid || ac === cid));
+        });
+        if (area.selectedOptions.length && area.selectedOptions[0].hidden) area.value = '';
+      }
+    }
+    subsistema.addEventListener('change', atualizar);
+    if (ciclo) ciclo.addEventListener('change', atualizar);
+    atualizar();
+  });
+});
+</script>
+{% endblock %}

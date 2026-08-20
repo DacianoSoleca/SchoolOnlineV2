@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Financeiro da Plataforma
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                Financeiro da Plataforma
+            </h1>
+
+            <p class="text-muted mb-0">
+                Pagamentos, receitas, adesões e licenciamento.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('financeiro_plataforma.listar_pagamentos') }}"
+            class="btn btn-primary">
+
+            Ver pagamentos
+        </a>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <span class="text-muted">Receita confirmada</span>
+
+                    <h2 class="h4 fw-bold mt-2">
+                        {{ dados.total_recebido }}
+                        AOA
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <span class="text-muted">Pagamentos pendentes</span>
+
+                    <h2 class="h4 fw-bold text-warning mt-2">
+                        {{ dados.pagamentos_pendentes }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <span class="text-muted">Pagamentos confirmados</span>
+
+                    <h2 class="h4 fw-bold text-success mt-2">
+                        {{ dados.pagamentos_confirmados }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <span class="text-muted">Adesões pagas por ativar</span>
+
+                    <h2 class="h4 fw-bold text-primary mt-2">
+                        {{ dados.adesoes_pagas }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Assinaturas ativas
+                    </span>
+
+                    <h2 class="fw-bold mt-2">
+                        {{ dados.assinaturas_ativas }}
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Licenças ativas
+                    </span>
+
+                    <h2 class="fw-bold mt-2">
+                        {{ dados.licencas_ativas }}
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white">
+            <strong>Pagamentos recentes</strong>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Referência</th>
+                        <th>Escola</th>
+                        <th>Valor</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for pagamento in dados.pagamentos_recentes %}
+
+                        <tr>
+
+                            <td>
+                                {{ pagamento.referencia }}
+                            </td>
+
+                            <td>
+                                {{ pagamento.adesao.nome_escola }}
+                            </td>
+
+                            <td>
+                                {{ pagamento.valor }}
+                                {{ pagamento.moeda }}
+                            </td>
+
+                            <td>
+                                {{ pagamento.estado|capitalize }}
+                            </td>
+
+                            <td class="text-end">
+
+                                <a
+                                    href="{{ url_for('financeiro_plataforma.detalhes_pagamento', pagamento_id=pagamento.id) }}"
+                                    class="btn btn-sm btn-outline-primary">
+
+                                    Ver
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td
+                                colspan="5"
+                                class="text-center text-muted py-5">
+
+                                Ainda não existem pagamentos.
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

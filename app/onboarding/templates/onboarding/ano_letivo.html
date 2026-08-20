@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Ano Letivo
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white">
+
+                    <h3 class="mb-1">
+                        Configurar Ano Letivo
+                    </h3>
+
+                    <p class="text-muted mb-0">
+                        Crie o primeiro ano letivo da escola.
+                    </p>
+
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Data de início
+                            </label>
+
+                            <input
+                                type="date"
+                                name="data_inicio"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Data de fim
+                            </label>
+
+                            <input
+                                type="date"
+                                name="data_fim"
+                                class="form-control"
+                                required>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label">
+                                Tipo de calendário
+                            </label>
+
+                            <select
+                                name="tipo_calendario"
+                                class="form-select">
+
+                                <option value="trimestral">
+                                    Trimestral
+                                </option>
+
+                                <option value="semestral">
+                                    Semestral
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+
+                            <a
+                                href="{{ url_for('onboarding.dashboard') }}"
+                                class="btn btn-light">
+
+                                Voltar
+
+                            </a>
+
+                            <button
+                                class="btn btn-primary">
+
+                                Criar Ano Letivo
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Mensagens
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Mensagens
+            </h1>
+
+            <div class="text-muted">
+                Comunicação interna da escola.
+            </div>
+        </div>
+
+        <a
+            href="{{ url_for('mensagens.nova') }}"
+            class="btn btn-primary"
+        >
+            <i class="bi bi-pencil-square me-2"></i>
+            Nova mensagem
+        </a>
+    </div>
+
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <a
+            href="{{ url_for('mensagens.caixa_entrada') }}"
+            class="btn
+            {% if caixa == 'entrada' %}
+                btn-primary
+            {% else %}
+                btn-outline-primary
+            {% endif %}"
+        >
+            <i class="bi bi-inbox me-2"></i>
+            Caixa de entrada
+        </a>
+
+        <a
+            href="{{ url_for('mensagens.enviadas') }}"
+            class="btn
+            {% if caixa == 'enviadas' %}
+                btn-primary
+            {% else %}
+                btn-outline-primary
+            {% endif %}"
+        >
+            <i class="bi bi-send me-2"></i>
+            Enviadas
+        </a>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="list-group list-group-flush">
+
+            {% for item in conversas %}
+
+            <a
+                href="{{ url_for(
+                    'mensagens.conversa',
+                    conversa_id=item.conversa_id
+                ) }}"
+                class="list-group-item list-group-item-action p-4"
+            >
+
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+
+                    <div class="flex-grow-1">
+
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+
+                            {% if item.nao_lidas > 0 %}
+                            <span class="badge bg-danger rounded-pill">
+                                {{ item.nao_lidas }}
+                            </span>
+                            {% endif %}
+
+                            <span class="fw-bold">
+                                {{ item.outro_nome }}
+                            </span>
+
+                        </div>
+
+                        <div class="fw-semibold mb-1">
+                            {{ item.assunto }}
+                        </div>
+
+                        <div class="text-muted small text-truncate">
+                            {{ item.ultima.conteudo }}
+                        </div>
+
+                    </div>
+
+                    <div class="text-muted small text-nowrap">
+                        {% if item.ultima.criada_em %}
+                            {{ item.ultima.criada_em.strftime("%d/%m/%Y %H:%M") }}
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </a>
+
+            {% else %}
+
+            <div class="p-5 text-center">
+
+                <div class="display-6 text-muted mb-3">
+                    <i class="bi bi-chat-left-text"></i>
+                </div>
+
+                <h2 class="h5">
+                    Nenhuma conversa
+                </h2>
+
+                <p class="text-muted mb-0">
+                    As mensagens aparecerão aqui.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,776 @@
+{% extends "base.html" %}
+
+{% block titulo %}Mensagens{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-3 px-lg-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Mensagens</h1>
+            <div class="text-muted">
+                Chat interno da comunidade escolar.
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a
+                href="{{ url_for('mensagens.grupos') }}"
+                class="btn btn-outline-primary"
+            >
+                <i class="bi bi-people me-2"></i>
+                Comunidades
+            </a>
+
+            <a
+                href="{{ url_for('mensagens.novo_grupo') }}"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-people-fill me-2"></i>
+                Nova comunidade
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm overflow-hidden chat-shell">
+        <div class="row g-0 h-100">
+
+            <aside class="col-12 col-lg-4 col-xl-3 border-end chat-list-panel">
+
+                <div class="p-3 border-bottom bg-white sticky-top">
+                    <form method="GET" action="{{ url_for('mensagens.caixa_entrada') }}">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input
+                                type="search"
+                                name="q"
+                                value="{{ pesquisa }}"
+                                class="form-control bg-light border-start-0"
+                                placeholder="Pesquisar conversas..."
+                            >
+                            <input type="hidden" name="caixa" value="{{ caixa }}">
+                        </div>
+                    </form>
+
+                    <div class="d-flex gap-2 mt-3 overflow-auto pb-1">
+                        <a
+                            href="{{ url_for('mensagens.caixa_entrada', caixa='todas') }}"
+                            class="btn btn-sm {% if caixa == 'todas' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                        >
+                            Todas
+                        </a>
+                        <a
+                            href="{{ url_for('mensagens.caixa_entrada', caixa='entrada') }}"
+                            class="btn btn-sm {% if caixa == 'entrada' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                        >
+                            Recebidas
+                        </a>
+                        <a
+                            href="{{ url_for('mensagens.caixa_entrada', caixa='enviadas') }}"
+                            class="btn btn-sm {% if caixa == 'enviadas' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                        >
+                            Enviadas
+                        </a>
+                    </div>
+                </div>
+
+                <div class="chat-conversation-list">
+                    {% for item in conversas %}
+                    <a
+                        href="{{ url_for('mensagens.conversa', conversa_id=item.conversa_id, q=pesquisa, caixa=caixa) }}"
+                        class="chat-conversation-item text-decoration-none {% if conversa and conversa.conversa_id == item.conversa_id %}active{% endif %}"
+                    >
+                        <div class="chat-avatar flex-shrink-0">
+                            {{ item.iniciais }}
+                        </div>
+
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="d-flex justify-content-between gap-2">
+                                <div class="fw-semibold text-dark text-truncate">
+                                    {{ item.outro_nome }}
+                                </div>
+                                <div class="small text-muted text-nowrap">
+                                    {% if item.ultima.criada_em %}
+                                        {{ item.ultima.criada_em.strftime('%H:%M') }}
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="small fw-semibold text-truncate text-dark mt-1">
+                                {{ item.assunto }}
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mt-1">
+                                <div class="small text-muted text-truncate flex-grow-1">
+                                    {% if item.ultima.remetente_id == current_user.id %}
+                                        Você: 
+                                    {% endif %}
+                                    {{ item.ultima.conteudo }}
+                                </div>
+
+                                {% if item.nao_lidas > 0 %}
+                                <span class="badge bg-primary rounded-pill">
+                                    {{ item.nao_lidas }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                    {% else %}
+                    <div class="p-5 text-center text-muted">
+                        <i class="bi bi-chat-left-text display-6 d-block mb-3"></i>
+                        <div class="fw-semibold">Nenhuma conversa</div>
+                        <div class="small mt-1">Crie uma comunidade ou abra uma conversa existente.</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </aside>
+
+            <section class="col-12 col-lg-8 col-xl-9 d-flex flex-column chat-main-panel">
+
+                {% if conversa %}
+
+                <div class="chat-header d-flex align-items-center justify-content-between gap-3 p-3 border-bottom bg-white">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <div class="chat-avatar chat-avatar-lg flex-shrink-0">
+                            {{ conversa.outro_iniciais }}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fw-bold text-truncate">
+                                {{ conversa.outro_nome }}
+                            </div>
+                            <div class="small text-muted text-truncate">
+                                {{ conversa.assunto }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('mensagens.arquivar', conversa_id=conversa.conversa_id) }}"
+                        class="m-0"
+                    >
+                        <button
+                            type="submit"
+                            class="btn btn-sm btn-outline-secondary"
+                            title="Arquivar conversa"
+                            onclick="return confirm('Arquivar esta conversa na sua caixa?');"
+                        >
+                            <i class="bi bi-archive"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div
+                    id="chatMessages"
+                    class="chat-messages flex-grow-1 p-3 p-lg-4"
+                    data-endpoint="{{ url_for('mensagens.conversa_dados', conversa_id=conversa.conversa_id) }}"
+                >
+                    {% for mensagem in conversa.mensagens %}
+                    {% set minha = mensagem.remetente_id == current_user.id %}
+
+                    <div class="chat-row {% if minha %}mine{% endif %}" data-message-id="{{ mensagem.id }}">
+                        <div class="chat-message-wrap">
+                            <div class="chat-bubble {% if minha %}mine{% endif %}">
+
+                                {% if mensagem.mensagem_pai %}
+                                <div class="chat-reply-preview">
+                                    <i class="bi bi-reply me-1"></i>
+                                    {{ mensagem.mensagem_pai.conteudo|truncate(90) }}
+                                </div>
+                                {% endif %}
+
+                                <div class="chat-text">{{ mensagem.conteudo }}</div>
+
+                                {% for anexo in mensagem.anexos %}
+                                    {% if anexo.tipo == "imagem" %}
+                                    <a href="{{ url_for('mensagens.baixar_anexo', anexo_id=anexo.id) }}" target="_blank">
+                                        <img
+                                            src="{{ url_for('mensagens.baixar_anexo', anexo_id=anexo.id) }}"
+                                            class="chat-image mt-2"
+                                            alt="{{ anexo.nome_original }}"
+                                        >
+                                    </a>
+                                    {% elif anexo.tipo == "audio" %}
+                                    <audio controls class="w-100 mt-2">
+                                        <source src="{{ url_for('mensagens.baixar_anexo', anexo_id=anexo.id) }}" type="{{ anexo.mime_type }}">
+                                    </audio>
+                                    {% else %}
+                                    <a
+                                        href="{{ url_for('mensagens.baixar_anexo', anexo_id=anexo.id) }}"
+                                        class="chat-attachment mt-2 text-decoration-none"
+                                    >
+                                        <i class="bi bi-paperclip me-2"></i>
+                                        {{ anexo.nome_original }}
+                                    </a>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if mensagem.reacoes %}
+                                <div class="chat-reactions mt-2">
+                                    {% for reacao in mensagem.reacoes %}
+                                    <span class="reaction-chip">{{ reacao.emoji }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+
+                                <div class="chat-meta">
+                                    {% if mensagem.criada_em %}
+                                        {{ mensagem.criada_em.strftime('%H:%M') }}
+                                    {% endif %}
+
+                                    {% if minha %}
+                                        <i class="bi {% if mensagem.lida_em %}bi-check2-all{% else %}bi-check2{% endif %} ms-1"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="chat-actions">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-link p-1 text-muted reply-btn"
+                                    data-message-id="{{ mensagem.id }}"
+                                    data-message-text="{{ mensagem.conteudo|e }}"
+                                    title="Responder"
+                                >
+                                    <i class="bi bi-reply"></i>
+                                </button>
+
+                                {% for emoji in ["👍", "❤️", "😂", "😮", "😢", "👏"] %}
+                                <button
+                                    type="button"
+                                    class="reaction-btn"
+                                    data-message-id="{{ mensagem.id }}"
+                                    data-emoji="{{ emoji }}"
+                                    data-endpoint="{{ url_for('mensagens.reagir_mensagem', mensagem_id=mensagem.id) }}"
+                                >
+                                    {{ emoji }}
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="chat-composer border-top bg-white p-3">
+                    <div id="replyBox" class="reply-box d-none mb-2">
+                        <div class="small text-muted">Respondendo a:</div>
+                        <div id="replyText" class="small fw-semibold text-truncate"></div>
+                        <button type="button" id="cancelReply" class="btn-close btn-close-sm"></button>
+                    </div>
+
+                    <form
+                        method="POST"
+                        enctype="multipart/form-data"
+                        action="{{ url_for('mensagens.responder', conversa_id=conversa.conversa_id) }}"
+                        class="d-flex align-items-end gap-2"
+                    >
+                        <input type="hidden" name="mensagem_pai_id" id="replyMessageId">
+
+                        <label class="btn btn-outline-secondary chat-attach-btn mb-0" title="Anexar ficheiro">
+                            <i class="bi bi-paperclip"></i>
+                            <input
+                                type="file"
+                                name="anexo"
+                                id="chatAttachment"
+                                class="d-none"
+                                accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp3,.m4a,.wav,.ogg,.webm"
+                            >
+                        </label>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary chat-attach-btn"
+                            id="recordAudio"
+                            title="Gravar áudio"
+                        >
+                            <i class="bi bi-mic"></i>
+                        </button>
+
+                        <textarea
+                            name="conteudo"
+                            class="form-control chat-input"
+                            rows="1"
+                            maxlength="5000"
+                            placeholder="Escreva uma mensagem..."
+                            oninput="this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,140)+'px';"
+                        ></textarea>
+
+                        <button type="submit" class="btn btn-primary chat-send-btn">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                    </form>
+
+                    <div id="attachmentName" class="small text-muted mt-2 d-none"></div>
+                    <div id="recordingStatus" class="small text-danger mt-2 d-none"></div>
+                </div>
+
+                {% else %}
+
+                <div class="h-100 d-flex align-items-center justify-content-center p-5 text-center">
+                    <div>
+                        <div class="chat-empty-icon mx-auto mb-4">
+                            <i class="bi bi-chat-dots"></i>
+                        </div>
+                        <h2 class="h4 fw-bold">Sua comunidade escolar</h2>
+                        <p class="text-muted mb-4">
+                            Selecione uma conversa privada ou inicie uma nova.
+                        </p>
+                        <a href="{{ url_for('mensagens.nova_privada') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-2"></i>
+                            Nova conversa privada
+                        </a>
+                    </div>
+                </div>
+
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+
+<style>
+    .chat-shell {
+        height: calc(100vh - 190px);
+        min-height: 620px;
+        background: #fff;
+    }
+
+    .chat-list-panel,
+    .chat-main-panel {
+        min-height: 0;
+        height: 100%;
+    }
+
+    .chat-list-panel {
+        overflow-y: auto;
+        background: #fff;
+    }
+
+    .chat-main-panel {
+        background: #f6f8fb;
+    }
+
+    .chat-conversation-item {
+        display: flex;
+        gap: .85rem;
+        padding: 1rem;
+        border-bottom: 1px solid #eef1f5;
+        transition: background .15s ease;
+    }
+
+    .chat-conversation-item:hover,
+    .chat-conversation-item.active {
+        background: #eef5ff;
+    }
+
+    .chat-conversation-item.active {
+        border-left: 3px solid #0d6efd;
+    }
+
+    .chat-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        background: #e7f0ff;
+        color: #0d6efd;
+        letter-spacing: .02em;
+    }
+
+    .chat-avatar-lg {
+        width: 48px;
+        height: 48px;
+    }
+
+    .chat-messages {
+        overflow-y: auto;
+        background:
+            radial-gradient(circle at 10% 20%, rgba(13,110,253,.035), transparent 22%),
+            radial-gradient(circle at 85% 80%, rgba(25,135,84,.035), transparent 20%),
+            #f6f8fb;
+    }
+
+    .chat-row {
+        display: flex;
+        justify-content: flex-start;
+        margin-bottom: .75rem;
+    }
+
+    .chat-row.mine {
+        justify-content: flex-end;
+    }
+
+    .chat-bubble {
+        max-width: min(72%, 720px);
+        padding: .75rem .9rem .45rem;
+        border-radius: 1rem 1rem 1rem .25rem;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        color: #212529;
+    }
+
+    .chat-bubble.mine {
+        background: #0d6efd;
+        color: #fff;
+        border-radius: 1rem 1rem .25rem 1rem;
+    }
+
+    .chat-text {
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .chat-meta {
+        margin-top: .3rem;
+        font-size: .72rem;
+        text-align: right;
+        opacity: .72;
+    }
+
+    .chat-input {
+        resize: none;
+        min-height: 44px;
+        max-height: 140px;
+        border-radius: 1.2rem;
+        padding: .65rem 1rem;
+    }
+
+    .chat-send-btn {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        flex: 0 0 46px;
+    }
+
+    .chat-empty-icon {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e7f0ff;
+        color: #0d6efd;
+        font-size: 2.2rem;
+    }
+
+    .min-w-0 {
+        min-width: 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .chat-shell {
+            height: auto;
+            min-height: 0;
+        }
+
+        .chat-list-panel {
+            max-height: 440px;
+        }
+
+        .chat-main-panel {
+            min-height: 620px;
+        }
+
+        .chat-bubble {
+            max-width: 88%;
+        }
+    }
+
+    .chat-message-wrap {
+        max-width: min(78%, 760px);
+    }
+
+    .chat-row.mine .chat-message-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .chat-message-wrap .chat-bubble {
+        max-width: 100%;
+    }
+
+    .chat-actions {
+        display: flex;
+        align-items: center;
+        gap: .15rem;
+        margin-top: .2rem;
+        opacity: 0;
+        transition: opacity .15s ease;
+        flex-wrap: wrap;
+    }
+
+    .chat-row:hover .chat-actions {
+        opacity: 1;
+    }
+
+    .reaction-btn {
+        border: 0;
+        background: transparent;
+        padding: .12rem .2rem;
+        font-size: .95rem;
+        border-radius: .35rem;
+    }
+
+    .reaction-btn:hover {
+        background: #e9ecef;
+    }
+
+    .reaction-chip {
+        background: rgba(255,255,255,.8);
+        border: 1px solid rgba(0,0,0,.08);
+        border-radius: 999px;
+        padding: .1rem .38rem;
+        font-size: .85rem;
+    }
+
+    .chat-reply-preview {
+        border-left: 3px solid #6c757d;
+        padding: .35rem .55rem;
+        margin-bottom: .5rem;
+        font-size: .82rem;
+        opacity: .8;
+        background: rgba(255,255,255,.35);
+        border-radius: .25rem;
+    }
+
+    .reply-box {
+        position: relative;
+        border-left: 3px solid #0d6efd;
+        background: #f3f7ff;
+        padding: .55rem 2.2rem .55rem .75rem;
+        border-radius: .4rem;
+    }
+
+    .reply-box .btn-close {
+        position: absolute;
+        right: .6rem;
+        top: .65rem;
+    }
+
+    .chat-image {
+        max-width: 320px;
+        max-height: 320px;
+        border-radius: .75rem;
+        object-fit: cover;
+        display: block;
+    }
+
+    .chat-attachment {
+        display: inline-flex;
+        align-items: center;
+        padding: .55rem .7rem;
+        border-radius: .55rem;
+        background: rgba(255,255,255,.55);
+        color: inherit;
+        max-width: 100%;
+    }
+
+    .chat-attach-btn {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+{% if conversa %}
+<script>
+(function () {
+    const box = document.getElementById('chatMessages');
+    if (!box) return;
+
+    const endpoint = box.dataset.endpoint;
+    const replyBox = document.getElementById('replyBox');
+    const replyText = document.getElementById('replyText');
+    const replyMessageId = document.getElementById('replyMessageId');
+    const cancelReply = document.getElementById('cancelReply');
+    const attachment = document.getElementById('chatAttachment');
+    const attachmentName = document.getElementById('attachmentName');
+    const recordButton = document.getElementById('recordAudio');
+    const recordingStatus = document.getElementById('recordingStatus');
+
+    let lastMessageId = 0;
+    let recorder = null;
+    let chunks = [];
+
+    function scrollBottom() {
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function captureLastId() {
+        const nodes = box.querySelectorAll('[data-message-id]');
+        if (nodes.length) {
+            lastMessageId = Number(nodes[nodes.length - 1].dataset.messageId || 0);
+        }
+    }
+
+    function escapeHtml(value) {
+        const div = document.createElement('div');
+        div.textContent = value || '';
+        return div.innerHTML;
+    }
+
+    function buildMessage(item) {
+        const check = item.minha
+            ? `<i class="bi ${item.lida ? 'bi-check2-all' : 'bi-check2'} ms-1"></i>`
+            : '';
+
+        const reply = item.resposta_a
+            ? `<div class="chat-reply-preview"><i class="bi bi-reply me-1"></i>${escapeHtml(item.resposta_a.conteudo || '')}</div>`
+            : '';
+
+        const reactions = (item.reacoes || [])
+            .map(r => `<span class="reaction-chip">${escapeHtml(r.emoji)}</span>`)
+            .join('');
+
+        const attachments = (item.anexos || [])
+            .map(a => `<div class="chat-attachment mt-2"><i class="bi bi-paperclip me-2"></i>${escapeHtml(a.nome)}</div>`)
+            .join('');
+
+        return `
+            <div class="chat-row${item.minha ? ' mine' : ''}" data-message-id="${item.id}">
+                <div class="chat-message-wrap">
+                    <div class="chat-bubble${item.minha ? ' mine' : ''}">
+                        ${reply}
+                        <div class="chat-text">${escapeHtml(item.conteudo)}</div>
+                        ${attachments}
+                        ${reactions ? `<div class="chat-reactions mt-2">${reactions}</div>` : ''}
+                        <div class="chat-meta">${escapeHtml(item.criada_em_rotulo).slice(-5)}${check}</div>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    async function refreshChat() {
+        try {
+            const response = await fetch(endpoint, {
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                cache: 'no-store'
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+            let added = false;
+
+            for (const item of data.mensagens || []) {
+                if (Number(item.id) > lastMessageId) {
+                    box.insertAdjacentHTML('beforeend', buildMessage(item));
+                    lastMessageId = Number(item.id);
+                    added = true;
+                }
+            }
+
+            if (added) scrollBottom();
+        } catch (_) {}
+    }
+
+    document.querySelectorAll('.reply-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            replyMessageId.value = button.dataset.messageId || '';
+            replyText.textContent = button.dataset.messageText || '';
+            replyBox.classList.remove('d-none');
+        });
+    });
+
+    cancelReply?.addEventListener('click', () => {
+        replyMessageId.value = '';
+        replyText.textContent = '';
+        replyBox.classList.add('d-none');
+    });
+
+    attachment?.addEventListener('change', () => {
+        if (attachment.files.length) {
+            attachmentName.textContent = `Anexo: ${attachment.files[0].name}`;
+            attachmentName.classList.remove('d-none');
+        } else {
+            attachmentName.classList.add('d-none');
+        }
+    });
+
+    document.querySelectorAll('.reaction-btn').forEach(button => {
+        button.addEventListener('click', async () => {
+            const body = new FormData();
+            body.append('emoji', button.dataset.emoji);
+
+            try {
+                await fetch(button.dataset.endpoint, {
+                    method: 'POST',
+                    body,
+                    headers: {'X-Requested-With': 'XMLHttpRequest'}
+                });
+                window.location.reload();
+            } catch (_) {}
+        });
+    });
+
+    if (recordButton && navigator.mediaDevices && window.MediaRecorder) {
+        recordButton.addEventListener('click', async () => {
+            if (recorder && recorder.state === 'recording') {
+                recorder.stop();
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+                chunks = [];
+                recorder = new MediaRecorder(stream);
+
+                recorder.ondataavailable = event => {
+                    if (event.data.size) chunks.push(event.data);
+                };
+
+                recorder.onstop = () => {
+                    const blob = new Blob(chunks, {type: recorder.mimeType || 'audio/webm'});
+                    const file = new File([blob], `audio-${Date.now()}.webm`, {
+                        type: blob.type || 'audio/webm'
+                    });
+
+                    const transfer = new DataTransfer();
+                    transfer.items.add(file);
+                    attachment.files = transfer.files;
+
+                    attachmentName.textContent = 'Áudio gravado pronto para enviar';
+                    attachmentName.classList.remove('d-none');
+                    recordingStatus.classList.add('d-none');
+                    recordButton.classList.remove('btn-danger');
+                    recordButton.classList.add('btn-outline-secondary');
+
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                recorder.start();
+                recordingStatus.textContent = 'A gravar... clique novamente para terminar.';
+                recordingStatus.classList.remove('d-none');
+                recordButton.classList.remove('btn-outline-secondary');
+                recordButton.classList.add('btn-danger');
+            } catch (_) {
+                recordingStatus.textContent = 'Não foi possível aceder ao microfone.';
+                recordingStatus.classList.remove('d-none');
+            }
+        });
+    }
+
+    captureLastId();
+    scrollBottom();
+    window.setInterval(refreshChat, 5000);
+})();
+</script>
+{% endif %}
+{% endblock %}

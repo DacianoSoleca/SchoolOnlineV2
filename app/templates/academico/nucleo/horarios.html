@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+
+{% block titulo %}Horário Escolar{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Horário Escolar
+            </h1>
+
+            <div class="text-muted">
+                Planeamento semanal das aulas por turma,
+                professor e sala.
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a
+                href="{{ url_for('academico.nucleo_turmas') }}"
+                class="btn btn-outline-secondary"
+            >
+                <i class="bi bi-people me-2"></i>
+                Turmas
+            </a>
+
+            <a
+                href="{{ url_for('academico.nucleo_dashboard') }}"
+                class="btn btn-outline-secondary"
+            >
+                <i class="bi bi-grid me-2"></i>
+                Núcleo Académico
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="alert alert-info border-0 shadow-sm">
+
+        <i class="bi bi-shield-check me-2"></i>
+
+        O sistema impede automaticamente:
+        <strong>
+            professor, turma ou sala em dois lugares ao mesmo tempo
+        </strong>,
+        aulas fora do turno e excesso de aulas semanais
+        em relação à Matriz Curricular.
+
+    </div>
+
+
+    {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <strong>
+                Configuração dos turnos
+            </strong>
+        </div>
+
+        <div class="card-body">
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'academico.nucleo_criar_turno'
+                ) }}"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Código *
+                    </label>
+                    <select
+                        name="codigo"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">
+                            Selecione...
+                        </option>
+                        <option value="manha">manha</option>
+                        <option value="tarde">tarde</option>
+                        <option value="noite">noite</option>
+                        <option value="integral">integral</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Nome *
+                    </label>
+                    <input
+                        type="text"
+                        name="nome"
+                        class="form-control"
+                        placeholder="Ex.: Manhã"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Início *
+                    </label>
+                    <input
+                        type="time"
+                        name="hora_inicio"
+                        class="form-control"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Fim *
+                    </label>
+                    <input
+                        type="time"
+                        name="hora_fim"
+                        class="form-control"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label">
+                        Ordem
+                    </label>
+                    <input
+                        type="number"
+                        name="ordem"
+                        class="form-control"
+                        value="0"
+                    >
+                </div>
+
+                <div class="col-md-2">
+                    <button
+                        class="btn btn-outline-primary w-100"
+                    >
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Criar turno
+                    </button>
+                </div>
+
+            </form>
+
+
+            {% if turnos %}
+
+            <div class="row g-3 mt-1">
+
+                {% for turno in turnos %}
+
+                <div class="col-md-6 col-xl-3">
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'academico.nucleo_editar_turno',
+                            turno_id=turno.id
+                        ) }}"
+                        class="border rounded p-3"
+                    >
+
+                        <div class="fw-semibold mb-2">
+                            {{ turno.nome }}
+                        </div>
+
+                        <input
+                            type="hidden"
+                            name="codigo"
+                            value="{{ turno.codigo }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="nome"
+                            value="{{ turno.nome }}"
+                        >
+
+                        <div class="row g-2">
+
+                            <div class="col-6">
+                                <label class="small text-muted">
+                                    Início
+                                </label>
+                                <input
+                                    type="time"
+                                    name="hora_inicio"
+                                    class="form-control form-control-sm"
+                                    value="{{ turno.hora_inicio.strftime('%H:%M') }}"
+                                >
+                            </div>
+
+                            <div class="col-6">
+                                <label class="small text-muted">
+                                    Fim
+                                </label>
+                                <input
+                                    type="time"
+                                    name="hora_fim"
+                                    class="form-control form-control-sm"
+                                    value="{{ turno.hora_fim.strftime('%H:%M') }}"
+                                >
+                            </div>
+
+                        </div>
+
+                        <input
+                            type="hidden"
+                            name="ordem"
+                            value="{{ turno.ordem }}"
+                        >
+
+                        <button
+                            class="btn btn-sm btn-outline-primary w-100 mt-2"
+                        >
+                            Guardar horário do turno
+                        </button>
+
+                    </form>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <strong>
+                Adicionar aula ao horário
+            </strong>
+        </div>
+
+        <div class="card-body">
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'academico.nucleo_criar_horario_aula'
+                ) }}"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-4">
+
+                    <label class="form-label">
+                        Turma / Disciplina *
+                    </label>
+
+                    <select
+                        name="oferta_turma_disciplina_id"
+                        class="form-select"
+                        required
+                    >
+
+                        <option value="">
+                            Selecione...
+                        </option>
+
+                        {% for item in disciplinas %}
+
+                        {% set turma = item.oferta_turma.turma %}
+
+                        <option value="{{ item.id }}">
+                            {{ turma.nome }}
+                            — {{ item.disciplina.nome }}
+                            — {{ item.aulas_semanais or 0 }} aula(s)/sem.
+                            {% if item.professor %}
+                            — {{ item.professor.nome_completo }}
+                            {% else %}
+                            — SEM PROFESSOR
+                            {% endif %}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <div class="form-text">
+                        Professor e sala são herdados da turma.
+                        O intervalo início/fim deve respeitar a duração
+                        da aula definida na Matriz Curricular.
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-2">
+
+                    <label class="form-label">
+                        Dia *
+                    </label>
+
+                    <select
+                        name="dia_semana"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">Selecione...</option>
+                        <option value="1">Segunda-feira</option>
+                        <option value="2">Terça-feira</option>
+                        <option value="3">Quarta-feira</option>
+                        <option value="4">Quinta-feira</option>
+                        <option value="5">Sexta-feira</option>
+                        <option value="6">Sábado</option>
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-2">
+
+                    <label class="form-label">
+                        Hora de início *
+                    </label>
+
+                    <input
+                        type="time"
+                        name="hora_inicio"
+                        class="form-control"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="col-lg-2">
+
+                    <label class="form-label">
+                        Hora de fim *
+                    </label>
+
+                    <input
+                        type="time"
+                        name="hora_fim"
+                        class="form-control"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="col-lg-2">
+
+                    <label class="form-label">
+                        Observação
+                    </label>
+
+                    <input
+                        type="text"
+                        name="observacoes"
+                        class="form-control"
+                        placeholder="Opcional"
+                    >
+
+                </div>
+
+
+                <div class="col-lg-1">
+
+                    <button
+                        class="btn btn-primary w-100"
+                        title="Adicionar aula"
+                    >
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="GET"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Visualizar turma
+                    </label>
+
+                    <select
+                        name="turma_id"
+                        class="form-select"
+                    >
+
+                        <option value="">
+                            Todas as turmas
+                        </option>
+
+                        {% for turma in turmas %}
+
+                        <option
+                            value="{{ turma.id }}"
+                            {% if filtros.turma_id == turma.id %}selected{% endif %}
+                        >
+                            {{ turma.nome }}
+                            — {{ turma.ano_letivo.nome }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <button
+                        class="btn btn-outline-primary w-100"
+                    >
+                        <i class="bi bi-funnel me-1"></i>
+                        Filtrar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between">
+
+            <strong>
+                Grade semanal
+            </strong>
+
+            <span class="small text-muted">
+                {{ horarios|length }} aula(s)
+            </span>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if horarios %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Dia</th>
+                            <th>Horário</th>
+                            <th>Turma</th>
+                            <th>Disciplina</th>
+                            <th>Professor</th>
+                            <th>Sala</th>
+                            <th class="text-end pe-4">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for horario in horarios %}
+
+                        <tr>
+                            <td class="ps-4 fw-semibold">
+                                {{ horario.dia_nome }}
+                            </td>
+
+                            <td>
+                                {{ horario.hora_inicio.strftime('%H:%M') }}
+                                –
+                                {{ horario.hora_fim.strftime('%H:%M') }}
+                            </td>
+
+                            <td>
+                                {{ horario.turma.nome }}
+                            </td>
+
+                            <td>
+                                {{ horario.oferta_turma_disciplina.disciplina.nome }}
+                            </td>
+
+                            <td>
+                                {% if horario.professor %}
+                                    {{ horario.professor.nome_completo }}
+                                {% else %}
+                                    <span class="text-danger">
+                                        Sem professor
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if horario.sala %}
+                                    {{ horario.sala.nome }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end pe-4">
+
+                                {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'academico.nucleo_arquivar_horario_aula',
+                                        horario_id=horario.id
+                                    ) }}"
+                                    class="d-inline"
+                                    onsubmit="return confirm(
+                                        'Remover esta aula do horário?'
+                                    );"
+                                >
+
+                                    <button
+                                        class="btn btn-sm btn-outline-danger"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                </form>
+
+                                {% endif %}
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+
+                <i class="bi bi-calendar-week fs-1 text-muted"></i>
+
+                <div class="fw-semibold mt-3">
+                    Nenhuma aula programada
+                </div>
+
+                <div class="text-muted mt-1">
+                    Configure os turnos e adicione as primeiras aulas.
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

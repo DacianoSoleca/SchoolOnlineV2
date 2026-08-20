@@ -1,0 +1,20 @@
+ALEMBIC CHECKLIST — ÁREAS DE FORMAÇÃO
+
+Esperado:
+CREATE TABLE areas_formacao
+
+FKs:
+- escola_id -> escolas.id
+- subsistema_id -> subsistemas_ensino.id
+- ciclo_id -> ciclos_ensino.id
+- criado_por_id -> utilizadores.id
+
+ciclo_id deve ser NULLABLE.
+
+Não esperado:
+- DROP TABLE
+- alterações em matriculas
+- alterações em classes
+- alterações em turmas
+- alterações em disciplinas
+- alterações no financeiro

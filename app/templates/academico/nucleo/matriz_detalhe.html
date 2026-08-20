@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ matriz.nome }}{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <a href="{{ url_for('academico.nucleo_ofertas_classes') }}" class="text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i>
+                Ofertas de Classe
+            </a>
+
+            <h1 class="h2 fw-bold mt-2 mb-1">
+                {{ matriz.nome }}
+            </h1>
+
+            <div class="text-muted">
+                {{ matriz.codigo }}
+                {% if matriz.versao %}
+                · Versão {{ matriz.versao }}
+                {% endif %}
+            </div>
+        </div>
+
+        {% if matriz.estado == "rascunho" and current_user.possui_permissao("ACADEMICO_GERIR") %}
+        <form method="POST" action="{{ url_for('academico.nucleo_publicar_matriz', matriz_id=matriz.id) }}">
+            <button class="btn btn-success" onclick="return confirm('Publicar esta matriz? Após publicação a composição curricular ficará protegida.');">
+                <i class="bi bi-check-circle me-2"></i>
+                Publicar matriz
+            </button>
+        </form>
+        {% else %}
+        <span class="badge bg-success fs-6">
+            <i class="bi bi-lock me-1"></i>
+            Publicada
+        </span>
+        {% endif %}
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <strong>Contexto académico</strong>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="small text-muted">Ano letivo</div>
+                    <div class="fw-semibold">{{ matriz.oferta_classe.ano_letivo.nome }}</div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="small text-muted">Subsistema</div>
+                    <div class="fw-semibold">{{ matriz.oferta_classe.subsistema.nome }}</div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="small text-muted">Ciclo</div>
+                    <div class="fw-semibold">{{ matriz.oferta_classe.ciclo.nome if matriz.oferta_classe.ciclo else "—" }}</div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="small text-muted">Classe</div>
+                    <div class="fw-semibold">{{ matriz.oferta_classe.classe.nome }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="small text-muted">Área de formação</div>
+                    <div class="fw-semibold">{{ matriz.oferta_classe.area.nome if matriz.oferta_classe.area else "Não aplicável" }}</div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="small text-muted">Curso</div>
+                    <div class="fw-semibold">{{ matriz.oferta_classe.curso.nome if matriz.oferta_classe.curso else "Não aplicável" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <strong>Carga horária da matriz</strong>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-3">
+                    <label class="form-label">Semanas letivas</label>
+                    {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+                    <form method="POST" action="{{ url_for('academico.nucleo_matriz_atualizar_semanas', matriz_id=matriz.id) }}" class="d-flex gap-2">
+                        <input type="number" name="semanas_letivas" min="1" class="form-control" value="{{ matriz.semanas_letivas or 40 }}" required>
+                        <button class="btn btn-outline-primary">Guardar</button>
+                    </form>
+                    {% else %}
+                    <div class="form-control bg-light">{{ matriz.semanas_letivas or 40 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="small text-muted">
+                        Cálculo automático por disciplina:
+                        <strong>(aulas por semana × minutos por aula) ÷ 60</strong>.
+                        A carga anual é a carga semanal multiplicada pelas semanas letivas.
+                    </div>
+                </div>
+
+                <div class="col-lg-3 text-lg-end">
+                    {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+                    <form method="POST" action="{{ url_for('academico.nucleo_matriz_recalcular_cargas', matriz_id=matriz.id) }}">
+                        <button class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-repeat me-2"></i>
+                            Recalcular cargas
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <strong>Regime de avaliação</strong>
+        </div>
+
+        <div class="card-body">
+            {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+            <form
+                method="POST"
+                action="{{ url_for('academico.nucleo_matriz_atualizar_regime_avaliacao', matriz_id=matriz.id) }}"
+                class="row g-3 align-items-end"
+            >
+                <div class="col-lg-7">
+                    <label class="form-label">Fórmula da média do período</label>
+                    <select name="regime_avaliacao_periodo" class="form-select" required>
+                        <option value="mac_npp_npt" {% if matriz.regime_avaliacao_periodo == 'mac_npp_npt' %}selected{% endif %}>
+                            (MAC + NPP + NPT) ÷ 3
+                        </option>
+                        <option value="mac_npt" {% if matriz.regime_avaliacao_periodo == 'mac_npt' %}selected{% endif %}>
+                            (MAC + NPT) ÷ 2
+                        </option>
+                        <option value="ponderada" {% if matriz.regime_avaliacao_periodo == 'ponderada' %}selected{% endif %}>
+                            Média ponderada das avaliações publicadas
+                        </option>
+                    </select>
+                    <div class="form-text">
+                        A regra pertence à Matriz Curricular para permitir regimes diferentes por classe/ciclo sem alterar notas históricas.
+                    </div>
+                </div>
+
+                <div class="col-lg-2">
+                    <label class="form-label">Casas decimais</label>
+                    <input
+                        type="number"
+                        name="casas_decimais_media"
+                        min="0" max="4"
+                        class="form-control"
+                        value="{{ matriz.casas_decimais_media if matriz.casas_decimais_media is not none else 2 }}"
+                        required
+                    >
+                </div>
+
+                <div class="col-lg-3">
+                    <button class="btn btn-outline-primary w-100">
+                        Guardar regime
+                    </button>
+                </div>
+            </form>
+            {% else %}
+            <div>
+                {% if matriz.regime_avaliacao_periodo == 'mac_npt' %}
+                    (MAC + NPT) ÷ 2
+                {% elif matriz.regime_avaliacao_periodo == 'ponderada' %}
+                    Média ponderada
+                {% else %}
+                    (MAC + NPP + NPT) ÷ 3
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm"><div class="card-body">
+                <div class="small text-muted">Disciplinas</div>
+                <div class="fs-3 fw-bold">{{ matriz.disciplinas|length }}</div>
+            </div></div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm"><div class="card-body">
+                <div class="small text-muted">Carga semanal</div>
+                <div class="fs-3 fw-bold">{{ matriz.carga_horaria_semanal or 0 }}</div>
+                <div class="small text-muted">horas</div>
+            </div></div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm"><div class="card-body">
+                <div class="small text-muted">Carga anual</div>
+                <div class="fs-3 fw-bold">{{ matriz.carga_horaria_anual or 0 }}</div>
+                <div class="small text-muted">horas</div>
+            </div></div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm"><div class="card-body">
+                <div class="small text-muted">Estado</div>
+                <div class="fs-5 fw-bold">{{ matriz.estado|capitalize }}</div>
+            </div></div>
+        </div>
+    </div>
+
+
+    {% if matriz.estado == "rascunho" and current_user.possui_permissao("ACADEMICO_GERIR") %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <strong>Adicionar disciplinas</strong>
+            <div class="small text-muted">Selecione cada disciplina e informe a carga horária específica prevista no programa curricular.</div>
+        </div>
+        <div class="card-body">
+            {% if disciplinas_disponiveis %}
+            <form method="POST" action="{{ url_for('academico.nucleo_matriz_adicionar_disciplinas', matriz_id=matriz.id) }}">
+                {% for grupo, disciplinas in disciplinas_por_grupo.items() %}
+                <div class="border rounded mb-3">
+                    <div class="bg-light px-3 py-2 fw-semibold">{{ grupo }}</div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>Adicionar</th><th>Disciplina</th><th>Componente</th><th>Natureza</th><th>Aulas/sem.</th><th>Min./aula</th><th>Coef.</th></tr></thead>
+                            <tbody>
+                            {% for disciplina in disciplinas %}
+                            <tr>
+                                <td><input class="form-check-input" type="checkbox" name="disciplinas_ids" value="{{ disciplina.id }}"></td>
+                                <td><div class="fw-semibold">{{ disciplina.nome }}</div><div class="small text-muted">{{ disciplina.codigo }}</div></td>
+                                <td><select name="disciplinas[{{ disciplina.id }}][componente]" class="form-select form-select-sm"><option value="">Não definido</option><option value="formacao_geral">Formação Geral</option><option value="formacao_especifica">Formação Específica</option><option value="tecnica">Formação Técnica</option><option value="opcao">Opção</option></select></td>
+                                <td><select name="disciplinas[{{ disciplina.id }}][natureza]" class="form-select form-select-sm"><option value="obrigatoria">Obrigatória</option><option value="opcional">Opcional</option></select></td>
+                                <td><input name="disciplinas[{{ disciplina.id }}][aulas_semanais]" type="number" min="1" class="form-control form-control-sm" placeholder="Ex.: 5"></td>
+                                <td><input name="disciplinas[{{ disciplina.id }}][duracao_aula_minutos]" type="number" min="1" class="form-control form-control-sm" placeholder="Ex.: 45"></td>
+                                <td><input name="disciplinas[{{ disciplina.id }}][coeficiente]" type="number" step="0.001" min="0.001" value="1" class="form-control form-control-sm">
+                                    <input type="hidden" name="disciplinas[{{ disciplina.id }}][nota_maxima]" value="20"><input type="hidden" name="disciplinas[{{ disciplina.id }}][nota_minima_aprovacao]" value="10"><input type="hidden" name="disciplinas[{{ disciplina.id }}][permite_exame]" value="1"><input type="hidden" name="disciplinas[{{ disciplina.id }}][permite_recurso]" value="1"><input type="hidden" name="disciplinas[{{ disciplina.id }}][conta_media_geral]" value="1">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="text-end"><button class="btn btn-primary"><i class="bi bi-plus-circle me-2"></i>Adicionar disciplinas selecionadas</button></div>
+            </form>
+            {% else %}<div class="text-center text-muted py-4">Todas as disciplinas disponíveis já pertencem à matriz.</div>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <strong>Plano de estudos</strong>
+            <span class="small text-muted">{{ matriz.disciplinas|length }} disciplina(s)</span>
+        </div>
+
+        <div class="card-body p-0">
+            {% if matriz.disciplinas %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Disciplina</th>
+                            <th>Componente</th>
+                            <th>Natureza</th>
+                            <th>Aulas/sem.</th>
+                            <th>Min./aula</th>
+                            <th>Carga sem.</th>
+                            <th>Carga anual</th>
+                            <th>Coef.</th>
+                            <th>Escala</th>
+                            <th class="text-end pe-4">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in matriz.disciplinas %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-semibold">{{ item.disciplina.nome }}</div>
+                                <div class="small text-muted">{{ item.disciplina.codigo }}</div>
+                            </td>
+                            <td>{{ item.componente|replace("_", " ")|title if item.componente else "—" }}</td>
+                            <td>
+                                {% if item.obrigatoria %}<span class="badge bg-primary">Obrigatória</span>{% else %}<span class="badge bg-light text-dark">Opcional</span>{% endif %}
+                            </td>
+                            <td>{{ item.aulas_semanais if item.aulas_semanais is not none else "—" }}</td>
+                            <td>{{ item.duracao_aula_minutos if item.duracao_aula_minutos is not none else "—" }}</td>
+                            <td>{{ item.carga_horaria_semanal if item.carga_horaria_semanal is not none else "—" }}</td>
+                            <td>{{ item.carga_horaria_anual if item.carga_horaria_anual is not none else "—" }}</td>
+                            <td>{{ item.coeficiente }}</td>
+                            <td>{{ item.nota_minima_aprovacao }} / {{ item.nota_maxima }}</td>
+                            <td class="text-end pe-4">
+                                {% if matriz.estado == "rascunho" and current_user.possui_permissao("ACADEMICO_GERIR") %}
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#editar-item-{{ item.id }}" title="Editar regra curricular"><i class="bi bi-pencil"></i></button>
+                                <form method="POST" action="{{ url_for('academico.nucleo_matriz_remover_disciplina', matriz_id=matriz.id, item_id=item.id) }}" class="d-inline">
+                                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Remover esta disciplina da matriz?');" title="Remover"><i class="bi bi-trash"></i></button>
+                                </form>
+                                {% else %}
+                                <i class="bi bi-lock text-muted"></i>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% if matriz.estado == "rascunho" and current_user.possui_permissao("ACADEMICO_GERIR") %}
+                        <tr class="collapse" id="editar-item-{{ item.id }}">
+                            <td colspan="10" class="bg-light">
+                                <form method="POST" action="{{ url_for('academico.nucleo_matriz_editar_disciplina', matriz_id=matriz.id, item_id=item.id) }}" class="row g-3 p-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Componente</label>
+                                        <select name="componente" class="form-select">
+                                            <option value="">Não definido</option>
+                                            {% for valor, nome in [('formacao_geral','Formação Geral'),('formacao_especifica','Formação Específica'),('tecnica','Formação Técnica'),('opcao','Opção')] %}
+                                            <option value="{{ valor }}" {% if item.componente == valor %}selected{% endif %}>{{ nome }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Natureza</label>
+                                        <select name="natureza" class="form-select">
+                                            <option value="obrigatoria" {% if item.obrigatoria %}selected{% endif %}>Obrigatória</option>
+                                            <option value="opcional" {% if not item.obrigatoria %}selected{% endif %}>Opcional</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Aulas/semana</label>
+                                        <input name="aulas_semanais" type="number" min="0" class="form-control" value="{{ item.aulas_semanais or '' }}" required>
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Minutos/aula</label>
+                                        <input name="duracao_aula_minutos" type="number" min="1" class="form-control" value="{{ item.duracao_aula_minutos or '' }}" required>
+                                    </div>
+
+                                    <div class="col-md-1">
+                                        <label class="form-label">Coef.</label>
+                                        <input name="coeficiente" type="number" step="0.001" min="0.001" class="form-control" value="{{ item.coeficiente }}">
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Ordem</label>
+                                        <input name="ordem" type="number" min="0" class="form-control" value="{{ item.ordem }}">
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Nota máxima</label>
+                                        <input name="nota_maxima" type="number" step="0.01" min="0.01" class="form-control" value="{{ item.nota_maxima }}">
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label">Nota mínima</label>
+                                        <input name="nota_minima_aprovacao" type="number" step="0.01" min="0" class="form-control" value="{{ item.nota_minima_aprovacao }}">
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">Frequência mínima (%)</label>
+                                        <input name="frequencia_minima_percentual" type="number" step="0.01" min="0" max="100" class="form-control" value="{{ item.frequencia_minima_percentual or 75 }}">
+                                    </div>
+
+                                    <div class="col-md-9 d-flex align-items-end">
+                                        <div class="d-flex flex-wrap gap-3 pb-2">
+                                            <label class="form-check"><input class="form-check-input" type="checkbox" name="reprova_por_frequencia" value="1" {% if item.reprova_por_frequencia %}checked{% endif %}> <span class="form-check-label">Aplicar mínimo de frequência</span></label>
+                                            <label class="form-check"><input class="form-check-input" type="checkbox" name="faltas_justificadas_contam_limite" value="1" {% if item.faltas_justificadas_contam_limite %}checked{% endif %}> <span class="form-check-label">Faltas justificadas contam no limite</span></label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-8 d-flex align-items-end">
+                                        <div class="d-flex flex-wrap gap-3 pb-2">
+                                            <label class="form-check"><input class="form-check-input" type="checkbox" name="permite_exame" value="1" {% if item.permite_exame %}checked{% endif %}> <span class="form-check-label">Exame</span></label>
+                                            <label class="form-check"><input class="form-check-input" type="checkbox" name="permite_recurso" value="1" {% if item.permite_recurso %}checked{% endif %}> <span class="form-check-label">Recurso</span></label>
+                                            <label class="form-check"><input class="form-check-input" type="checkbox" name="permite_dispensa" value="1" {% if item.permite_dispensa %}checked{% endif %}> <span class="form-check-label">Dispensa</span></label>
+                                            <label class="form-check"><input class="form-check-input" type="checkbox" name="conta_media_geral" value="1" {% if item.conta_media_geral %}checked{% endif %}> <span class="form-check-label">Conta na média</span></label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 text-end">
+                                        <button class="btn btn-primary">Guardar regra curricular</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-table fs-1"></i>
+                <div class="fw-semibold mt-3">A matriz ainda não possui disciplinas.</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Registar Pagamento
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="mb-4">
+
+                <h1 class="h3 fw-bold">
+                    Registar Pagamento
+                </h1>
+
+                <p class="text-muted">
+                    {{ adesao.nome_escola }}
+                </p>
+
+            </div>
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-light border">
+
+                        <strong>
+                            {{ adesao.plano.nome }}
+                        </strong>
+
+                        <div>
+                            Valor contratado:
+                            {{ adesao.valor_contratado }}
+                            {{ adesao.moeda }}
+                        </div>
+
+                    </div>
+
+                    <form method="POST">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Valor pago *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="valor"
+                                    class="form-control"
+                                    step="0.01"
+                                    min="0.01"
+                                    value="{{ adesao.valor_contratado }}"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Moeda
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="moeda"
+                                    class="form-control"
+                                    value="{{ adesao.moeda }}"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Método *
+                                </label>
+
+                                <select
+                                    name="metodo"
+                                    class="form-select"
+                                    required>
+
+                                    <option value="">
+                                        Selecione...
+                                    </option>
+
+                                    <option value="transferencia">
+                                        Transferência bancária
+                                    </option>
+
+                                    <option value="multicaixa">
+                                        Multicaixa
+                                    </option>
+
+                                    <option value="deposito">
+                                        Depósito
+                                    </option>
+
+                                    <option value="numerario">
+                                        Numerário
+                                    </option>
+
+                                    <option value="outro">
+                                        Outro
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Referência externa
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="referencia_externa"
+                                    class="form-control">
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label class="form-label">
+                                    Comprovativo
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="comprovativo"
+                                    class="form-control"
+                                    placeholder="Referência/caminho do comprovativo">
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label class="form-label">
+                                    Observações
+                                </label>
+
+                                <textarea
+                                    name="observacoes"
+                                    class="form-control"
+                                    rows="3"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+
+                            <a
+                                href="{{ url_for('plataforma.detalhes_adesao', adesao_id=adesao.id) }}"
+                                class="btn btn-outline-secondary">
+
+                                Cancelar
+                            </a>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary">
+
+                                Registar pagamento
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Configuração Inicial
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-10">
+
+            <!-- ================================================= -->
+            <!-- CABEÇALHO -->
+            <!-- ================================================= -->
+
+            <div class="mb-4">
+
+                <span class="badge bg-primary mb-2">
+                    Configuração Inicial
+                </span>
+
+                <h1 class="display-6 fw-bold mb-2">
+                    Bem-vindo, {{ current_user.nome }}
+                </h1>
+
+                <p class="text-muted mb-0">
+                    Vamos preparar
+                    <strong>{{ escola.nome }}</strong>
+                    para começar a utilizar o sistema.
+                </p>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- PROGRESSO -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+
+                        <div>
+
+                            <div class="text-muted">
+                                Progresso da configuração
+                            </div>
+
+                            <div class="h2 fw-bold mb-0">
+                                {{ progresso }}%
+                            </div>
+
+                        </div>
+
+
+                        {% if etapa_atual %}
+
+                            <div class="text-md-end">
+
+                                <div class="text-muted">
+                                    Próxima etapa
+                                </div>
+
+                                <strong>
+                                    {{ etapa_atual.nome }}
+                                </strong>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div
+                        class="progress"
+                        style="height: 14px;">
+
+                        <div
+                            class="progress-bar"
+                            role="progressbar"
+                            style="width: {{ progresso }}%;"
+                            aria-valuenow="{{ progresso }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- ETAPAS -->
+            <!-- ================================================= -->
+
+            <div class="d-flex flex-column gap-3">
+
+                {% for etapa in etapas %}
+
+                    <div class="
+                        card
+                        border-0
+                        shadow-sm
+                        {% if etapa.estado == 'em_andamento' %}
+                            border-start border-primary border-4
+                        {% endif %}
+                    ">
+
+                        <div class="card-body p-4">
+
+                            <div class="row align-items-center g-3">
+
+                                <!-- ÍCONE -->
+
+                                <div class="col-auto">
+
+                                    {% if etapa.estado == "concluida" %}
+
+                                        <div class="text-success fs-2">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </div>
+
+                                    {% elif etapa.estado == "em_andamento" %}
+
+                                        <div class="text-primary fs-2">
+                                            <i class="bi bi-play-circle-fill"></i>
+                                        </div>
+
+                                    {% else %}
+
+                                        <div class="text-muted fs-2">
+                                            <i class="bi bi-circle"></i>
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- CONTEÚDO -->
+
+                                <div class="col">
+
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+
+                                        <h2 class="h4 fw-bold mb-0">
+                                            {{ etapa.nome }}
+                                        </h2>
+
+
+                                        {% if etapa.estado == "concluida" %}
+
+                                            <span class="badge bg-success">
+                                                Concluída
+                                            </span>
+
+                                        {% elif etapa.estado == "em_andamento" %}
+
+                                            <span class="badge bg-primary">
+                                                Em andamento
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge bg-light text-dark border">
+                                                Pendente
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if etapa.descricao %}
+
+                                        <p class="text-muted mb-0 mt-2">
+                                            {{ etapa.descricao }}
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- ================================================= -->
+                                <!-- AÇÃO -->
+                                <!-- ================================================= -->
+
+                                <div class="col-md-auto">
+
+                                    <!-- ALTERAR PASSWORD -->
+
+                                    {% if etapa.codigo == "ALTERAR_PASSWORD" %}
+
+                                        {% if etapa.estado == "concluida" %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-success"
+                                                disabled>
+
+                                                <i class="bi bi-check-circle me-2"></i>
+                                                Concluída
+
+                                            </button>
+
+                                        {% else %}
+
+                                            <a
+                                                href="{{ url_for('auth.alterar_password') }}"
+                                                class="btn btn-primary">
+
+                                                Continuar
+
+                                            </a>
+
+                                        {% endif %}
+
+
+                                    <!-- DADOS DA ESCOLA -->
+
+                                    {% elif etapa.codigo == "DADOS_ESCOLA" %}
+
+                                        {% if etapa.estado == "concluida" %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-success"
+                                                disabled>
+
+                                                <i class="bi bi-check-circle me-2"></i>
+                                                Concluída
+
+                                            </button>
+
+                                        {% elif etapa.estado == "em_andamento" %}
+
+                                            <a
+                                                href="{{ url_for('onboarding.dados_escola') }}"
+                                                class="btn btn-primary">
+
+                                                <i class="bi bi-pencil-square me-2"></i>
+                                                Continuar
+
+                                            </a>
+
+                                        {% else %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-secondary"
+                                                disabled>
+
+                                                Aguardando
+
+                                            </button>
+
+                                        {% endif %}
+
+
+                                    <!-- ANO LETIVO -->
+
+                                    {% elif etapa.codigo == "ANO_LETIVO" %}
+
+                                        {% if etapa.estado == "concluida" %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-success"
+                                                disabled>
+
+                                                <i class="bi bi-check-circle me-2"></i>
+                                                Concluída
+
+                                            </button>
+
+                                        {% elif etapa.estado == "em_andamento" %}
+
+                                            <a
+                                                href="{{ url_for('onboarding.ano_letivo') }}"
+                                                class="btn btn-primary">
+
+                                                <i class="bi bi-calendar3 me-2"></i>
+                                                Configurar
+
+                                            </a>
+
+                                        {% else %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-secondary"
+                                                disabled>
+
+                                                Aguardando
+
+                                            </button>
+
+                                        {% endif %}
+
+
+                                    <!-- SERVIÇOS -->
+
+                                    {% elif etapa.codigo == "SERVICOS" %}
+
+    {% if etapa.estado == "concluida" %}
+
+        <button
+            type="button"
+            class="btn btn-outline-success"
+            disabled>
+
+            <i class="bi bi-check-circle me-2"></i>
+            Concluída
+
+        </button>
+
+    {% elif etapa.estado == "em_andamento" %}
+
+        <a
+            href="{{ url_for('onboarding.servicos') }}"
+            class="btn btn-primary">
+
+            <i class="bi bi-receipt me-2"></i>
+            Configurar
+
+        </a>
+
+    {% else %}
+
+        <button
+            type="button"
+            class="btn btn-outline-secondary"
+            disabled>
+
+            Aguardando
+
+        </button>
+
+    {% endif %}
+
+                                    <!-- FUNCIONÁRIOS -->
+
+                                    {% elif etapa.codigo == "FUNCIONARIOS" %}
+
+    {% if etapa.estado == "concluida" %}
+
+        <button
+            type="button"
+            class="btn btn-outline-success"
+            disabled>
+
+            <i class="bi bi-check-circle me-2"></i>
+            Concluída
+
+        </button>
+
+    {% elif etapa.estado == "em_andamento" %}
+
+        <a
+            href="{{ url_for('onboarding.funcionarios') }}"
+            class="btn btn-primary">
+
+            <i class="bi bi-people me-2"></i>
+            Configurar
+
+        </a>
+
+    {% else %}
+
+        <button
+            type="button"
+            class="btn btn-outline-secondary"
+            disabled>
+
+            Aguardando
+
+        </button>
+
+    {% endif %}
+
+
+                                    <!-- FALLBACK -->
+
+                                    {% else %}
+
+                                        {% if etapa.estado == "concluida" %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-success"
+                                                disabled>
+
+                                                <i class="bi bi-check-circle me-2"></i>
+                                                Concluída
+
+                                            </button>
+
+                                        {% elif etapa.estado == "em_andamento" %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-primary"
+                                                disabled>
+
+                                                Em breve
+
+                                            </button>
+
+                                        {% else %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-secondary"
+                                                disabled>
+
+                                                Aguardando
+
+                                            </button>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- INFORMAÇÃO -->
+            <!-- ================================================= -->
+
+            <div class="alert alert-light border mt-4 mb-0">
+
+                <div class="d-flex gap-3">
+
+                    <div class="text-primary fs-4">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Configuração inicial da escola
+                        </strong>
+
+                        <div class="small text-muted mt-1">
+
+                            As etapas precisam ser concluídas pela ordem
+                            apresentada. Quando todas as configurações
+                            obrigatórias forem concluídas, o acesso normal
+                            ao sistema será automaticamente libertado.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

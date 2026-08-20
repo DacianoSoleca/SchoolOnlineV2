@@ -1,0 +1,479 @@
+{% extends "portal_aluno/base.html" %}
+
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">
+        Olá, {{ aluno.nome }}.
+    </h1>
+
+    <div class="text-muted">
+        Consulte aqui a sua situação académica e financeira.
+    </div>
+</div>
+
+
+<div class="row g-4 mb-4">
+
+    <div class="col-xl-7" id="minha-matricula">
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-header bg-white py-3">
+                <strong>Minha matrícula</strong>
+            </div>
+
+            <div class="card-body">
+
+                {% if matricula_atual %}
+
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+                    <div>
+                        <div class="small text-muted">
+                            Número da matrícula
+                        </div>
+
+                        <div class="fs-5 fw-bold">
+                            {{ matricula_atual.numero_matricula }}
+                        </div>
+                    </div>
+
+                    {% if matricula_atual.estado == "ativa" %}
+                    <span class="badge bg-success">
+                        Ativa
+                    </span>
+
+                    {% elif matricula_atual.estado == "concluida" %}
+                    <span class="badge bg-primary">
+                        Concluída
+                    </span>
+
+                    {% elif matricula_atual.estado == "cancelada" %}
+                    <span class="badge bg-danger">
+                        Cancelada
+                    </span>
+
+                    {% else %}
+                    <span class="badge bg-secondary">
+                        {{ matricula_atual.estado|capitalize }}
+                    </span>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">
+                            Ano letivo
+                        </div>
+
+                        <div class="fw-semibold">
+                            {% if matricula_atual.ano_letivo %}
+
+                                {% if matricula_atual.ano_letivo.nome is defined %}
+                                    {{ matricula_atual.ano_letivo.nome }}
+                                {% else %}
+                                    {{ matricula_atual.ano_letivo.codigo }}
+                                {% endif %}
+
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">
+                            Classe
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{
+                                matricula_atual.classe.nome
+                                if matricula_atual.classe
+                                else "—"
+                            }}
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">
+                            Turma
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{
+                                matricula_atual.turma.nome
+                                if matricula_atual.turma
+                                else "—"
+                            }}
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="small text-muted">
+                            Data da matrícula
+                        </div>
+
+                        <div>
+                            {{
+                                matricula_atual.data_matricula.strftime("%d/%m/%Y")
+                                if matricula_atual.data_matricula
+                                else "—"
+                            }}
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="small text-muted">
+                            Situação académica
+                        </div>
+
+                        <div>
+                            {{
+                                matricula_atual.situacao_academica
+                                |replace("_", " ")
+                                |title
+                                if matricula_atual.situacao_academica
+                                else "—"
+                            }}
+                        </div>
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <div class="text-muted">
+                    Não existe matrícula registada.
+                </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+                <strong>Resumo financeiro</strong>
+
+                <a
+                    href="{{ url_for('portal_aluno.financeiro') }}"
+                    class="btn btn-sm btn-outline-primary"
+                >
+                    Ver tudo
+                </a>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="small text-muted">
+                                Total cobrado
+                            </div>
+
+                            <div class="fw-bold fs-5">
+                                {{
+                                    "{:,.2f}".format(
+                                        resumo_financeiro.total_cobrado
+                                    )
+                                }}
+                                {{ resumo_financeiro.moeda }}
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-sm-6">
+                        <div class="border rounded p-3 h-100">
+                            <div class="small text-muted">
+                                Total pago
+                            </div>
+
+                            <div class="fw-bold fs-5 text-success">
+                                {{
+                                    "{:,.2f}".format(
+                                        resumo_financeiro.total_pago
+                                    )
+                                }}
+                                {{ resumo_financeiro.moeda }}
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-12">
+                        <div class="border rounded p-3">
+                            <div class="small text-muted">
+                                Saldo pendente
+                            </div>
+
+                            <div class="fw-bold fs-4">
+                                {{
+                                    "{:,.2f}".format(
+                                        resumo_financeiro.total_pendente
+                                    )
+                                }}
+                                {{ resumo_financeiro.moeda }}
+                            </div>
+
+                            <div class="small text-muted mt-1">
+                                {{ resumo_financeiro.pendentes }}
+                                cobrança(s) pendente(s) ou parcial(is).
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="row g-4">
+
+    <div class="col-xl-7">
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+                <strong>Cobranças recentes</strong>
+
+                <a
+                    href="{{ url_for('portal_aluno.financeiro') }}"
+                    class="text-decoration-none small"
+                >
+                    Ver todas
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+
+            </div>
+
+            <div class="card-body p-0">
+
+                {% if cobrancas %}
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">
+                                    Serviço
+                                </th>
+
+                                <th>
+                                    Referência
+                                </th>
+
+                                <th class="text-end">
+                                    Total
+                                </th>
+
+                                <th class="text-end pe-4">
+                                    Saldo
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for cobranca in cobrancas %}
+
+                            <tr>
+                                <td class="ps-4">
+                                    {{ cobranca.servico_nome }}
+                                </td>
+
+                                <td>
+                                    <span class="small font-monospace">
+                                        {{ cobranca.referencia }}
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    {{
+                                        "{:,.2f}".format(
+                                            cobranca.valor_total
+                                        )
+                                    }}
+                                    {{ cobranca.moeda }}
+                                </td>
+
+                                <td class="text-end pe-4">
+                                    {{
+                                        "{:,.2f}".format(
+                                            cobranca.saldo
+                                        )
+                                    }}
+                                    {{ cobranca.moeda }}
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="p-4 text-muted">
+                    Não existem cobranças registadas.
+                </div>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="col-xl-5" id="meus-dados">
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white py-3">
+                <strong>Meus dados</strong>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <div class="small text-muted">
+                        Nome completo
+                    </div>
+
+                    <div class="fw-semibold">
+                        {{ aluno.nome_completo }}
+                    </div>
+                </div>
+
+
+                <div class="mb-3">
+                    <div class="small text-muted">
+                        Número de processo
+                    </div>
+
+                    <div>
+                        {{ aluno.numero_processo or "—" }}
+                    </div>
+                </div>
+
+
+                <div class="mb-3">
+                    <div class="small text-muted">
+                        E-mail
+                    </div>
+
+                    <div>
+                        {{ aluno.email or "—" }}
+                    </div>
+                </div>
+
+
+                <div>
+                    <div class="small text-muted">
+                        Telefone
+                    </div>
+
+                    <div>
+                        {{ aluno.telefone or "—" }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+{% if matriculas|length > 1 %}
+
+<div class="card border-0 shadow-sm mt-4">
+
+    <div class="card-header bg-white py-3">
+        <strong>Histórico de matrículas</strong>
+    </div>
+
+    <div class="card-body">
+
+        {% for item in matriculas %}
+
+        <div class="border rounded p-3 mb-2">
+
+            <div class="d-flex flex-wrap justify-content-between gap-3">
+
+                <div>
+                    <div class="fw-semibold">
+                        {{ item.numero_matricula }}
+                    </div>
+
+                    <div class="small text-muted">
+                        {{ item.classe.nome if item.classe else "—" }}
+
+                        {% if item.turma %}
+                            · {{ item.turma.nome }}
+                        {% endif %}
+                    </div>
+                </div>
+
+
+                <div class="text-end">
+
+                    <div>
+                        {% if item.ano_letivo %}
+
+                            {% if item.ano_letivo.nome is defined %}
+                                {{ item.ano_letivo.nome }}
+                            {% else %}
+                                {{ item.ano_letivo.codigo }}
+                            {% endif %}
+
+                        {% endif %}
+                    </div>
+
+                    <div class="small text-muted">
+                        {{ item.estado|capitalize }}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

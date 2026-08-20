@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block titulo %}Histórico Académico{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Histórico Académico
+            </h1>
+
+            <div class="text-muted">
+                Percurso escolar consolidado do aluno.
+            </div>
+        </div>
+
+        {% if historico %}
+        <button
+            type="button"
+            class="btn btn-outline-primary d-print-none"
+            onclick="window.print()"
+        >
+            <i class="bi bi-printer me-2"></i>
+            Imprimir / PDF
+        </button>
+        {% endif %}
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4 d-print-none">
+
+        <div class="card-body">
+
+            <form
+                method="GET"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-10">
+
+                    <label class="form-label">
+                        Aluno
+                    </label>
+
+                    <select
+                        name="aluno_id"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">
+                            Selecione...
+                        </option>
+
+                        {% for aluno in alunos %}
+                        <option
+                            value="{{ aluno.id }}"
+                            {% if aluno_id == aluno.id %}selected{% endif %}
+                        >
+                            {{ aluno.nome_completo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                </div>
+
+                <div class="col-lg-2">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+                        <i class="bi bi-search me-1"></i>
+                        Abrir
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    {% if historico %}
+
+        {% if historico.sucesso %}
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+                        <div class="small text-muted">
+                            Aluno
+                        </div>
+                        <div class="h5 fw-bold mb-0">
+                            {{ historico.aluno.nome_completo }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">
+                            Número / Código
+                        </div>
+                        <div class="fw-semibold">
+                            {{
+                                historico.aluno.codigo
+                                if historico.aluno.codigo
+                                else historico.aluno.id
+                            }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% for ano in historico.anos %}
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+
+                    <div>
+
+                        <strong>
+                            {{
+                                ano.ano_letivo.nome
+                                if ano.ano_letivo
+                                else "Ano letivo"
+                            }}
+                        </strong>
+
+                        <span class="text-muted ms-2">
+                            {{
+                                ano.classe.nome
+                                if ano.classe
+                                else "—"
+                            }}
+                            {% if ano.turma %}
+                            · {{ ano.turma.nome }}
+                            {% endif %}
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        {% set resultado = ano.resultado_final %}
+
+                        {% if resultado in ["aprovado", "transita_pendente", "transita_com_pendencia"] %}
+                        <span class="badge bg-success">
+                            Aprovado
+                        </span>
+
+                        {% elif resultado == "reprovado" %}
+                        <span class="badge bg-danger">
+                            Reprovado
+                        </span>
+
+                        {% elif resultado == "recurso" %}
+                        <span class="badge bg-warning text-dark">
+                            Recurso
+                        </span>
+
+                        {% elif resultado in ["concluinte", "concluido"] %}
+                        <span class="badge bg-primary">
+                            Concluinte
+                        </span>
+
+                        {% else %}
+                        <span class="badge bg-secondary">
+                            {{ resultado|replace("_", " ")|title }}
+                        </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="card-body p-0">
+
+                {% if ano.disciplinas %}
+
+                <div class="table-responsive">
+
+                    <table class="table table-sm align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">
+                                    Disciplina
+                                </th>
+
+                                {% for item in ano.disciplinas[0].periodos %}
+                                <th class="text-center">
+                                    {{ item.periodo.nome }}
+                                </th>
+                                {% endfor %}
+
+                                <th class="text-center">
+                                    Média Final
+                                </th>
+
+                                <th class="text-center pe-4">
+                                    Situação
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for disciplina in ano.disciplinas %}
+
+                            <tr>
+
+                                <td class="ps-4 fw-semibold">
+                                    {{
+                                        disciplina.disciplina.nome
+                                        if disciplina.disciplina
+                                        else "—"
+                                    }}
+                                </td>
+
+                                {% for item in disciplina.periodos %}
+                                <td class="text-center">
+                                    {{
+                                        "%.2f"|format(item.media)
+                                        if item.media is not none
+                                        else "—"
+                                    }}
+                                </td>
+                                {% endfor %}
+
+                                <td class="text-center fw-bold">
+                                    {{
+                                        "%.2f"|format(disciplina.media_final)
+                                        if disciplina.media_final is not none
+                                        else "—"
+                                    }}
+                                </td>
+
+                                <td class="text-center pe-4">
+
+                                    {% if disciplina.situacao == "aprovado" %}
+                                    <span class="badge bg-success-subtle text-success-emphasis">
+                                        Positiva
+                                    </span>
+
+                                    {% elif disciplina.situacao == "reprovado" %}
+                                    <span class="badge bg-danger-subtle text-danger-emphasis">
+                                        Negativa
+                                    </span>
+
+                                    {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                        Incompleta
+                                    </span>
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="p-4 text-muted">
+                    Não existem resultados disciplinares
+                    consolidados para este ano.
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if ano.encerramento %}
+
+            <div class="card-footer bg-white">
+
+                <div class="row g-3 small">
+
+                    <div class="col-md-4">
+                        <span class="text-muted">
+                            Situação final:
+                        </span>
+                        <strong>
+                            {{
+                                ano.encerramento.situacao_final
+                                |replace("_", " ")
+                                |title
+                            }}
+                        </strong>
+                    </div>
+
+                    <div class="col-md-4">
+                        <span class="text-muted">
+                            Classe de destino:
+                        </span>
+                        <strong>
+                            {{
+                                ano.encerramento.proxima_classe.nome
+                                if ano.encerramento.proxima_classe
+                                else "Não aplicável"
+                            }}
+                        </strong>
+                    </div>
+
+                    <div class="col-md-4">
+                        <span class="text-muted">
+                            Encerrado em:
+                        </span>
+                        <strong>
+                            {{
+                                ano.encerramento.encerrado_em.strftime("%d/%m/%Y")
+                                if ano.encerramento.encerrado_em
+                                else "—"
+                            }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+
+        {% if not historico.anos %}
+
+        <div class="alert alert-info">
+            O aluno ainda não possui percurso académico registado.
+        </div>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="alert alert-warning">
+            {{ historico.mensagem }}
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+
+<style>
+@media print {
+    .navbar,
+    .sidebar,
+    footer,
+    .d-print-none {
+        display: none !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+        break-inside: avoid;
+    }
+
+    body {
+        background: white !important;
+    }
+}
+</style>
+
+{% endblock %}

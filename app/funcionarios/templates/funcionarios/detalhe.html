@@ -1,0 +1,1542 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+{{ funcionario.nome_completo }}
+{% endblock %}
+
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- ===================================================== -->
+    <!-- CABEÇALHO -->
+    <!-- ===================================================== -->
+
+    <div
+        class="
+            d-flex
+            flex-wrap
+            justify-content-between
+            align-items-start
+            gap-3
+            mb-4
+        ">
+
+        <div>
+
+            <a
+                href="{{ url_for('funcionarios.listar') }}"
+                class="text-decoration-none small">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Funcionários
+
+            </a>
+
+            <h1 class="h2 fw-bold mt-2 mb-1">
+                {{ funcionario.nome_completo }}
+            </h1>
+
+            <div class="text-muted">
+                {{ funcionario.codigo }}
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- ESTADO + AÇÕES -->
+        <!-- ================================================= -->
+
+        <div class="d-flex flex-column align-items-end gap-3">
+
+            <div>
+
+                {% if funcionario.estado == "ativo" %}
+
+                    <span class="badge bg-success fs-6">
+                        Ativo
+                    </span>
+
+                {% elif funcionario.estado == "inativo" %}
+
+                    <span class="badge bg-warning text-dark fs-6">
+                        Inativo
+                    </span>
+
+                {% elif funcionario.estado == "arquivado" %}
+
+                    <span class="badge bg-secondary fs-6">
+                        Arquivado
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-secondary fs-6">
+                        {{ funcionario.estado|capitalize }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <!-- EDITAR -->
+
+                {% if (
+                    current_user.possui_permissao(
+                        "FUNCIONARIOS_EDITAR"
+                    )
+                    and funcionario.estado != "arquivado"
+                ) %}
+
+                    <a
+                        href="{{ url_for(
+                            'funcionarios.editar',
+                            funcionario_id=funcionario.id
+                        ) }}"
+                        class="btn btn-outline-primary">
+
+                        <i class="bi bi-pencil-square me-2"></i>
+
+                        Editar
+
+                    </a>
+
+                {% endif %}
+
+
+                <!-- DESATIVAR -->
+
+                {% if (
+                    funcionario.estado == "ativo"
+                    and current_user.possui_permissao(
+                        "FUNCIONARIOS_DESATIVAR"
+                    )
+                    and funcionario.utilizador_id
+                        != current_user.id
+                ) %}
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-warning"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalDesativar">
+
+                        <i class="bi bi-person-dash me-2"></i>
+
+                        Desativar
+
+                    </button>
+
+                {% endif %}
+
+
+                <!-- ATIVAR -->
+
+                {% if (
+                    funcionario.estado == "inativo"
+                    and vinculo
+                    and current_user.possui_permissao(
+                        "FUNCIONARIOS_ATIVAR"
+                    )
+                ) %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'funcionarios.ativar',
+                            funcionario_id=funcionario.id
+                        ) }}">
+
+                        <button
+                            type="submit"
+                            class="btn btn-outline-success">
+
+                            <i class="bi bi-person-check me-2"></i>
+
+                            Ativar
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+
+                <!-- ELIMINAR / ARQUIVAR -->
+
+                {% if (
+                    funcionario.estado != "arquivado"
+                    and current_user.possui_permissao(
+                        "FUNCIONARIOS_ELIMINAR"
+                    )
+                    and funcionario.utilizador_id
+                        != current_user.id
+                ) %}
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalEliminar">
+
+                        <i class="bi bi-trash me-2"></i>
+
+                        Eliminar
+
+                    </button>
+
+                {% endif %}
+
+
+                <!-- RESTAURAR -->
+
+                {% if (
+                    funcionario.estado == "arquivado"
+                    and current_user.possui_permissao(
+                        "FUNCIONARIOS_RESTAURAR"
+                    )
+                ) %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'funcionarios.restaurar',
+                            funcionario_id=funcionario.id
+                        ) }}">
+
+                        <button
+                            type="submit"
+                            class="btn btn-outline-success"
+                            onclick="
+                                return confirm(
+                                    'Pretende restaurar este funcionário? '
+                                    + 'O funcionário ficará inativo '
+                                    + 'até possuir vínculo profissional '
+                                    + 'e ser ativado novamente.'
+                                );
+                            ">
+
+                            <i class="bi bi-arrow-counterclockwise me-2"></i>
+
+                            Restaurar
+
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- CONTEÚDO -->
+    <!-- ===================================================== -->
+
+    <div class="row g-4">
+
+
+        <!-- ================================================= -->
+        <!-- COLUNA PRINCIPAL -->
+        <!-- ================================================= -->
+
+        <div class="col-xl-8">
+
+
+            <!-- DADOS PESSOAIS -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Dados pessoais</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="small text-muted">Nome completo</div>
+                            <div class="fw-semibold">
+                                {{ funcionario.nome_completo }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="small text-muted">Tipo de documento</div>
+                            <div>
+                                {{ funcionario.tipo_documento or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="small text-muted">Número do documento</div>
+                            <div>
+                                {{ funcionario.numero_documento or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">NIF</div>
+                            <div>
+                                {{ funcionario.nif or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Segurança Social</div>
+                            <div>
+                                {{ funcionario.numero_seguranca_social or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Data de nascimento</div>
+                            <div>
+                                {% if funcionario.data_nascimento %}
+                                    {{
+                                        funcionario.data_nascimento
+                                        .strftime('%d/%m/%Y')
+                                    }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Sexo</div>
+                            <div>
+                                {% if funcionario.sexo %}
+                                    {{
+                                        funcionario.sexo
+                                        |replace('_', ' ')
+                                        |title
+                                    }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Estado civil</div>
+                            <div>
+                                {{ funcionario.estado_civil or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Nacionalidade</div>
+                            <div>
+                                {{ funcionario.nacionalidade or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="small text-muted">Naturalidade</div>
+                            <div>
+                                {{ funcionario.naturalidade or '—' }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CONTACTOS E LOCALIZAÇÃO -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Contactos e localização</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="small text-muted">E-mail</div>
+                            <div>
+                                {{ funcionario.email or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="small text-muted">Telefone</div>
+                            <div>
+                                {{ funcionario.telefone or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="small text-muted">Alternativo</div>
+                            <div>
+                                {{ funcionario.telefone_alternativo or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">País</div>
+                            <div>
+                                {{ funcionario.pais or '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Província</div>
+                            <div>
+                                {{
+                                    funcionario.provincia.nome
+                                    if funcionario.provincia
+                                    else '—'
+                                }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Município</div>
+                            <div>
+                                {{
+                                    funcionario.municipio.nome
+                                    if funcionario.municipio
+                                    else '—'
+                                }}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="small text-muted">Endereço</div>
+                            <div>
+                                {{ funcionario.endereco or '—' }}
+                            </div>
+                        </div>
+
+                        {% if (
+                            funcionario.contacto_emergencia_nome
+                            or funcionario.contacto_emergencia_telefone
+                        ) %}
+
+                            <div class="col-12">
+                                <hr class="my-1">
+                            </div>
+
+                            <div class="col-md-5">
+                                <div class="small text-muted">
+                                    Contacto de emergência
+                                </div>
+                                <div>
+                                    {{
+                                        funcionario.contacto_emergencia_nome
+                                        or '—'
+                                    }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="small text-muted">
+                                    Parentesco
+                                </div>
+                                <div>
+                                    {{
+                                        funcionario.contacto_emergencia_parentesco
+                                        or '—'
+                                    }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="small text-muted">
+                                    Telefone de emergência
+                                </div>
+                                <div>
+                                    {{
+                                        funcionario.contacto_emergencia_telefone
+                                        or '—'
+                                    }}
+                                </div>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- VÍNCULO PROFISSIONAL -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <strong>
+                        Vínculo profissional atual
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if vinculo %}
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Departamento
+                                </div>
+
+                                <div class="fw-semibold">
+
+                                    {{
+                                        vinculo.departamento.nome
+                                        if vinculo.departamento
+                                        else '—'
+                                    }}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Cargo
+                                </div>
+
+                                <div class="fw-semibold">
+
+                                    {{
+                                        vinculo.cargo.nome
+                                        if vinculo.cargo
+                                        else '—'
+                                    }}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Função
+                                </div>
+
+                                <div class="fw-semibold">
+
+                                    {{
+                                        vinculo.funcao.nome
+                                        if vinculo.funcao
+                                        else '—'
+                                    }}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Tipo de vínculo
+                                </div>
+
+                                <div>
+
+                                    {{
+                                        vinculo.tipo_vinculo
+                                        |replace('_', ' ')
+                                        |title
+                                    }}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Data de admissão
+                                </div>
+
+                                <div>
+
+                                    {% if vinculo.data_admissao %}
+
+                                        {{
+                                            vinculo.data_admissao
+                                            .strftime('%d/%m/%Y')
+                                        }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Data de início
+                                </div>
+
+                                <div>
+
+                                    {% if vinculo.data_inicio %}
+
+                                        {{
+                                            vinculo.data_inicio
+                                            .strftime('%d/%m/%Y')
+                                        }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Regime
+                                </div>
+
+                                <div>
+
+                                    {% if vinculo.regime_trabalho %}
+
+                                        {{
+                                            vinculo.regime_trabalho
+                                            |replace('_', ' ')
+                                            |title
+                                        }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Carga horária semanal
+                                </div>
+
+                                <div>
+
+                                    {% if vinculo.carga_horaria_semanal %}
+
+                                        {{
+                                            vinculo.carga_horaria_semanal
+                                        }}
+                                        h
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <div class="small text-muted">
+                                    Salário base
+                                </div>
+
+                                <div>
+
+                                    {% if vinculo.salario_base %}
+
+                                        {{
+                                            "{:,.2f}".format(
+                                                vinculo.salario_base
+                                            )
+                                        }}
+
+                                        {{ vinculo.moeda }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="alert alert-light border mb-3">
+
+                            <i class="bi bi-info-circle me-2"></i>
+
+                            Nenhum vínculo profissional ativo encontrado.
+
+                        </div>
+
+                        {% if ultimo_vinculo %}
+
+                            <div class="border rounded p-3 bg-light">
+
+                                <div
+                                    class="
+                                        d-flex
+                                        flex-wrap
+                                        justify-content-between
+                                        align-items-start
+                                        gap-3
+                                        mb-3
+                                    ">
+
+                                    <div>
+
+                                        <div class="fw-semibold">
+                                            Último vínculo encerrado
+                                        </div>
+
+                                        <div class="small text-muted">
+                                            O histórico anterior foi preservado.
+                                        </div>
+
+                                    </div>
+
+                                    <span class="badge bg-secondary">
+                                        Encerrado
+                                    </span>
+
+                                </div>
+
+                                <div class="row g-3 mb-3">
+
+                                    <div class="col-md-4">
+                                        <div class="small text-muted">Departamento</div>
+                                        <div class="fw-semibold">
+                                            {{
+                                                ultimo_vinculo.departamento.nome
+                                                if ultimo_vinculo.departamento
+                                                else '—'
+                                            }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="small text-muted">Cargo</div>
+                                        <div class="fw-semibold">
+                                            {{
+                                                ultimo_vinculo.cargo.nome
+                                                if ultimo_vinculo.cargo
+                                                else '—'
+                                            }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="small text-muted">Função</div>
+                                        <div class="fw-semibold">
+                                            {{
+                                                ultimo_vinculo.funcao.nome
+                                                if ultimo_vinculo.funcao
+                                                else '—'
+                                            }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="small text-muted">Admissão</div>
+                                        <div>
+                                            {% if ultimo_vinculo.data_admissao %}
+                                                {{
+                                                    ultimo_vinculo.data_admissao
+                                                    .strftime('%d/%m/%Y')
+                                                }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="small text-muted">Início</div>
+                                        <div>
+                                            {% if ultimo_vinculo.data_inicio %}
+                                                {{
+                                                    ultimo_vinculo.data_inicio
+                                                    .strftime('%d/%m/%Y')
+                                                }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="small text-muted">Encerramento</div>
+                                        <div>
+                                            {% if ultimo_vinculo.data_fim %}
+                                                {{
+                                                    ultimo_vinculo.data_fim
+                                                    .strftime('%d/%m/%Y')
+                                                }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                {% if (
+                                    funcionario.estado == "inativo"
+                                    and current_user.possui_permissao(
+                                        "FUNCIONARIOS_EDITAR"
+                                    )
+                                ) %}
+
+                                    <div class="row g-3">
+
+                                        <div class="col-lg-7">
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for(
+                                                    'funcionarios.reativar_vinculo',
+                                                    funcionario_id=funcionario.id
+                                                ) }}">
+
+                                                <label
+                                                    for="data_inicio_reativacao"
+                                                    class="form-label fw-semibold">
+
+                                                    Nova data de início
+
+                                                </label>
+
+                                                <div class="input-group">
+
+                                                    <input
+                                                        type="date"
+                                                        id="data_inicio_reativacao"
+                                                        name="data_inicio"
+                                                        class="form-control">
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-outline-primary">
+
+                                                        <i class="bi bi-arrow-repeat me-2"></i>
+
+                                                        Reativar vínculo anterior
+
+                                                    </button>
+
+                                                </div>
+
+                                                <div class="form-text">
+                                                    Se deixar em branco, será usada a data atual.
+                                                </div>
+
+                                            </form>
+
+                                        </div>
+
+
+                                        <div class="col-lg-5">
+
+                                            <label class="form-label fw-semibold">
+                                                Nova situação profissional
+                                            </label>
+
+                                            <a
+                                                href="{{ url_for(
+                                                    'funcionarios.novo_vinculo',
+                                                    funcionario_id=funcionario.id
+                                                ) }}"
+                                                class="btn btn-primary w-100">
+
+                                                <i class="bi bi-briefcase me-2"></i>
+
+                                                Criar novo vínculo
+
+                                            </a>
+
+                                            <div class="form-text">
+                                                Use esta opção se o funcionário regressar
+                                                com outro cargo, departamento ou função.
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                {% elif funcionario.estado == "arquivado" %}
+
+                                    <div class="small text-muted">
+                                        Restaure primeiro o funcionário para poder reativar o vínculo.
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% else %}
+
+                            {% if funcionario.estado == "inativo" %}
+
+                                <div class="alert alert-warning">
+
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+
+                                    Este funcionário não possui vínculo profissional
+                                    ativo nem vínculo anterior disponível para reativação.
+
+                                </div>
+
+                                {% if current_user.possui_permissao(
+                                    "FUNCIONARIOS_EDITAR"
+                                ) %}
+
+                                    <a
+                                        href="{{ url_for(
+                                            'funcionarios.novo_vinculo',
+                                            funcionario_id=funcionario.id
+                                        ) }}"
+                                        class="btn btn-primary">
+
+                                        <i class="bi bi-briefcase me-2"></i>
+
+                                        Criar novo vínculo
+
+                                    </a>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- HISTÓRICO DE VÍNCULOS -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm mt-4">
+
+                <div
+                    class="
+                        card-header
+                        bg-white
+                        py-3
+                        d-flex
+                        justify-content-between
+                        align-items-center
+                    ">
+
+                    <div>
+                        <strong>Histórico de vínculos</strong>
+                        <div class="small text-muted">
+                            Movimentações profissionais anteriores
+                            preservadas no cadastro.
+                        </div>
+                    </div>
+
+                    <i class="bi bi-clock-history text-muted"></i>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% set historico = namespace(total=0) %}
+
+                    {% for item in funcionario.vinculos %}
+
+                        {% if item.estado != "ativo" %}
+
+                            {% set historico.total = historico.total + 1 %}
+
+                            <div
+                                class="
+                                    border
+                                    rounded
+                                    p-3
+                                    {% if not loop.last %}mb-3{% endif %}
+                                ">
+
+                                <div
+                                    class="
+                                        d-flex
+                                        flex-wrap
+                                        justify-content-between
+                                        align-items-start
+                                        gap-2
+                                        mb-3
+                                    ">
+
+                                    <div>
+
+                                        <div class="fw-semibold">
+                                            {{
+                                                item.cargo.nome
+                                                if item.cargo
+                                                else 'Vínculo profissional'
+                                            }}
+                                        </div>
+
+                                        <div class="small text-muted">
+                                            {{
+                                                item.departamento.nome
+                                                if item.departamento
+                                                else 'Sem departamento'
+                                            }}
+
+                                            {% if item.funcao %}
+                                                · {{ item.funcao.nome }}
+                                            {% endif %}
+                                        </div>
+
+                                    </div>
+
+                                    {% if item.estado == "suspenso" %}
+
+                                        <span class="badge bg-warning text-dark">
+                                            Suspenso
+                                        </span>
+
+                                    {% elif item.estado == "terminado" %}
+
+                                        <span class="badge bg-secondary">
+                                            Terminado
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-light text-dark border">
+                                            {{ item.estado|capitalize }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-3">
+                                        <div class="small text-muted">
+                                            Tipo
+                                        </div>
+                                        <div>
+                                            {{
+                                                item.tipo_vinculo
+                                                |replace('_', ' ')
+                                                |title
+                                            }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="small text-muted">
+                                            Admissão
+                                        </div>
+                                        <div>
+                                            {% if item.data_admissao %}
+                                                {{
+                                                    item.data_admissao
+                                                    .strftime('%d/%m/%Y')
+                                                }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="small text-muted">
+                                            Início
+                                        </div>
+                                        <div>
+                                            {% if item.data_inicio %}
+                                                {{
+                                                    item.data_inicio
+                                                    .strftime('%d/%m/%Y')
+                                                }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="small text-muted">
+                                            Fim
+                                        </div>
+                                        <div>
+                                            {% if item.data_fim %}
+                                                {{
+                                                    item.data_fim
+                                                    .strftime('%d/%m/%Y')
+                                                }}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    {% if item.motivo_termino %}
+
+                                        <div class="col-12">
+
+                                            <div class="small text-muted">
+                                                Motivo do encerramento
+                                            </div>
+
+                                            <div>
+                                                {{ item.motivo_termino }}
+                                            </div>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if historico.total == 0 %}
+
+                        <div class="text-muted">
+                            Ainda não existem vínculos anteriores
+                            registados para este funcionário.
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- COLUNA LATERAL -->
+        <!-- ================================================= -->
+
+        <div class="col-xl-4">
+
+
+            <!-- ACESSO -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <strong>
+                        Acesso ao sistema
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if funcionario.possui_acesso_sistema %}
+
+                        <div class="alert alert-primary mb-0">
+
+                            <i class="bi bi-shield-check me-2"></i>
+
+                            Este funcionário possui acesso ao sistema.
+
+                            {% if funcionario.utilizador %}
+
+                                <hr>
+
+                                <div class="small">
+                                    Utilizador:
+                                </div>
+
+                                <strong>
+                                    {{ funcionario.utilizador.username }}
+                                </strong>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="alert alert-light border mb-0">
+
+                            Este funcionário não possui
+                            conta de acesso.
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- INFORMAÇÃO PROFISSIONAL -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Informação profissional</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        <div class="small text-muted">
+                            Categoria profissional
+                        </div>
+                        <div>
+                            {{ funcionario.categoria_profissional or '—' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="small text-muted">
+                            Especialidade
+                        </div>
+                        <div>
+                            {{ funcionario.especialidade or '—' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="small text-muted">
+                            Habilitação académica
+                        </div>
+                        <div>
+                            {{ funcionario.habilitacao_academica or '—' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="small text-muted">
+                            Instituição de formação
+                        </div>
+                        <div>
+                            {{ funcionario.instituicao_formacao or '—' }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="small text-muted">
+                            Ano de conclusão
+                        </div>
+                        <div>
+                            {{ funcionario.ano_conclusao_formacao or '—' }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- MODAL DESATIVAR -->
+<!-- ========================================================= -->
+
+{% if (
+    funcionario.estado == "ativo"
+    and funcionario.utilizador_id != current_user.id
+) %}
+
+<div
+    class="modal fade"
+    id="modalDesativar"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'funcionarios.desativar',
+                    funcionario_id=funcionario.id
+                ) }}">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Desativar funcionário
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body">
+
+                    <p>
+                        Pretende desativar
+                        <strong>
+                            {{ funcionario.nome_completo }}
+                        </strong>?
+                    </p>
+
+
+                    {% if funcionario.possui_acesso_sistema %}
+
+                        <div class="alert alert-warning">
+
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+
+                            A conta de acesso ao sistema
+                            também será desativada.
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <label
+                        for="motivo_desativacao"
+                        class="form-label">
+
+                        Motivo da desativação *
+
+                    </label>
+
+                    <textarea
+                        id="motivo_desativacao"
+                        name="motivo"
+                        class="form-control"
+                        rows="3"
+                        required></textarea>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-warning">
+
+                        <i class="bi bi-person-dash me-2"></i>
+
+                        Desativar
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- ========================================================= -->
+<!-- MODAL ELIMINAR / ARQUIVAR -->
+<!-- ========================================================= -->
+
+{% if (
+    funcionario.estado != "arquivado"
+    and funcionario.utilizador_id != current_user.id
+) %}
+
+<div
+    class="modal fade"
+    id="modalEliminar"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'funcionarios.eliminar',
+                    funcionario_id=funcionario.id
+                ) }}">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title text-danger">
+                        Eliminar funcionário
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+
+                <div class="modal-body">
+
+                    <div class="alert alert-danger">
+
+                        <div class="fw-bold mb-2">
+
+                            <i class="bi bi-exclamation-octagon me-2"></i>
+
+                            Atenção
+
+                        </div>
+
+                        O funcionário não será apagado
+                        fisicamente da base de dados.
+
+                        O registo será arquivado para preservar
+                        vínculos, auditoria e histórico.
+
+                    </div>
+
+
+                    <p>
+
+                        Funcionário:
+
+                        <strong>
+                            {{ funcionario.nome_completo }}
+                        </strong>
+
+                    </p>
+
+
+                    <label
+                        for="motivo_eliminacao"
+                        class="form-label">
+
+                        Motivo do arquivamento *
+
+                    </label>
+
+                    <textarea
+                        id="motivo_eliminacao"
+                        name="motivo"
+                        class="form-control"
+                        rows="3"
+                        required></textarea>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-danger">
+
+                        <i class="bi bi-archive me-2"></i>
+
+                        Eliminar / Arquivar
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

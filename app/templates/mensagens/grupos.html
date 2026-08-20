@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block titulo %}Comunidades Escolares{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <a
+                href="{{ url_for('mensagens.caixa_entrada') }}"
+                class="small text-decoration-none"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Conversas privadas
+            </a>
+
+            <h1 class="h2 fw-bold mt-2 mb-1">
+                Comunidades Escolares
+            </h1>
+
+            <div class="text-muted">
+                Grupos institucionais da comunidade escolar.
+            </div>
+        </div>
+
+        <a
+            href="{{ url_for('mensagens.novo_grupo') }}"
+            class="btn btn-primary"
+        >
+            <i class="bi bi-people-fill me-2"></i>
+            Nova comunidade
+        </a>
+    </div>
+
+
+    <div class="card border-0 shadow-sm community-shell overflow-hidden">
+        <div class="row g-0 h-100">
+
+            <aside class="col-12 col-lg-5 col-xl-4 border-end community-list-panel">
+
+                <div class="p-3 border-bottom bg-white">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input
+                            type="search"
+                            id="communitySearch"
+                            class="form-control border-start-0"
+                            placeholder="Pesquisar comunidades..."
+                        >
+                    </div>
+                </div>
+
+                <div id="communityList">
+
+                    {% for item in grupos %}
+                    <a
+                        href="{{ url_for(
+                            'mensagens.grupo_chat',
+                            grupo_id=item.grupo.id
+                        ) }}"
+                        class="community-item text-decoration-none"
+                        data-community-name="{{ item.grupo.nome|lower }}"
+                        data-community-type="{{ item.grupo.tipo|lower }}"
+                    >
+                        <div class="community-avatar flex-shrink-0">
+
+                            {% if item.grupo.imagem_caminho %}
+                            <img
+                                src="{{ url_for(
+                                    'mensagens.grupo_imagem',
+                                    grupo_id=item.grupo.id
+                                ) }}"
+                                alt="{{ item.grupo.nome }}"
+                            >
+                            {% else %}
+                            <i class="bi bi-people-fill"></i>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="flex-grow-1 min-w-0">
+
+                            <div class="d-flex justify-content-between gap-2">
+
+                                <div class="fw-bold text-dark text-truncate">
+                                    {{ item.grupo.nome }}
+                                </div>
+
+                                <div class="small text-muted text-nowrap">
+                                    {% if item.ultima and item.ultima.criado_em %}
+                                        {{ item.ultima.criado_em.strftime('%H:%M') }}
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mt-1">
+
+                                <div class="small text-muted text-truncate flex-grow-1">
+                                    {% if item.ultima %}
+                                        {% if item.ultima.remetente_id == current_user.id %}
+                                            Você:
+                                        {% endif %}
+                                        {{ item.ultima.conteudo }}
+                                    {% else %}
+                                        {{ item.total_membros }} membro(s) · Ainda sem mensagens
+                                    {% endif %}
+                                </div>
+
+                                {% if item.nao_lidas > 0 %}
+                                <span class="badge bg-primary rounded-pill">
+                                    {{ item.nao_lidas }}
+                                </span>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="small text-muted mt-1">
+                                {{ item.total_membros }} membro(s)
+                                ·
+                                {{ item.grupo.tipo|replace('_', ' ')|title }}
+                            </div>
+
+                        </div>
+                    </a>
+
+                    {% else %}
+
+                    <div class="p-5 text-center text-muted">
+                        <i class="bi bi-people display-5 d-block mb-3"></i>
+
+                        <div class="fw-semibold">
+                            Nenhuma comunidade
+                        </div>
+
+                        <div class="small mt-2">
+                            Crie a primeira comunidade escolar.
+                        </div>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </aside>
+
+
+            <section class="col-12 col-lg-7 col-xl-8 community-empty-panel">
+                <div class="h-100 d-flex align-items-center justify-content-center p-5 text-center">
+
+                    <div>
+                        <div class="community-empty-icon mx-auto mb-4">
+                            <i class="bi bi-people"></i>
+                        </div>
+
+                        <h2 class="h4 fw-bold">
+                            Comunidades da escola
+                        </h2>
+
+                        <p class="text-muted mb-4">
+                            Selecione uma comunidade para abrir o chat coletivo.
+                        </p>
+
+                        <a
+                            href="{{ url_for('mensagens.novo_grupo') }}"
+                            class="btn btn-primary"
+                        >
+                            <i class="bi bi-plus-lg me-2"></i>
+                            Nova comunidade
+                        </a>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+</div>
+
+
+<style>
+    .community-shell {
+        min-height: 620px;
+        height: calc(100vh - 210px);
+        background: #fff;
+    }
+
+    .community-list-panel {
+        overflow-y: auto;
+        background: #fff;
+    }
+
+    .community-empty-panel {
+        background: #f6f8fb;
+    }
+
+    .community-item {
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        padding: 1rem;
+        border-bottom: 1px solid #eef1f5;
+        transition: background .15s ease;
+    }
+
+    .community-item:hover {
+        background: #eef5ff;
+    }
+
+    .community-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #e7f0ff;
+        color: #0d6efd;
+        font-size: 1.15rem;
+    }
+
+    .community-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .community-empty-icon {
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        background: #e7f0ff;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+    }
+
+    .min-w-0 {
+        min-width: 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .community-shell {
+            height: auto;
+            min-height: 0;
+        }
+
+        .community-list-panel {
+            max-height: 620px;
+        }
+
+        .community-empty-panel {
+            min-height: 360px;
+        }
+    }
+</style>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+(function () {
+    const search = document.getElementById('communitySearch');
+
+    if (!search) return;
+
+    search.addEventListener('input', () => {
+        const value = search.value.trim().toLowerCase();
+
+        document.querySelectorAll('.community-item').forEach(item => {
+            const text = (
+                `${item.dataset.communityName || ''} `
+                + `${item.dataset.communityType || ''}`
+            );
+
+            item.classList.toggle(
+                'd-none',
+                value && !text.includes(value)
+            );
+        });
+    });
+})();
+</script>
+{% endblock %}

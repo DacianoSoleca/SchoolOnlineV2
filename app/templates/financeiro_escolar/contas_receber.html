@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Financeiro Escolar{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h1 class="h2 fw-bold mb-1">Contas a receber</h1><div class="text-muted">Cobranças dos alunos de <strong>{{ escola.nome }}</strong>.</div></div>
+  </div>
+  <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="GET" class="row g-3 align-items-end">
+      <div class="col-lg-8"><label class="form-label">Pesquisar</label><input name="q" class="form-control" value="{{ filtros.q }}" placeholder="Aluno, código ou serviço"></div>
+      <div class="col-lg-2"><label class="form-label">Estado</label><select name="estado" class="form-select"><option value="">Todos</option>{% for e,t in [('pendente','Pendente'),('parcial','Parcial'),('paga','Paga'),('isenta','Isenta')] %}<option value="{{ e }}" {% if filtros.estado==e %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+      <div class="col-lg-2 d-grid"><button class="btn btn-outline-primary"><i class="bi bi-search me-2"></i>Pesquisar</button></div>
+    </form>
+  </div></div>
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th class="ps-4">Aluno</th><th>Serviço</th><th>Emissão</th><th>Total</th><th>Pago</th><th>Saldo</th><th>Estado</th><th class="text-end pe-4">Ações</th></tr></thead>
+    <tbody>{% for c in cobrancas %}<tr>
+      <td class="ps-4"><div class="fw-semibold">{{ c.aluno.nome_completo }}</div><div class="small text-muted">{{ c.aluno.codigo }}</div></td>
+      <td>{{ c.servico_nome }}</td><td>{{ c.data_emissao.strftime('%d/%m/%Y') }}</td>
+      <td>{{ '{:,.2f}'.format(c.valor_total) }} {{ c.moeda }}</td><td>{{ '{:,.2f}'.format(c.valor_pago) }} {{ c.moeda }}</td><td class="fw-semibold">{{ '{:,.2f}'.format(c.saldo) }} {{ c.moeda }}</td>
+      <td><span class="badge {% if c.estado=='paga' %}bg-success{% elif c.estado=='parcial' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ c.estado|capitalize }}</span></td>
+      <td class="text-end pe-4"><a href="{{ url_for('financeiro_escolar.cobranca', cobranca_id=c.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+    </tr>{% else %}<tr><td colspan="8" class="text-center text-muted py-5">Nenhuma cobrança encontrada.</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+{% endblock %}

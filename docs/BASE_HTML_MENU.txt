@@ -1,0 +1,17 @@
+SUBSTITUIR O BLOCO "Académico / Em breve" DO base.html POR:
+
+<a
+    href="{{ url_for('academico.disciplinas') }}"
+    class="sidebar-link
+    {% if request.blueprint == 'academico' %}active{% endif %}"
+>
+    <i class="bi bi-journal-bookmark"></i>
+    Académico
+</a>
+
+No menu mobile, faça a mesma substituição:
+o item Académico deve apontar para:
+
+{{ url_for('academico.disciplinas') }}
+
+Não é necessária migration para este pacote.

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Caixa e Recebimentos{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4"><div><h1 class="h2 fw-bold mb-1">Caixa e Recebimentos</h1><div class="text-muted">Movimentos financeiros confirmados e estornados.</div></div><button type="button" onclick="window.print()" class="btn btn-outline-secondary d-print-none"><i class="bi bi-printer me-2"></i>Imprimir / PDF</button></div>
+  <div class="card border-0 shadow-sm mb-4 d-print-none"><div class="card-body"><form method="GET" class="row g-3 align-items-end">
+    <div class="col-md-5"><label class="form-label">Data inicial</label><input type="date" name="inicio" class="form-control" value="{{ caixa.data_inicio.isoformat() }}"></div>
+    <div class="col-md-5"><label class="form-label">Data final</label><input type="date" name="fim" class="form-control" value="{{ caixa.data_fim.isoformat() }}"></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Aplicar</button></div>
+  </form></div></div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Recebido confirmado</div><div class="h4 fw-bold text-success mb-0">{{ "{:,.2f}".format(caixa.total_confirmado) }} Kz</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Pagamentos estornados</div><div class="h4 fw-bold text-danger mb-0">{{ "{:,.2f}".format(caixa.total_estornado) }} Kz</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Caixa líquido atual</div><div class="h4 fw-bold mb-0">{{ "{:,.2f}".format(caixa.total_liquido) }} Kz</div></div></div></div>
+  </div>
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5"><div class="card border-0 shadow-sm h-100"><div class="card-header bg-white py-3"><strong>Por forma de pagamento</strong></div><div class="table-responsive"><table class="table mb-0 align-middle"><thead class="table-light"><tr><th class="ps-4">Forma</th><th class="text-end pe-4">Valor</th></tr></thead><tbody>{% for item in caixa.formas %}<tr><td class="ps-4">{{ item.forma|replace('_',' ')|title }}</td><td class="text-end pe-4 fw-semibold">{{ "{:,.2f}".format(item.valor) }} Kz</td></tr>{% else %}<tr><td colspan="2" class="text-center text-muted py-4">Sem recebimentos confirmados.</td></tr>{% endfor %}</tbody></table></div></div></div>
+    <div class="col-lg-7"><div class="card border-0 shadow-sm h-100"><div class="card-header bg-white py-3"><strong>Resumo diário</strong></div><div class="table-responsive"><table class="table mb-0 align-middle"><thead class="table-light"><tr><th class="ps-4">Data</th><th class="text-end pe-4">Recebido</th></tr></thead><tbody>{% for item in caixa.dias %}<tr><td class="ps-4">{{ item.data.strftime('%d/%m/%Y') }}</td><td class="text-end pe-4 fw-semibold">{{ "{:,.2f}".format(item.valor) }} Kz</td></tr>{% else %}<tr><td colspan="2" class="text-center text-muted py-4">Sem movimentos confirmados.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  </div>
+  <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3"><strong>Movimentos</strong></div><div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th class="ps-4">Data</th><th>Aluno</th><th>Recibo</th><th>Forma</th><th>Banco / Referência</th><th class="text-end">Valor</th><th class="text-center pe-4">Estado</th></tr></thead><tbody>
+  {% for item in caixa.itens %}{% set pagamento=item.pagamento %}<tr><td class="ps-4">{{ pagamento.data_pagamento.strftime('%d/%m/%Y') if pagamento.data_pagamento else '—' }}</td><td>{{ item.aluno.nome_completo if item.aluno else 'Aluno #' ~ pagamento.aluno_id }}</td><td><code>{{ pagamento.recibo_numero or pagamento.codigo }}</code></td><td>{{ pagamento.forma_pagamento|replace('_',' ')|title }}</td><td>{{ pagamento.banco or '—' }}{% if pagamento.referencia_externa %}<div class="small text-muted">{{ pagamento.referencia_externa }}</div>{% endif %}</td><td class="text-end fw-semibold">{{ "{:,.2f}".format(item.valor) }} Kz</td><td class="text-center pe-4">{% if pagamento.estado == 'confirmado' %}<span class="badge bg-success">Confirmado</span>{% elif pagamento.estado == 'estornado' %}<span class="badge bg-danger">Estornado</span>{% else %}<span class="badge bg-secondary">{{ pagamento.estado|title }}</span>{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="text-center text-muted py-5">Nenhum movimento no período.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<style>@media print{.sidebar,.navbar,footer,.d-print-none{display:none!important}.card{box-shadow:none!important;border:1px solid #ddd!important}}</style>
+{% endblock %}

@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% if disciplina %}
+    {% set titulo_pagina = "Editar disciplina" %}
+{% else %}
+    {% set titulo_pagina = "Nova disciplina" %}
+{% endif %}
+
+{% block titulo %}{{ titulo_pagina }}{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="mb-4">
+
+        <a
+            href="{{ url_for('academico.disciplinas') }}"
+            class="text-decoration-none small"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Disciplinas
+        </a>
+
+        <h1 class="h2 fw-bold mt-2 mb-1">
+            {{ titulo_pagina }}
+        </h1>
+
+        <div class="text-muted">
+            Dados permanentes do catálogo académico da escola.
+        </div>
+
+    </div>
+
+
+    <form method="POST">
+
+        <div class="row g-4">
+
+            <div class="col-xl-8">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-header bg-white py-3">
+                        <strong>Identificação</strong>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Código *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="codigo"
+                                    class="form-control"
+                                    maxlength="40"
+                                    required
+                                    value="{{
+                                        dados.get(
+                                            'codigo',
+                                            disciplina.codigo
+                                            if disciplina
+                                            else ''
+                                        )
+                                    }}"
+                                    placeholder="Ex.: MAT"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-8">
+
+                                <label class="form-label fw-semibold">
+                                    Nome *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nome"
+                                    class="form-control"
+                                    maxlength="120"
+                                    required
+                                    value="{{
+                                        dados.get(
+                                            'nome',
+                                            disciplina.nome
+                                            if disciplina
+                                            else ''
+                                        )
+                                    }}"
+                                    placeholder="Ex.: Matemática"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Nome curto
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nome_curto"
+                                    class="form-control"
+                                    maxlength="50"
+                                    value="{{
+                                        dados.get(
+                                            'nome_curto',
+                                            disciplina.nome_curto
+                                            if disciplina and disciplina.nome_curto
+                                            else ''
+                                        )
+                                    }}"
+                                    placeholder="Ex.: Mat."
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Ordem
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="ordem"
+                                    class="form-control"
+                                    min="0"
+                                    value="{{
+                                        dados.get(
+                                            'ordem',
+                                            disciplina.ordem
+                                            if disciplina
+                                            else 0
+                                        )
+                                    }}"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Área
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="area"
+                                    class="form-control"
+                                    maxlength="80"
+                                    value="{{
+                                        dados.get(
+                                            'area',
+                                            disciplina.area
+                                            if disciplina and disciplina.area
+                                            else ''
+                                        )
+                                    }}"
+                                    placeholder="Ex.: Ciências Exatas"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Componente
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="componente"
+                                    class="form-control"
+                                    maxlength="60"
+                                    value="{{
+                                        dados.get(
+                                            'componente',
+                                            disciplina.componente
+                                            if disciplina and disciplina.componente
+                                            else ''
+                                        )
+                                    }}"
+                                    placeholder="Ex.: Formação geral"
+                                >
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label">
+                                    Cor
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="cor"
+                                    class="form-control"
+                                    maxlength="30"
+                                    value="{{
+                                        dados.get(
+                                            'cor',
+                                            disciplina.cor
+                                            if disciplina and disciplina.cor
+                                            else ''
+                                        )
+                                    }}"
+                                    placeholder="Ex.: #0d6efd"
+                                >
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label class="form-label">
+                                    Descrição
+                                </label>
+
+                                <textarea
+                                    name="descricao"
+                                    class="form-control"
+                                    rows="4"
+                                    maxlength="255"
+                                >{{ dados.get(
+                                    'descricao',
+                                    disciplina.descricao
+                                    if disciplina and disciplina.descricao
+                                    else ''
+                                ) }}</textarea>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-xl-4">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-header bg-white py-3">
+                        <strong>Sobre esta etapa</strong>
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-muted small mb-0">
+                            Aqui é criado apenas o catálogo permanente
+                            de disciplinas. A classe, ano letivo, carga
+                            horária, coeficiente e nota mínima serão
+                            definidos na Matriz Curricular.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+
+            <a
+                href="{{ url_for('academico.disciplinas') }}"
+                class="btn btn-light"
+            >
+                Cancelar
+            </a>
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-check-lg me-2"></i>
+                Guardar disciplina
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block titulo %}Editar Funcionário{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{{ url_for('funcionarios.detalhe', funcionario_id=funcionario.id) }}" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Voltar à ficha</a>
+            <h1 class="h2 fw-bold mt-2 mb-1">Editar funcionário</h1>
+            <p class="text-muted mb-0">Atualize os dados de <strong>{{ funcionario.nome_completo }}</strong> em <strong>{{ escola.nome }}</strong>.</p>
+        </div>
+    </div>
+
+    <form method="POST">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Identificação</strong></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">Nome *</label><input type="text" name="nome" class="form-control" value="{{ dados_funcionario.nome }}" required></div>
+                    <div class="col-md-6"><label class="form-label">Sobrenome *</label><input type="text" name="sobrenome" class="form-control" value="{{ dados_funcionario.sobrenome }}" required></div>
+                    <div class="col-md-4"><label class="form-label">Tipo de documento</label><select name="tipo_documento" class="form-select"><option value="BI" {% if dados_funcionario.tipo_documento == 'BI' %}selected{% endif %}>Bilhete de Identidade</option><option value="PASSAPORTE" {% if dados_funcionario.tipo_documento == 'PASSAPORTE' %}selected{% endif %}>Passaporte</option><option value="OUTRO" {% if dados_funcionario.tipo_documento == 'OUTRO' %}selected{% endif %}>Outro</option></select></div>
+                    <div class="col-md-4"><label class="form-label">Número do documento</label><input type="text" name="numero_documento" class="form-control" value="{{ dados_funcionario.numero_documento }}"></div>
+                    <div class="col-md-4"><label class="form-label">NIF</label><input type="text" name="nif" class="form-control" value="{{ dados_funcionario.nif }}"></div>
+                    <div class="col-md-4"><label class="form-label">Data de nascimento</label><input type="date" name="data_nascimento" class="form-control" value="{{ dados_funcionario.data_nascimento }}"></div>
+                    <div class="col-md-4"><label class="form-label">Sexo</label><select name="sexo" class="form-select"><option value="">Selecione...</option><option value="masculino" {% if dados_funcionario.sexo == 'masculino' %}selected{% endif %}>Masculino</option><option value="feminino" {% if dados_funcionario.sexo == 'feminino' %}selected{% endif %}>Feminino</option></select></div>
+                    <div class="col-md-4"><label class="form-label">Estado civil</label><input type="text" name="estado_civil" class="form-control" value="{{ dados_funcionario.estado_civil }}"></div>
+                    <div class="col-md-6">
+    <label class="form-label">
+        Nacionalidade
+    </label>
+
+    <input
+        type="text"
+        name="nacionalidade"
+        class="form-control"
+        value="{{ dados_funcionario.nacionalidade }}"
+        placeholder="Ex.: Angolana"
+    >
+</div>
+
+<div class="col-md-6">
+    <label class="form-label">
+        Naturalidade
+    </label>
+
+    <input
+        type="text"
+        name="naturalidade"
+        class="form-control"
+        value="{{ dados_funcionario.naturalidade }}"
+        placeholder="Ex.: Luanda"
+    >
+</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Contactos e localização</strong></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">E-mail</label><input id="email" type="email" name="email" class="form-control" value="{{ dados_funcionario.email }}"></div>
+                    <div class="col-md-3"><label class="form-label">Telefone</label><input type="text" name="telefone" class="form-control" value="{{ dados_funcionario.telefone }}"></div>
+                    <div class="col-md-3"><label class="form-label">Telefone alternativo</label><input type="text" name="telefone_alternativo" class="form-control" value="{{ dados_funcionario.telefone_alternativo }}"></div>
+                    <div class="col-md-4"><label class="form-label">País</label><input type="text" name="pais" class="form-control" value="{{ dados_funcionario.pais }}" readonly></div>
+                    <div class="col-md-4"><label class="form-label">Província</label><select id="provincia_id" name="provincia_id" class="form-select"><option value="">Selecione...</option>{% for provincia in provincias %}<option value="{{ provincia.id }}" {% if dados_funcionario.provincia_id|string == provincia.id|string %}selected{% endif %}>{{ provincia.nome }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label">Município</label><select id="municipio_id" name="municipio_id" data-selecionado="{{ dados_funcionario.municipio_id }}" class="form-select"><option value="">Selecione a província</option>{% for municipio in municipios %}<option value="{{ municipio.id }}" {% if dados_funcionario.municipio_id|string == municipio.id|string %}selected{% endif %}>{{ municipio.nome }}</option>{% endfor %}</select></div>
+                    <div class="col-12"><label class="form-label">Endereço</label><textarea name="endereco" rows="2" class="form-control">{{ dados_funcionario.endereco }}</textarea></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+
+        <strong>
+            Informação profissional
+        </strong>
+
+        <div class="small text-muted">
+            Formação académica e especialização
+            do funcionário.
+        </div>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Categoria profissional
+                </label>
+
+                <input
+                    type="text"
+                    name="categoria_profissional"
+                    class="form-control"
+                    value="{{ dados_funcionario.categoria_profissional }}"
+                    placeholder="Ex.: Técnico Médio, Licenciado"
+                >
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Especialidade
+                </label>
+
+                <input
+                    type="text"
+                    name="especialidade"
+                    class="form-control"
+                    value="{{ dados_funcionario.especialidade }}"
+                    placeholder="Ex.: Matemática, Contabilidade"
+                >
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label class="form-label">
+                    Habilitação académica
+                </label>
+
+                <input
+                    type="text"
+                    name="habilitacao_academica"
+                    class="form-control"
+                    value="{{ dados_funcionario.habilitacao_academica }}"
+                    placeholder="Ex.: Licenciatura"
+                >
+
+            </div>
+
+            <div class="col-md-5">
+
+                <label class="form-label">
+                    Instituição de formação
+                </label>
+
+                <input
+                    type="text"
+                    name="instituicao_formacao"
+                    class="form-control"
+                    value="{{ dados_funcionario.instituicao_formacao }}"
+                    placeholder="Instituição de ensino"
+                >
+
+            </div>
+
+            <div class="col-md-3">
+
+                <label class="form-label">
+                    Ano de conclusão
+                </label>
+
+                <input
+                    type="number"
+                    name="ano_conclusao_formacao"
+                    class="form-control"
+                    value="{{ dados_funcionario.ano_conclusao_formacao }}"
+                    min="1900"
+                    max="2100"
+                    placeholder="Ex.: 2024"
+                >
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Estrutura organizacional</strong><div class="small text-muted">Cargo, função e perfil são carregados de acordo com a escola.</div></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4"><label class="form-label">Departamento *</label><select id="departamento_id" name="departamento_id" class="form-select" required><option value="">Selecione...</option>{% for departamento in departamentos %}<option value="{{ departamento.id }}" {% if dados_vinculo.departamento_id|string == departamento.id|string %}selected{% endif %}>{{ departamento.nome }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label">Cargo *</label><select id="cargo_id" name="cargo_id" data-selecionado="{{ dados_vinculo.cargo_id }}" class="form-select" required><option value="">Selecione primeiro o departamento</option>{% for cargo in cargos %}<option value="{{ cargo.id }}" {% if dados_vinculo.cargo_id|string == cargo.id|string %}selected{% endif %}>{{ cargo.nome }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label">Função</label><select id="funcao_id" name="funcao_id" data-selecionado="{{ dados_vinculo.funcao_id }}" class="form-select"><option value="">Nenhuma / Não aplicável</option>{% for funcao in funcoes %}<option value="{{ funcao.id }}" {% if dados_vinculo.funcao_id|string == funcao.id|string %}selected{% endif %}>{{ funcao.nome }}</option>{% endfor %}</select></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Vínculo profissional</strong></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4"><label class="form-label">Tipo de vínculo *</label><select name="tipo_vinculo" class="form-select" required>{% for valor,texto in [('contrato','Contrato'),('efetivo','Efetivo'),('temporario','Temporário'),('prestacao_servico','Prestação de serviço'),('estagio','Estágio'),('outro','Outro')] %}<option value="{{ valor }}" {% if dados_vinculo.tipo_vinculo == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label">Número do contrato</label><input type="text" name="numero_contrato" class="form-control" value="{{ dados_vinculo.numero_contrato }}"></div>
+                    <div class="col-md-4"><label class="form-label">Regime de trabalho</label><select name="regime_trabalho" class="form-select">{% for valor,texto in [('tempo_integral','Tempo integral'),('tempo_parcial','Tempo parcial'),('por_turno','Por turno'),('horista','Horista'),('outro','Outro')] %}<option value="{{ valor }}" {% if dados_vinculo.regime_trabalho == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label">Data de admissão *</label><input type="date" name="data_admissao" class="form-control" value="{{ dados_vinculo.data_admissao }}" required></div>
+                    <div class="col-md-4"><label class="form-label">Data de início</label><input type="date" name="data_inicio" class="form-control" value="{{ dados_vinculo.data_inicio }}"></div>
+                    <div class="col-md-4"><label class="form-label">Data de término</label><input type="date" name="data_fim" class="form-control" value="{{ dados_vinculo.data_fim }}"></div>
+                    <div class="col-md-4"><label class="form-label">Carga horária semanal</label><input type="number" min="0" step="0.5" name="carga_horaria_semanal" class="form-control" value="{{ dados_vinculo.carga_horaria_semanal }}"></div>
+                    <div class="col-md-4"><label class="form-label">Salário base</label><div class="input-group"><input type="number" min="0" step="0.01" name="salario_base" class="form-control" value="{{ dados_vinculo.salario_base }}"><span class="input-group-text">AOA</span></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('funcionarios.detalhe', funcionario_id=funcionario.id) }}" class="btn btn-light">Cancelar</a>
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-circle me-2"></i>Guardar alterações</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const departamento = document.getElementById('departamento_id');
+    const cargo = document.getElementById('cargo_id');
+    const funcao = document.getElementById('funcao_id');
+    const provincia = document.getElementById('provincia_id');
+    const municipio = document.getElementById('municipio_id');
+
+    const urlCargos = "{{ url_for('funcionarios.api_cargos') }}";
+    const urlFuncoes = "{{ url_for('funcionarios.api_funcoes') }}";
+    const urlMunicipiosModelo = "{{ url_for('localizacao.listar_municipios', provincia_id=0) }}";
+
+    async function carregarCargos(departamentoId, selecionado=null) {
+        cargo.disabled = true;
+        cargo.innerHTML = '<option value="">A carregar...</option>';
+        if (!departamentoId) { cargo.innerHTML = '<option value="">Selecione primeiro o departamento</option>'; return; }
+        try {
+            const r = await fetch(`${urlCargos}?departamento_id=${departamentoId}`);
+            const d = await r.json();
+            cargo.innerHTML = '<option value="">Selecione...</option>';
+            d.dados.forEach(item => {
+                const o = document.createElement('option'); o.value = item.id; o.textContent = item.nome;
+                if (selecionado && String(item.id) === String(selecionado)) o.selected = true;
+                cargo.appendChild(o);
+            });
+            cargo.disabled = false;
+        } catch (e) { cargo.innerHTML = '<option value="">Erro ao carregar cargos</option>'; }
+    }
+
+    async function carregarFuncoes(departamentoId, selecionado=null) {
+        funcao.disabled = true;
+        funcao.innerHTML = '<option value="">A carregar...</option>';
+        if (!departamentoId) { funcao.innerHTML = '<option value="">Selecione primeiro o departamento</option>'; return; }
+        try {
+            const r = await fetch(`${urlFuncoes}?departamento_id=${departamentoId}`);
+            const d = await r.json();
+            funcao.innerHTML = '<option value="">Nenhuma / Não aplicável</option>';
+            d.dados.forEach(item => {
+                const o = document.createElement('option'); o.value = item.id; o.textContent = item.nome;
+                if (selecionado && String(item.id) === String(selecionado)) o.selected = true;
+                funcao.appendChild(o);
+            });
+            funcao.disabled = false;
+        } catch (e) { funcao.innerHTML = '<option value="">Erro ao carregar funções</option>'; }
+    }
+
+    async function carregarMunicipios(provinciaId, selecionado=null) {
+        municipio.disabled = true;
+        municipio.innerHTML = '<option value="">A carregar...</option>';
+        if (!provinciaId) { municipio.innerHTML = '<option value="">Selecione a província</option>'; return; }
+        try {
+            const url = urlMunicipiosModelo.replace('/0/', `/${provinciaId}/`);
+            const r = await fetch(url, {headers:{'Accept':'application/json'}});
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const d = await r.json();
+            municipio.innerHTML = '<option value="">Selecione...</option>';
+            d.dados.forEach(item => {
+                const o = document.createElement('option'); o.value = item.id; o.textContent = item.nome;
+                if (selecionado && String(item.id) === String(selecionado)) o.selected = true;
+                municipio.appendChild(o);
+            });
+            municipio.disabled = false;
+        } catch (e) { municipio.innerHTML = '<option value="">Erro ao carregar municípios</option>'; }
+    }
+
+    departamento.addEventListener('change', async function () {
+        await Promise.all([carregarCargos(departamento.value), carregarFuncoes(departamento.value)]);
+    });
+    provincia.addEventListener('change', () => carregarMunicipios(provincia.value));
+
+    if (departamento.value) {
+        carregarCargos(departamento.value, cargo.dataset.selecionado);
+        carregarFuncoes(departamento.value, funcao.dataset.selecionado);
+    }
+    if (provincia.value && municipio.dataset.selecionado) carregarMunicipios(provincia.value, municipio.dataset.selecionado);
+});
+</script>
+{% endblock %}

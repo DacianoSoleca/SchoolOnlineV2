@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Mural Escolar{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4" style="max-width:1050px">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div><h1 class="h2 fw-bold mb-1">Mural Escolar</h1><div class="text-muted">Publicações, avisos e interação da comunidade escolar.</div></div>
+    <a href="{{ url_for('mensagens.caixa_entrada') }}" class="btn btn-outline-primary"><i class="bi bi-chat-left-text me-2"></i>Mensagens</a>
+  </div>
+
+  {% if pode_publicar %}
+  <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="d-flex gap-3"><div class="social-avatar"><i class="bi bi-person-fill"></i></div><div class="flex-grow-1">
+        <input name="titulo" maxlength="180" class="form-control border-0 fw-semibold px-0 mb-2" placeholder="Título opcional">
+        <textarea name="conteudo" rows="3" maxlength="5000" class="form-control bg-light border-0" placeholder="Partilhe um aviso, atividade ou novidade com a escola..." required></textarea>
+        <div class="row g-2 mt-2"><div class="col-md-4"><select name="publico" id="publico" class="form-select"><option value="escola">Toda a escola</option><option value="turma">Uma turma</option></select></div><div class="col-md-4"><select name="turma_id" id="turma" class="form-select" disabled><option value="">Selecionar turma...</option>{% for turma in turmas %}<option value="{{ turma.id }}">{{ turma.nome }}</option>{% endfor %}</select></div><div class="col-md-4"><input type="file" name="anexo" class="form-control"></div></div>
+        <div class="text-end mt-3"><button class="btn btn-primary px-4"><i class="bi bi-send me-2"></i>Publicar</button></div>
+      </div></div>
+    </form>
+  </div></div>
+  {% endif %}
+
+  {% for p in publicacoes %}
+  <article class="card border-0 shadow-sm mb-4" id="publicacao-{{ p.id }}"><div class="card-body p-4">
+    <div class="d-flex justify-content-between gap-3 mb-3"><div class="d-flex gap-3"><div class="social-avatar"><i class="bi bi-person-fill"></i></div><div><div class="fw-bold">{{ p.autor.nome }}{% if p.autor.apelido %} {{ p.autor.apelido }}{% endif %}</div><div class="small text-muted">{{ p.criado_em.strftime('%d/%m/%Y %H:%M') }} · {% if p.publico == 'turma' and p.turma %}{{ p.turma.nome }}{% else %}Toda a escola{% endif %}</div></div></div>
+      {% if p.autor_id == current_user.id or pode_moderar %}<form method="POST" action="{{ url_for('mural.remover', publicacao_id=p.id) }}"><button class="btn btn-sm btn-link text-danger" onclick="return confirm('Remover esta publicação?')"><i class="bi bi-trash"></i></button></form>{% endif %}
+    </div>
+    {% if p.titulo %}<h2 class="h5 fw-bold">{{ p.titulo }}</h2>{% endif %}<div class="mb-3" style="white-space:pre-line">{{ p.conteudo }}</div>
+    {% for a in p.anexos %}{% if a.tipo == 'imagem' %}<a href="{{ url_for('mural.anexo', anexo_id=a.id) }}" target="_blank"><img src="{{ url_for('mural.anexo', anexo_id=a.id) }}" class="post-image mb-3"></a>{% else %}<a href="{{ url_for('mural.anexo', anexo_id=a.id) }}" class="btn btn-light border mb-3"><i class="bi bi-paperclip me-2"></i>{{ a.nome_original }}</a>{% endif %}{% endfor %}
+    <div class="border-top border-bottom py-2 d-flex flex-wrap gap-1">{% for emoji in ['👍','❤️','👏','🎉','💡'] %}<form method="POST" action="{{ url_for('mural.reagir', publicacao_id=p.id) }}"><input type="hidden" name="emoji" value="{{ emoji }}"><button class="btn btn-sm btn-light border">{{ emoji }} {{ p.reacoes|selectattr('emoji','equalto',emoji)|list|length }}</button></form>{% endfor %}<span class="small text-muted ms-auto align-self-center">{{ p.comentarios|selectattr('estado','equalto','ativo')|list|length }} comentário(s)</span></div>
+    <div class="mt-3">{% for c in p.comentarios if c.estado == 'ativo' %}<div class="d-flex gap-2 mb-2"><div class="comment-avatar"><i class="bi bi-person"></i></div><div class="bg-light rounded-3 px-3 py-2"><div class="small fw-bold">{{ c.utilizador.nome }}{% if c.utilizador.apelido %} {{ c.utilizador.apelido }}{% endif %}</div><div>{{ c.conteudo }}</div><div class="small text-muted mt-1">{{ c.criado_em.strftime('%d/%m %H:%M') }}</div></div></div>{% endfor %}</div>
+    <form method="POST" action="{{ url_for('mural.comentar', publicacao_id=p.id) }}" class="d-flex gap-2 mt-3"><input name="conteudo" maxlength="1000" class="form-control rounded-pill bg-light border-0" placeholder="Escrever comentário..." required><button class="btn btn-primary rounded-circle" style="width:42px;height:42px"><i class="bi bi-send"></i></button></form>
+  </div></article>
+  {% else %}<div class="card border-0 shadow-sm"><div class="card-body p-5 text-center text-muted"><i class="bi bi-newspaper display-5"></i><h2 class="h5 mt-3">O mural ainda está vazio</h2><p class="mb-0">As publicações da escola aparecerão aqui.</p></div></div>{% endfor %}
+</div>
+<style>.social-avatar{width:46px;height:46px;border-radius:50%;background:#e7f0ff;color:#0d6efd;display:flex;align-items:center;justify-content:center;flex-shrink:0}.comment-avatar{width:34px;height:34px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;flex-shrink:0}.post-image{width:100%;max-height:520px;object-fit:cover;border-radius:1rem}</style>
+{% endblock %}
+{% block scripts %}<script>(function(){const p=document.getElementById('publico'),t=document.getElementById('turma');if(!p||!t)return;function sync(){t.disabled=p.value!=='turma';t.required=p.value==='turma';if(t.disabled)t.value=''}p.addEventListener('change',sync);sync()})();</script>{% endblock %}

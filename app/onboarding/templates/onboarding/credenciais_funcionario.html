@@ -1,0 +1,557 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Ficha de Credenciais
+{% endblock %}
+
+
+{% block estilos %}
+
+<style>
+
+    .credencial-page {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .credencial-documento {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.08);
+    }
+
+    .credencial-logo {
+        max-height: 80px;
+        max-width: 180px;
+        object-fit: contain;
+    }
+
+    .credencial-caixa {
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 18px;
+        background: #f8f9fa;
+    }
+
+    .credencial-destaque {
+        font-family: monospace;
+        font-size: 1.15rem;
+        font-weight: 700;
+        word-break: break-all;
+    }
+
+    .credencial-aviso {
+        border-left: 4px solid #ffc107;
+        background: #fff8e1;
+        padding: 15px 18px;
+        border-radius: 6px;
+    }
+
+    .linha-assinatura {
+        border-top: 1px solid #444;
+        padding-top: 7px;
+        margin-top: 55px;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+
+    @media print {
+
+        body {
+            background: #ffffff !important;
+        }
+
+        nav,
+        .navbar,
+        .no-print,
+        .alert {
+            display: none !important;
+        }
+
+        .container {
+            max-width: 100% !important;
+            width: 100% !important;
+        }
+
+        .credencial-page {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .credencial-documento {
+            box-shadow: none;
+            border-radius: 0;
+            padding: 15mm;
+        }
+
+        @page {
+            size: A4;
+            margin: 12mm;
+        }
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block conteudo %}
+
+<div class="container py-4 credencial-page">
+
+    <!-- ===================================================== -->
+    <!-- AÇÕES -->
+    <!-- ===================================================== -->
+
+    <div
+        class="
+            d-flex
+            flex-wrap
+            justify-content-between
+            align-items-center
+            gap-2
+            mb-4
+            no-print
+        ">
+
+        <div>
+
+            <h1 class="h3 fw-bold mb-1">
+                Ficha de Credenciais
+            </h1>
+
+            <div class="text-muted">
+                Imprima ou guarde este documento antes de continuar.
+            </div>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            <button
+                type="button"
+                class="btn btn-outline-primary"
+                onclick="imprimirCredenciais()">
+
+                <i class="bi bi-printer me-2"></i>
+
+                Imprimir
+
+            </button>
+
+
+            <button
+                type="button"
+                class="btn btn-primary"
+                onclick="guardarPDF()">
+
+                <i class="bi bi-file-earmark-pdf me-2"></i>
+
+                Guardar PDF
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- DOCUMENTO -->
+    <!-- ===================================================== -->
+
+    <div class="credencial-documento">
+
+        <!-- CABEÇALHO -->
+
+        <div
+            class="
+                d-flex
+                justify-content-between
+                align-items-start
+                border-bottom
+                pb-4
+                mb-4
+            ">
+
+            <div>
+
+                {% if escola.logotipo %}
+
+                    <img
+                        src="{{ url_for('static', filename=escola.logotipo) }}"
+                        alt="{{ escola.nome }}"
+                        class="credencial-logo mb-3">
+
+                {% endif %}
+
+                <h2 class="h4 fw-bold mb-1">
+                    {{ escola.nome }}
+                </h2>
+
+                <div class="text-muted">
+                    Código da escola:
+                    {{ escola.codigo }}
+                </div>
+
+            </div>
+
+
+            <div class="text-end">
+
+                <div class="fw-bold">
+                    Gestão Escolar V2
+                </div>
+
+                <div class="small text-muted">
+                    Ficha de Credenciais
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TÍTULO -->
+
+        <div class="text-center mb-4">
+
+            <h1 class="h3 fw-bold">
+                Credenciais de Acesso
+            </h1>
+
+            <p class="text-muted mb-0">
+                Acesso provisório ao sistema de gestão escolar
+            </p>
+
+        </div>
+
+
+        <!-- FUNCIONÁRIO -->
+
+        <div class="mb-4">
+
+            <h3 class="h6 text-uppercase text-muted fw-bold mb-3">
+                Dados do funcionário
+            </h3>
+
+            <div class="row g-3">
+
+                <div class="col-md-8">
+
+                    <div class="small text-muted">
+                        Nome completo
+                    </div>
+
+                    <div class="fw-bold fs-5">
+                        {{ credenciais.nome }}
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="small text-muted">
+                        Código
+                    </div>
+
+                    <div class="fw-semibold">
+                        {{ credenciais.codigo_funcionario }}
+                    </div>
+
+                </div>
+
+
+                {% if credenciais.departamento %}
+
+                    <div class="col-md-4">
+
+                        <div class="small text-muted">
+                            Departamento
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{ credenciais.departamento }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if credenciais.cargo %}
+
+                    <div class="col-md-4">
+
+                        <div class="small text-muted">
+                            Cargo
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{ credenciais.cargo }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if credenciais.funcao %}
+
+                    <div class="col-md-4">
+
+                        <div class="small text-muted">
+                            Função
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{ credenciais.funcao }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if credenciais.perfil %}
+
+                    <div class="col-md-4">
+
+                        <div class="small text-muted">
+                            Perfil de acesso
+                        </div>
+
+                        <div class="fw-semibold">
+                            {{ credenciais.perfil }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if credenciais.email %}
+
+                    <div class="col-md-4">
+
+                        <div class="small text-muted">
+                            E-mail
+                        </div>
+
+                        <div>
+                            {{ credenciais.email }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                {% if credenciais.telefone %}
+
+                    <div class="col-md-4">
+
+                        <div class="small text-muted">
+                            Telefone
+                        </div>
+
+                        <div>
+                            {{ credenciais.telefone }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- CREDENCIAIS -->
+
+        <h3 class="h6 text-uppercase text-muted fw-bold mb-3">
+            Dados de acesso
+        </h3>
+
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+
+                <div class="credencial-caixa">
+
+                    <div class="small text-muted mb-2">
+                        Nome de utilizador
+                    </div>
+
+                    <div
+                        id="username"
+                        class="credencial-destaque">
+
+                        {{ credenciais.username }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <div class="credencial-caixa">
+
+                    <div class="small text-muted mb-2">
+                        Palavra-passe provisória
+                    </div>
+
+                    <div
+                        id="password"
+                        class="credencial-destaque">
+
+                        {{ credenciais.password }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- AVISO -->
+
+        <div class="credencial-aviso mb-4">
+
+            <div class="fw-bold mb-2">
+
+                <i class="bi bi-shield-lock me-2"></i>
+
+                Informação importante
+
+            </div>
+
+            <div>
+
+                Esta palavra-passe é provisória.
+
+                No primeiro acesso ao sistema, o utilizador
+                deverá definir uma nova palavra-passe pessoal.
+
+                Este documento deve ser guardado em local seguro
+                e entregue exclusivamente ao respetivo funcionário.
+
+            </div>
+
+        </div>
+
+
+        <!-- ASSINATURAS -->
+
+        <div class="row">
+
+            <div class="col-6">
+
+                <div class="linha-assinatura">
+                    Responsável pela entrega
+                </div>
+
+            </div>
+
+            <div class="col-6">
+
+                <div class="linha-assinatura">
+                    Funcionário / Receção
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="text-center text-muted small mt-5">
+
+            Documento emitido pelo Gestão Escolar V2.
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- VOLTAR -->
+    <!-- ===================================================== -->
+
+    <div
+        class="
+            d-flex
+            justify-content-between
+            align-items-center
+            mt-4
+            no-print
+        ">
+
+        <a
+            href="{{ url_for('onboarding.funcionarios') }}"
+            class="btn btn-light">
+
+            <i class="bi bi-arrow-left me-2"></i>
+
+            Voltar
+
+        </a>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('onboarding.fechar_credenciais_funcionario') }}">
+
+            <button
+                type="submit"
+                class="btn btn-success">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                Já guardei as credenciais
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+function imprimirCredenciais() {
+
+    window.print();
+
+}
+
+
+function guardarPDF() {
+
+    /*
+        Os navegadores modernos permitem escolher
+        "Guardar como PDF" no diálogo de impressão.
+    */
+
+    window.print();
+
+}
+
+</script>
+
+{% endblock %}

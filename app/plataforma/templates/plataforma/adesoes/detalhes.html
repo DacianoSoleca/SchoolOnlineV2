@@ -1,0 +1,781 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Adesão #{{ adesao.id }}
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <!-- =========================================================
+         CABEÇALHO
+    ========================================================== -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+
+            {% if adesao.estado == "aguardando_pagamento" %}
+
+                <span class="badge bg-warning text-dark mb-2">
+                    Aguardando pagamento
+                </span>
+
+            {% elif adesao.estado == "pago" %}
+
+                <span class="badge bg-primary mb-2">
+                    Pagamento confirmado
+                </span>
+
+            {% elif adesao.estado == "ativado" %}
+
+                <span class="badge bg-success mb-2">
+                    Ativada
+                </span>
+
+            {% elif adesao.estado == "cancelado" %}
+
+                <span class="badge bg-danger mb-2">
+                    Cancelada
+                </span>
+
+            {% else %}
+
+                <span class="badge bg-secondary mb-2">
+                    {{ adesao.estado|replace("_", " ")|capitalize }}
+                </span>
+
+            {% endif %}
+
+
+            <h1 class="h3 fw-bold mb-1">
+                {{ adesao.nome_escola }}
+            </h1>
+
+            <p class="text-muted mb-0">
+                Adesão #{{ adesao.id }}
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+
+            <a
+                href="{{ url_for('plataforma.listar_adesoes') }}"
+                class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Voltar
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         FLUXO DA ADESÃO
+    ========================================================== -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <strong>
+                Estado do processo
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3 text-center">
+
+                <!-- 1. ADESÃO -->
+
+                <div class="col-md">
+
+                    <div class="border rounded p-3 h-100">
+
+                        <div class="text-success fs-4 mb-2">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+
+                        <strong>
+                            Adesão
+                        </strong>
+
+                        <div class="small text-muted">
+                            Criada
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- 2. PAGAMENTO -->
+
+                <div class="col-md">
+
+                    <div class="border rounded p-3 h-100">
+
+                        {% if adesao.estado in ["pago", "ativado"] %}
+
+                            <div class="text-success fs-4 mb-2">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+
+                            <strong>
+                                Pagamento
+                            </strong>
+
+                            <div class="small text-muted">
+                                Confirmado
+                            </div>
+
+                        {% elif adesao.estado == "cancelado" %}
+
+                            <div class="text-danger fs-4 mb-2">
+                                <i class="bi bi-x-circle-fill"></i>
+                            </div>
+
+                            <strong>
+                                Pagamento
+                            </strong>
+
+                            <div class="small text-muted">
+                                Processo cancelado
+                            </div>
+
+                        {% else %}
+
+                            <div class="text-warning fs-4 mb-2">
+                                <i class="bi bi-clock-fill"></i>
+                            </div>
+
+                            <strong>
+                                Pagamento
+                            </strong>
+
+                            <div class="small text-muted">
+                                Pendente
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- 3. ATIVAÇÃO -->
+
+                <div class="col-md">
+
+                    <div class="border rounded p-3 h-100">
+
+                        {% if adesao.estado == "ativado" %}
+
+                            <div class="text-success fs-4 mb-2">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </div>
+
+                            <strong>
+                                Ativação
+                            </strong>
+
+                            <div class="small text-muted">
+                                Concluída
+                            </div>
+
+                        {% elif adesao.estado == "pago" %}
+
+                            <div class="text-primary fs-4 mb-2">
+                                <i class="bi bi-play-circle-fill"></i>
+                            </div>
+
+                            <strong>
+                                Ativação
+                            </strong>
+
+                            <div class="small text-muted">
+                                Pronta para executar
+                            </div>
+
+                        {% else %}
+
+                            <div class="text-muted fs-4 mb-2">
+                                <i class="bi bi-circle"></i>
+                            </div>
+
+                            <strong>
+                                Ativação
+                            </strong>
+
+                            <div class="small text-muted">
+                                Aguardando
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- 4. ESCOLA -->
+
+                <div class="col-md">
+
+                    <div class="border rounded p-3 h-100">
+
+                        {% if adesao.estado == "ativado" %}
+
+                            <div class="text-success fs-4 mb-2">
+                                <i class="bi bi-building-check"></i>
+                            </div>
+
+                            <strong>
+                                Escola
+                            </strong>
+
+                            <div class="small text-muted">
+                                Criada
+                            </div>
+
+                        {% else %}
+
+                            <div class="text-muted fs-4 mb-2">
+                                <i class="bi bi-building"></i>
+                            </div>
+
+                            <strong>
+                                Escola
+                            </strong>
+
+                            <div class="small text-muted">
+                                Ainda não criada
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- 5. LICENÇA -->
+
+                <div class="col-md">
+
+                    <div class="border rounded p-3 h-100">
+
+                        {% if adesao.estado == "ativado" %}
+
+                            <div class="text-success fs-4 mb-2">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+
+                            <strong>
+                                Licença
+                            </strong>
+
+                            <div class="small text-muted">
+                                Ativa
+                            </div>
+
+                        {% else %}
+
+                            <div class="text-muted fs-4 mb-2">
+                                <i class="bi bi-shield"></i>
+                            </div>
+
+                            <strong>
+                                Licença
+                            </strong>
+
+                            <div class="small text-muted">
+                                Ainda não criada
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- =====================================================
+             COLUNA PRINCIPAL
+        ====================================================== -->
+
+        <div class="col-lg-8">
+
+
+            <!-- ESCOLA -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <strong>
+                        Dados da futura escola
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">
+                            Nome
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.nome_escola }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Nome curto
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.nome_curto or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Código
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.codigo_proposto }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            NIF
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.nif or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            E-mail
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.email_escola or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Telefone
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.telefone_escola or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Telefone alternativo
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.telefone_alternativo or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            País
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.pais or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Província
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.provincia or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Município
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.municipio or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Endereço
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.endereco or "-" }}
+                        </dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+
+            <!-- DIRETOR -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <strong>
+                        Primeiro Diretor
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">
+                            Nome
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.diretor_nome }}
+                            {{ adesao.diretor_apelido or "" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Username
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            <code>
+                                {{ adesao.diretor_username }}
+                            </code>
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            E-mail
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.diretor_email or "-" }}
+                        </dd>
+
+
+                        <dt class="col-sm-4">
+                            Telefone
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            {{ adesao.diretor_telefone or "-" }}
+                        </dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             COLUNA DIREITA
+        ====================================================== -->
+
+        <div class="col-lg-4">
+
+
+            <!-- PLANO -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <strong>
+                        Plano contratado
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <h2 class="h5 fw-bold">
+                        {{ adesao.plano.nome }}
+                    </h2>
+
+
+                    <div class="display-6 fw-bold mt-3">
+
+                        {{ "{:,.2f}".format(adesao.valor_contratado) }}
+
+                    </div>
+
+                    <div class="text-muted">
+                        {{ adesao.moeda }}
+                    </div>
+
+
+                    <hr>
+
+
+                    <div class="small text-muted">
+                        Limite de alunos
+                    </div>
+
+                    <strong>
+                        {{ adesao.limite_alunos_contratado }}
+                    </strong>
+
+
+                    <div class="small text-muted mt-3">
+                        Duração
+                    </div>
+
+                    <strong>
+                        {{ adesao.duracao_dias_contratada }}
+                        dias
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 AÇÃO FINANCEIRA
+            ================================================== -->
+
+            {% if adesao.estado == "aguardando_pagamento" %}
+
+                <div class="card border-primary shadow-sm mb-4">
+
+                    <div class="card-body">
+
+                        <div class="text-primary fs-3 mb-2">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold">
+                            Pagamento pendente
+                        </h3>
+
+                        <p class="text-muted small">
+
+                            Registe o pagamento efetuado pela escola.
+
+                            O pagamento ficará pendente até à
+                            confirmação do SuperAdmin.
+
+                        </p>
+
+                        <a
+                            href="{{ url_for(
+                                'financeiro_plataforma.registar_pagamento',
+                                adesao_id=adesao.id
+                            ) }}"
+                            class="btn btn-primary w-100">
+
+                            <i class="bi bi-plus-circle me-2"></i>
+
+                            Registar pagamento
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 ATIVAÇÃO
+            ================================================== -->
+
+            {% if adesao.estado == "pago" %}
+
+                <div class="card border-success shadow-sm mb-4">
+
+                    <div class="card-body">
+
+                        <div class="text-success fs-3 mb-2">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold">
+                            Pagamento confirmado
+                        </h3>
+
+                        <p class="text-muted small">
+
+                            A adesão está pronta para ser ativada.
+
+                            Esta operação criará:
+
+                        </p>
+
+                        <ul class="small">
+
+                            <li>Escola</li>
+                            <li>Perfil Diretor</li>
+                            <li>Primeiro Diretor</li>
+                            <li>Assinatura</li>
+                            <li>Licença</li>
+                            <li>Snapshot dos recursos</li>
+
+                        </ul>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for(
+                                'financeiro_plataforma.ativar_adesao',
+                                adesao_id=adesao.id
+                            ) }}">
+
+                            <button
+                                type="submit"
+                                class="btn btn-success w-100"
+                                onclick="return confirm(
+                                    'Confirmar ativação desta escola?'
+                                );">
+
+                                <i class="bi bi-building-check me-2"></i>
+
+                                Ativar escola
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 ATIVADA
+            ================================================== -->
+
+            {% if adesao.estado == "ativado" %}
+
+                <div class="card border-success shadow-sm mb-4">
+
+                    <div class="card-body">
+
+                        <div class="text-success fs-3 mb-2">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold">
+                            Escola ativada
+                        </h3>
+
+                        <p class="text-muted small mb-0">
+
+                            O ciclo de adesão foi concluído.
+
+                            A escola já possui assinatura e licença.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 CANCELAMENTO
+            ================================================== -->
+
+            {% if adesao.estado in [
+                "rascunho",
+                "aguardando_pagamento"
+            ] %}
+
+                <div class="card border-danger">
+
+                    <div class="card-body">
+
+                        <h3 class="h6 fw-bold text-danger">
+
+                            <i class="bi bi-x-circle me-2"></i>
+                            Cancelar adesão
+
+                        </h3>
+
+
+                        <form
+                            method="POST"
+                            action="{{ url_for(
+                                'plataforma.cancelar_adesao',
+                                adesao_id=adesao.id
+                            ) }}">
+
+                            <textarea
+                                name="motivo"
+                                class="form-control mb-3"
+                                rows="3"
+                                placeholder="Motivo do cancelamento"
+                                required></textarea>
+
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-danger w-100"
+                                onclick="return confirm(
+                                    'Tem certeza que deseja cancelar esta adesão?'
+                                );">
+
+                                Cancelar adesão
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

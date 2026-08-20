@@ -1,0 +1,708 @@
+{% extends "portal_aluno/base.html" %}
+
+{% block titulo %}Académico{% endblock %}
+
+{% block conteudo %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1">
+            Meu Académico
+        </h1>
+
+        <div class="text-muted">
+            Notas, médias, frequência e resultados escolares.
+        </div>
+    </div>
+</div>
+
+
+{% if painel.matriculas|length > 1 %}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+
+        <form
+            method="GET"
+            action="{{ url_for('portal_aluno.academico') }}"
+            class="row g-3 align-items-end"
+        >
+
+            <div class="col-md-8">
+                <label class="form-label">
+                    Matrícula / Ano letivo
+                </label>
+
+                <select
+                    name="matricula_id"
+                    class="form-select"
+                >
+                    {% for item in painel.matriculas %}
+                    <option
+                        value="{{ item.id }}"
+                        {% if painel.matricula and item.id == painel.matricula.id %}
+                        selected
+                        {% endif %}
+                    >
+                        {{ item.numero_matricula }}
+                        ·
+                        {{ item.ano_letivo.descricao if item.ano_letivo else item.ano_letivo_id }}
+                        ·
+                        {{ item.classe.nome if item.classe else "Classe" }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <button
+                    type="submit"
+                    class="btn btn-primary w-100"
+                >
+                    <i class="bi bi-search me-2"></i>
+                    Consultar
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+{% endif %}
+
+
+{% if not painel.matricula %}
+
+<div class="alert alert-info">
+    Ainda não existe uma matrícula académica para apresentar.
+</div>
+
+{% elif not painel.oferta %}
+
+<div class="alert alert-warning">
+    A matrícula existe, mas a turma ainda não possui uma oferta académica ativa.
+</div>
+
+{% else %}
+
+<!-- =========================================================
+     RESUMO
+     ========================================================= -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted mb-2">
+                    Ano letivo
+                </div>
+                <div class="h5 fw-bold mb-0">
+                    {{
+                        painel.matricula.ano_letivo.descricao
+                        if painel.matricula.ano_letivo
+                        else painel.matricula.ano_letivo_id
+                    }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted mb-2">
+                    Classe
+                </div>
+                <div class="h5 fw-bold mb-0">
+                    {{
+                        painel.matricula.classe.nome
+                        if painel.matricula.classe
+                        else "—"
+                    }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted mb-2">
+                    Turma
+                </div>
+                <div class="h5 fw-bold mb-0">
+                    {{
+                        painel.matricula.turma.nome
+                        if painel.matricula.turma
+                        else "—"
+                    }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+                <div class="small text-muted mb-2">
+                    Resultado anual
+                </div>
+
+                {% set codigo_anual = painel.resultado_anual.codigo %}
+
+                <div class="d-flex align-items-center gap-2">
+
+                    <div class="h5 fw-bold mb-0">
+                        {{ painel.resultado_anual.rotulo }}
+                    </div>
+
+                    {% if codigo_anual == "aprovado" %}
+                    <span class="badge bg-success">
+                        Aprovado
+                    </span>
+
+                    {% elif codigo_anual == "reprovado" %}
+                    <span class="badge bg-danger">
+                        Reprovado
+                    </span>
+
+                    {% elif codigo_anual == "recurso" %}
+                    <span class="badge bg-warning text-dark">
+                        Recurso
+                    </span>
+
+                    {% else %}
+                    <span class="badge bg-secondary">
+                        Em apuramento
+                    </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+{% if painel.resultado_anual.observacao %}
+<div class="alert alert-light border mb-4">
+    <i class="bi bi-info-circle me-2"></i>
+    {{ painel.resultado_anual.observacao }}
+</div>
+{% endif %}
+
+
+<!-- =========================================================
+     RESULTADOS POR TRIMESTRE
+     ========================================================= -->
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+        <strong>
+            Resultados por período
+        </strong>
+    </div>
+
+    <div class="card-body">
+
+        <ul
+            class="nav nav-tabs mb-4"
+            role="tablist"
+        >
+
+            {% for bloco in painel.periodos_detalhados %}
+
+            <li class="nav-item">
+                <button
+                    class="nav-link {% if loop.first %}active{% endif %}"
+                    data-bs-toggle="tab"
+                    data-bs-target="#periodo-{{ bloco.periodo.id }}"
+                    type="button"
+                >
+                    {{ bloco.rotulo }}
+                </button>
+            </li>
+
+            {% endfor %}
+
+        </ul>
+
+
+        <div class="tab-content">
+
+            {% for bloco in painel.periodos_detalhados %}
+
+            <div
+                id="periodo-{{ bloco.periodo.id }}"
+                class="tab-pane fade {% if loop.first %}show active{% endif %}"
+            >
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+
+                    <div>
+
+                        {% if bloco.resultado.codigo == "aprovado" %}
+                        <span class="badge bg-success fs-6">
+                            Aprovado
+                        </span>
+
+                        {% elif bloco.resultado.codigo == "reprovado" %}
+                        <span class="badge bg-danger fs-6">
+                            Reprovado
+                        </span>
+
+                        {% else %}
+                        <span class="badge bg-secondary fs-6">
+                            Incompleto
+                        </span>
+                        {% endif %}
+
+                        <span class="text-muted ms-2">
+                            {{ bloco.resultado.observacao }}
+                        </span>
+
+                    </div>
+
+
+                    {% if documento_bloqueado %}
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        disabled
+                    >
+                        <i class="bi bi-lock me-2"></i>
+                        Boletim bloqueado
+                    </button>
+
+                    {% else %}
+
+                    <a
+                        href="{{ url_for(
+                            'portal_aluno.boletim_academico',
+                            periodo_id=bloco.periodo.id,
+                            matricula_id=painel.matricula.id
+                        ) }}"
+                        class="btn btn-outline-primary"
+                    >
+                        <i class="bi bi-file-earmark-text me-2"></i>
+                        Ver boletim
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Disciplina</th>
+                                <th class="text-center">
+                                    MT
+                                </th>
+                                <th class="text-center">
+                                    Resultado
+                                </th>
+                                <th class="text-center">
+                                    Presenças
+                                </th>
+                                <th class="text-center">
+                                    Faltas
+                                </th>
+                                <th class="text-center">
+                                    Justificadas
+                                </th>
+                                <th class="text-center">
+                                    Frequência
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in bloco.celulas %}
+
+                            <tr>
+                                <td class="fw-semibold">
+                                    {{ item.disciplina_nome }}
+                                </td>
+
+                                <td class="text-center">
+
+                                    {% if item.media is not none %}
+                                    <strong>
+                                        {{ item.media }}
+                                    </strong>
+
+                                    {% if item.nota_maxima %}
+                                    <span class="text-muted">
+                                        / {{ item.nota_maxima }}
+                                    </span>
+                                    {% endif %}
+
+                                    {% else %}
+                                    —
+                                    {% endif %}
+
+                                </td>
+
+                                <td class="text-center">
+
+                                    {% if item.estado == "aprovado" %}
+                                    <span class="badge bg-success">
+                                        Positivo
+                                    </span>
+
+                                    {% elif item.estado == "reprovado" %}
+                                    <span class="badge bg-danger">
+                                        Negativo
+                                    </span>
+
+                                    {% else %}
+                                    <span class="badge bg-secondary">
+                                        Incompleto
+                                    </span>
+                                    {% endif %}
+
+                                </td>
+
+                                <td class="text-center">
+                                    {{ item.frequencia.presencas }}
+                                </td>
+
+                                <td class="text-center">
+                                    {{ item.frequencia.faltas }}
+                                </td>
+
+                                <td class="text-center">
+                                    {{ item.frequencia.justificadas }}
+                                </td>
+
+                                <td class="text-center">
+
+                                    <span
+                                        class="
+                                            fw-semibold
+                                            {% if item.frequencia.abaixo_minimo %}
+                                            text-danger
+                                            {% else %}
+                                            text-success
+                                            {% endif %}
+                                        "
+                                    >
+                                        {{ item.frequencia.percentual }}%
+                                    </span>
+
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td
+                                    colspan="7"
+                                    class="text-center text-muted py-4"
+                                >
+                                    Ainda não existem resultados neste período.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center text-muted py-4">
+                Ainda não existem períodos letivos configurados.
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     AVALIAÇÕES E NOTAS
+     ========================================================= -->
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+        <strong>
+            Avaliações e notas publicadas
+        </strong>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">
+                        Data
+                    </th>
+                    <th>
+                        Disciplina
+                    </th>
+                    <th>
+                        Tipo
+                    </th>
+                    <th>
+                        Período
+                    </th>
+                    <th class="text-center">
+                        Nota
+                    </th>
+                    <th class="text-center pe-4">
+                        Estado
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in painel.avaliacoes %}
+
+                <tr>
+
+                    <td class="ps-4">
+                        {{
+                            item.avaliacao.data_avaliacao.strftime("%d/%m/%Y")
+                            if item.avaliacao.data_avaliacao
+                            else "—"
+                        }}
+                    </td>
+
+                    <td class="fw-semibold">
+                        {{ item.disciplina }}
+                    </td>
+
+                    <td>
+                        {{ item.tipo }}
+                    </td>
+
+                    <td>
+                        {{ item.periodo_rotulo }}
+                    </td>
+
+                    <td class="text-center fw-bold">
+
+                        {% if item.ausente %}
+                        —
+
+                        {% elif item.nota is not none %}
+                        {{ item.nota }}
+
+                        {% else %}
+                        —
+                        {% endif %}
+
+                    </td>
+
+                    <td class="text-center pe-4">
+
+                        {% if item.ausente and item.justificada %}
+                        <span class="badge bg-warning text-dark">
+                            Falta justificada
+                        </span>
+
+                        {% elif item.ausente %}
+                        <span class="badge bg-danger">
+                            Ausente
+                        </span>
+
+                        {% else %}
+                        <span class="badge bg-success">
+                            Publicada
+                        </span>
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td
+                        colspan="6"
+                        class="text-center text-muted py-4"
+                    >
+                        Ainda não existem notas publicadas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     RESULTADO ANUAL POR DISCIPLINA
+     ========================================================= -->
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white py-3">
+        <strong>
+            Consolidação anual
+        </strong>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">
+                        Disciplina
+                    </th>
+
+                    {% for periodo in painel.periodos %}
+                    <th class="text-center">
+                        {{
+                            periodo.nome
+                            if periodo.nome is defined
+                            else "Período"
+                        }}
+                    </th>
+                    {% endfor %}
+
+                    <th class="text-center">
+                        MF
+                    </th>
+
+                    <th class="text-center">
+                        Frequência
+                    </th>
+
+                    <th class="text-center pe-4">
+                        Situação
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in painel.celulas_anuais %}
+
+                <tr>
+
+                    <td class="ps-4 fw-semibold">
+                        {{ item.disciplina_nome }}
+                    </td>
+
+                    {% for periodo_item in item.periodos %}
+                    <td class="text-center">
+                        {{
+                            periodo_item.media
+                            if periodo_item.media is not none
+                            else "—"
+                        }}
+                    </td>
+                    {% endfor %}
+
+                    <td class="text-center fw-bold">
+                        {{
+                            item.media_final
+                            if item.media_final is not none
+                            else "—"
+                        }}
+                    </td>
+
+                    <td class="text-center">
+                        {{ item.frequencia.percentual }}%
+                    </td>
+
+                    <td class="text-center pe-4">
+
+                        {% if item.situacao == "aprovado" %}
+                        <span class="badge bg-success">
+                            Positivo
+                        </span>
+
+                        {% elif item.situacao == "reprovado" %}
+                        <span class="badge bg-danger">
+                            Negativo
+                        </span>
+
+                        {% else %}
+                        <span class="badge bg-secondary">
+                            Incompleto
+                        </span>
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td
+                        colspan="{{ 4 + painel.periodos|length }}"
+                        class="text-center text-muted py-4"
+                    >
+                        Ainda não existe consolidação anual.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+{% if documento_bloqueado %}
+
+<div class="alert alert-warning mt-4 mb-0">
+    <i class="bi bi-lock me-2"></i>
+
+    <strong>
+        Documentos académicos temporariamente indisponíveis.
+    </strong>
+
+    Regularize a situação financeira para voltar a consultar
+    ou emitir boletins e outros documentos escolares.
+</div>
+
+{% endif %}
+
+
+{% endif %}
+
+{% endblock %}

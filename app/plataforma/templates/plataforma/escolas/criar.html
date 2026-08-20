@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Criar Escola
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="mb-4">
+
+        <h1 class="h3 fw-bold mb-1">
+            Criar Escola e Primeiro Diretor
+        </h1>
+
+        <p class="text-muted mb-0">
+            A escola e o Diretor serão criados numa única operação.
+        </p>
+
+    </div>
+
+    <form method="POST">
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white">
+
+                <strong>
+                    Dados da escola
+                </strong>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+
+                        <label class="form-label">
+                            Nome da escola *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_nome"
+                            class="form-control"
+                            value="{{ dados_escola.nome }}"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Nome curto
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_nome_curto"
+                            class="form-control"
+                            value="{{ dados_escola.nome_curto }}">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Código *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_codigo"
+                            class="form-control text-uppercase"
+                            value="{{ dados_escola.codigo }}"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            NIF
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_nif"
+                            class="form-control"
+                            value="{{ dados_escola.nif }}">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            País
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_pais"
+                            class="form-control"
+                            value="{{ dados_escola.pais }}">
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            E-mail
+                        </label>
+
+                        <input
+                            type="email"
+                            name="escola_email"
+                            class="form-control"
+                            value="{{ dados_escola.email }}">
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Telefone
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_telefone"
+                            class="form-control"
+                            value="{{ dados_escola.telefone }}">
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">
+                            Telefone alternativo
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_telefone_alternativo"
+                            class="form-control"
+                            value="{{ dados_escola.telefone_alternativo }}">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Província
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_provincia"
+                            class="form-control"
+                            value="{{ dados_escola.provincia }}">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Município
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_municipio"
+                            class="form-control"
+                            value="{{ dados_escola.municipio }}">
+
+                    </div>
+
+                    <div class="col-md-12">
+
+                        <label class="form-label">
+                            Endereço
+                        </label>
+
+                        <input
+                            type="text"
+                            name="escola_endereco"
+                            class="form-control"
+                            value="{{ dados_escola.endereco }}">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white">
+
+                <strong>
+                    Primeiro Diretor
+                </strong>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Nome *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="diretor_nome"
+                            class="form-control"
+                            value="{{ dados_diretor.nome }}"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Apelido
+                        </label>
+
+                        <input
+                            type="text"
+                            name="diretor_apelido"
+                            class="form-control"
+                            value="{{ dados_diretor.apelido }}">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Username *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="diretor_username"
+                            class="form-control"
+                            value="{{ dados_diretor.username }}"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            E-mail
+                        </label>
+
+                        <input
+                            type="email"
+                            name="diretor_email"
+                            class="form-control"
+                            value="{{ dados_diretor.email }}">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Telefone
+                        </label>
+
+                        <input
+                            type="text"
+                            name="diretor_telefone"
+                            class="form-control"
+                            value="{{ dados_diretor.telefone }}">
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Palavra-passe provisória *
+                        </label>
+
+                        <input
+                            type="password"
+                            name="diretor_password"
+                            class="form-control"
+                            minlength="8"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Confirmar palavra-passe *
+                        </label>
+
+                        <input
+                            type="password"
+                            name="diretor_confirmar_password"
+                            class="form-control"
+                            minlength="8"
+                            required>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-between">
+
+            <a
+                href="{{ url_for('plataforma.listar_escolas') }}"
+                class="btn btn-outline-secondary">
+
+                Cancelar
+
+            </a>
+
+            <button
+                type="submit"
+                class="btn btn-primary">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                Criar Escola e Diretor
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,689 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Dados da Escola
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-10">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+                <div>
+
+                    <span class="badge bg-primary mb-2">
+                        Configuração Inicial
+                    </span>
+
+                    <h1 class="h3 fw-bold mb-1">
+                        Dados da Escola
+                    </h1>
+
+                    <p class="text-muted mb-0">
+                        Complete os dados institucionais de
+                        <strong>{{ escola.nome }}</strong>.
+                    </p>
+
+                </div>
+
+                <div class="text-end">
+
+                    <div class="small text-muted">
+                        Progresso
+                    </div>
+
+                    <strong class="fs-4">
+                        {{ progresso }}%
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <form method="POST">
+
+                <!-- IDENTIFICAÇÃO -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <strong>
+                            Identificação
+                        </strong>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-8">
+
+                                <label class="form-label fw-semibold">
+                                    Nome oficial *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nome"
+                                    class="form-control"
+                                    maxlength="150"
+                                    value="{{ dados.nome }}"
+                                    required>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Nome curto
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nome_curto"
+                                    class="form-control"
+                                    maxlength="60"
+                                    value="{{ dados.nome_curto }}">
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Código da Escola
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    value="{{ escola.codigo }}"
+                                    readonly>
+
+                                <div class="form-text">
+                                    O código é definido pela plataforma
+                                    e não pode ser alterado pela escola.
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    NIF
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="nif"
+                                    class="form-control"
+                                    maxlength="30"
+                                    value="{{ dados.nif }}">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CONTACTOS -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <strong>
+                            Contactos
+                        </strong>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    E-mail institucional
+                                </label>
+
+                                <input
+                                    type="email"
+                                    name="email"
+                                    class="form-control"
+                                    maxlength="150"
+                                    value="{{ dados.email }}">
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Website
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="website"
+                                    class="form-control"
+                                    maxlength="255"
+                                    placeholder="www.escola.ao"
+                                    value="{{ dados.website }}">
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Telefone principal
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="telefone"
+                                    class="form-control"
+                                    maxlength="30"
+                                    value="{{ dados.telefone }}">
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Telefone alternativo
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="telefone_alternativo"
+                                    class="form-control"
+                                    maxlength="30"
+                                    value="{{ dados.telefone_alternativo }}">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LOCALIZAÇÃO -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <strong>
+                            Localização
+                        </strong>
+
+                        <div class="small text-muted">
+                            Província e município utilizam
+                            o catálogo territorial oficial.
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    País *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="pais"
+                                    class="form-control"
+                                    value="{{ dados.pais }}"
+                                    readonly>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Província *
+                                </label>
+
+                                <select
+                                    id="provincia_id"
+                                    name="provincia_id"
+                                    class="form-select"
+                                    required>
+
+                                    <option value="">
+                                        Selecione...
+                                    </option>
+
+                                    {% for provincia in provincias %}
+
+                                        <option
+                                            value="{{ provincia.id }}"
+                                            {% if dados.provincia_id|string == provincia.id|string %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ provincia.nome }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    Município *
+                                </label>
+
+                                <select
+                                    id="municipio_id"
+                                    name="municipio_id"
+                                    class="form-select"
+                                    data-selecionado="{{ dados.municipio_id }}"
+                                    required>
+
+                                    <option value="">
+                                        Selecione a província primeiro
+                                    </option>
+
+                                    {% for municipio in municipios %}
+
+                                        <option
+                                            value="{{ municipio.id }}"
+                                            {% if dados.municipio_id|string == municipio.id|string %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ municipio.nome }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label class="form-label fw-semibold">
+                                    Endereço
+                                </label>
+
+                                <textarea
+                                    name="endereco"
+                                    class="form-control"
+                                    rows="3"
+                                    maxlength="255"
+                                    placeholder="Bairro, rua, número, referência...">{{ dados.endereco }}</textarea>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- IDENTIDADE -->
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <strong>
+                            Identidade Institucional
+                        </strong>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+
+                                <label class="form-label fw-semibold">
+                                    Slogan
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="slogan"
+                                    class="form-control"
+                                    maxlength="255"
+                                    placeholder="Ex.: Educação para o futuro"
+                                    value="{{ dados.slogan }}">
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Cor primária
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input
+                                        type="color"
+                                        id="cor_primaria_color"
+                                        class="form-control form-control-color"
+                                        value="{{ dados.cor_primaria }}">
+
+                                    <input
+                                        type="text"
+                                        id="cor_primaria"
+                                        name="cor_primaria"
+                                        class="form-control"
+                                        maxlength="7"
+                                        value="{{ dados.cor_primaria }}">
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Cor secundária
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input
+                                        type="color"
+                                        id="cor_secundaria_color"
+                                        class="form-control form-control-color"
+                                        value="{{ dados.cor_secundaria }}">
+
+                                    <input
+                                        type="text"
+                                        id="cor_secundaria"
+                                        name="cor_secundaria"
+                                        class="form-control"
+                                        maxlength="7"
+                                        value="{{ dados.cor_secundaria }}">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <a
+                        href="{{ url_for('onboarding.dashboard') }}"
+                        class="btn btn-outline-secondary">
+
+                        Voltar
+
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary px-4">
+
+                        <i class="bi bi-check-circle me-2"></i>
+
+                        Guardar e Continuar
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const provinciaSelect =
+            document.getElementById(
+                "provincia_id"
+            );
+
+        const municipioSelect =
+            document.getElementById(
+                "municipio_id"
+            );
+
+        async function carregarMunicipios(
+            provinciaId,
+            municipioSelecionado = null
+        ) {
+
+            municipioSelect.innerHTML =
+                '<option value="">A carregar...</option>';
+
+            municipioSelect.disabled = true;
+
+            if (!provinciaId) {
+
+                municipioSelect.innerHTML =
+                    '<option value="">Selecione a província primeiro</option>';
+
+                return;
+            }
+
+            try {
+
+                const resposta = await fetch(
+                    `/api/localizacao/provincias/${provinciaId}/municipios`
+                );
+
+                const resultado =
+                    await resposta.json();
+
+                municipioSelect.innerHTML =
+                    '<option value="">Selecione...</option>';
+
+                if (
+                    !resultado.sucesso
+                    || !Array.isArray(
+                        resultado.dados
+                    )
+                ) {
+                    throw new Error(
+                        "Resposta inválida"
+                    );
+                }
+
+                resultado.dados.forEach(
+                    function (municipio) {
+
+                        const option =
+                            document.createElement(
+                                "option"
+                            );
+
+                        option.value =
+                            municipio.id;
+
+                        option.textContent =
+                            municipio.nome;
+
+                        if (
+                            municipioSelecionado
+                            && String(
+                                municipio.id
+                            )
+                            === String(
+                                municipioSelecionado
+                            )
+                        ) {
+                            option.selected =
+                                true;
+                        }
+
+                        municipioSelect.appendChild(
+                            option
+                        );
+                    }
+                );
+
+                municipioSelect.disabled =
+                    false;
+
+            } catch (erro) {
+
+                municipioSelect.innerHTML =
+                    '<option value="">Erro ao carregar municípios</option>';
+
+                municipioSelect.disabled =
+                    true;
+            }
+        }
+
+
+        provinciaSelect.addEventListener(
+            "change",
+            function () {
+
+                carregarMunicipios(
+                    provinciaSelect.value
+                );
+            }
+        );
+
+
+        const municipioInicial =
+            municipioSelect.dataset
+            .selecionado;
+
+        if (
+            provinciaSelect.value
+            && municipioInicial
+        ) {
+
+            carregarMunicipios(
+                provinciaSelect.value,
+                municipioInicial
+            );
+        }
+
+
+        const corPrimariaColor =
+            document.getElementById(
+                "cor_primaria_color"
+            );
+
+        const corPrimaria =
+            document.getElementById(
+                "cor_primaria"
+            );
+
+        const corSecundariaColor =
+            document.getElementById(
+                "cor_secundaria_color"
+            );
+
+        const corSecundaria =
+            document.getElementById(
+                "cor_secundaria"
+            );
+
+
+        corPrimariaColor.addEventListener(
+            "input",
+            function () {
+                corPrimaria.value =
+                    corPrimariaColor.value;
+            }
+        );
+
+
+        corSecundariaColor.addEventListener(
+            "input",
+            function () {
+                corSecundaria.value =
+                    corSecundariaColor.value;
+            }
+        );
+
+
+        corPrimaria.addEventListener(
+            "input",
+            function () {
+
+                if (
+                    /^#[0-9A-Fa-f]{6}$/
+                    .test(
+                        corPrimaria.value
+                    )
+                ) {
+                    corPrimariaColor.value =
+                        corPrimaria.value;
+                }
+            }
+        );
+
+
+        corSecundaria.addEventListener(
+            "input",
+            function () {
+
+                if (
+                    /^#[0-9A-Fa-f]{6}$/
+                    .test(
+                        corSecundaria.value
+                    )
+                ) {
+                    corSecundariaColor.value =
+                        corSecundaria.value;
+                }
+            }
+        );
+
+    }
+);
+</script>
+
+{% endblock %}

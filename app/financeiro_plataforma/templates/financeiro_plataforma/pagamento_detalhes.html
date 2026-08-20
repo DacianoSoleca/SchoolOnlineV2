@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Pagamento {{ pagamento.referencia }}
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-start mb-4">
+
+        <div>
+
+            <h1 class="h3 fw-bold mb-1">
+                {{ pagamento.referencia }}
+            </h1>
+
+            <p class="text-muted mb-0">
+                {{ pagamento.adesao.nome_escola }}
+            </p>
+
+        </div>
+
+        <span class="badge bg-secondary fs-6">
+            {{ pagamento.estado|capitalize }}
+        </span>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-4">Plano</dt>
+                        <dd class="col-sm-8">
+                            {{ pagamento.plano.nome }}
+                        </dd>
+
+                        <dt class="col-sm-4">Valor</dt>
+                        <dd class="col-sm-8">
+                            {{ pagamento.valor }}
+                            {{ pagamento.moeda }}
+                        </dd>
+
+                        <dt class="col-sm-4">Método</dt>
+                        <dd class="col-sm-8">
+                            {{ pagamento.metodo|replace("_", " ")|capitalize }}
+                        </dd>
+
+                        <dt class="col-sm-4">Referência externa</dt>
+                        <dd class="col-sm-8">
+                            {{ pagamento.referencia_externa or "-" }}
+                        </dd>
+
+                        <dt class="col-sm-4">Pago em</dt>
+                        <dd class="col-sm-8">
+                            {{ pagamento.pago_em or "-" }}
+                        </dd>
+
+                        <dt class="col-sm-4">Confirmado em</dt>
+                        <dd class="col-sm-8">
+                            {{ pagamento.confirmado_em or "-" }}
+                        </dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            {% if pagamento.estado == "pendente" %}
+
+                <div class="card border-success mb-3">
+
+                    <div class="card-body">
+
+                        <h2 class="h6 fw-bold text-success">
+                            Confirmar pagamento
+                        </h2>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('financeiro_plataforma.confirmar_pagamento', pagamento_id=pagamento.id) }}">
+
+                            <textarea
+                                name="observacoes"
+                                class="form-control mb-3"
+                                rows="2"
+                                placeholder="Observações"></textarea>
+
+                            <button
+                                type="submit"
+                                class="btn btn-success w-100">
+
+                                Confirmar pagamento
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <div class="card border-danger">
+
+                    <div class="card-body">
+
+                        <h2 class="h6 fw-bold text-danger">
+                            Rejeitar pagamento
+                        </h2>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('financeiro_plataforma.rejeitar_pagamento', pagamento_id=pagamento.id) }}">
+
+                            <textarea
+                                name="motivo"
+                                class="form-control mb-3"
+                                rows="2"
+                                required
+                                placeholder="Motivo"></textarea>
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-danger w-100">
+
+                                Rejeitar
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% elif pagamento.estado == "confirmado" %}
+
+                {% if pagamento.adesao.estado == "pago" %}
+
+                    <div class="card border-primary mb-3">
+
+                        <div class="card-body">
+
+                            <h2 class="h6 fw-bold">
+                                Ativar escola
+                            </h2>
+
+                            <p class="small text-muted">
+                                Criará a escola, Diretor, assinatura
+                                e licença numa única transação.
+                            </p>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('financeiro_plataforma.ativar_adesao', adesao_id=pagamento.adesao_id) }}">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary w-100">
+
+                                    Ativar escola
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+                <div class="card border-danger">
+
+                    <div class="card-body">
+
+                        <h2 class="h6 fw-bold text-danger">
+                            Estornar pagamento
+                        </h2>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('financeiro_plataforma.estornar_pagamento', pagamento_id=pagamento.id) }}">
+
+                            <textarea
+                                name="motivo"
+                                class="form-control mb-3"
+                                rows="2"
+                                required
+                                placeholder="Motivo do estorno"></textarea>
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-danger w-100">
+
+                                Estornar
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

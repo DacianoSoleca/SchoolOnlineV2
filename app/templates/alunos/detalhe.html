@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+{% block titulo %}{{ aluno.nome_completo }}{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <a href="{{ url_for('alunos.listar') }}" class="text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i>Alunos
+            </a>
+            <h1 class="h2 fw-bold mt-2 mb-1">{{ aluno.nome_completo }}</h1>
+            <div class="text-muted">{{ aluno.codigo }}</div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            {% if aluno.estado != "arquivado" and current_user.possui_permissao("ALUNOS_EDITAR") %}
+            <a href="{{ url_for('alunos.editar', aluno_id=aluno.id) }}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil me-2"></i>Editar
+            </a>
+            {% endif %}
+
+            {% if aluno.estado == "ativo" and current_user.possui_permissao("ALUNOS_DESATIVAR") %}
+            <form method="POST" action="{{ url_for('alunos.desativar', aluno_id=aluno.id) }}">
+                <input type="hidden" name="motivo" value="Desativação administrativa">
+                <button type="submit" class="btn btn-outline-warning">
+                    <i class="bi bi-pause-circle me-2"></i>Desativar
+                </button>
+            </form>
+            {% endif %}
+
+            {% if aluno.estado == "inativo" and current_user.possui_permissao("ALUNOS_ATIVAR") %}
+            <form method="POST" action="{{ url_for('alunos.ativar', aluno_id=aluno.id) }}">
+                <button type="submit" class="btn btn-outline-success">
+                    <i class="bi bi-play-circle me-2"></i>Ativar
+                </button>
+            </form>
+            {% endif %}
+
+            {% if aluno.estado != "arquivado" and current_user.possui_permissao("ALUNOS_ARQUIVAR") %}
+            <form method="POST" action="{{ url_for('alunos.arquivar', aluno_id=aluno.id) }}" onsubmit="return confirm('Pretende arquivar este aluno?');">
+                <input type="hidden" name="motivo" value="Arquivamento administrativo">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-archive me-2"></i>Arquivar
+                </button>
+            </form>
+            {% endif %}
+
+            {% if aluno.estado == "ativo" and current_user.possui_permissao("MATRICULAS_CRIAR") %}
+            <a href="{{ url_for('matriculas.nova', aluno_id=aluno.id) }}" class="btn btn-primary">
+                <i class="bi bi-journal-check me-2"></i>Nova matrícula
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-xl-3">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body text-center">
+                    {% if aluno.fotografia %}
+                        <img
+                            src="{{ url_for('static', filename=aluno.fotografia) }}"
+                            class="rounded-circle object-fit-cover mb-3"
+                            style="width:170px;height:170px;">
+                    {% else %}
+                        <div
+                            class="rounded-circle bg-light border d-inline-flex align-items-center justify-content-center mb-3"
+                            style="width:170px;height:170px;">
+                            <i class="bi bi-person fs-1 text-muted"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="fw-semibold">{{ aluno.nome_completo }}</div>
+                    <div class="small text-muted">{{ aluno.numero_processo or aluno.codigo }}</div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <strong>Saúde</strong>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="small text-muted">Grupo sanguíneo</div>
+                        <div>{{ aluno.grupo_sanguineo or '—' }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="small text-muted">Alergias</div>
+                        <div>{{ aluno.alergias or '—' }}</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Necessidades especiais</div>
+                        <div>{{ aluno.necessidades_especiais or '—' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-9">
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <strong>Dados pessoais</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4"><div class="small text-muted">Documento</div><div>{{ aluno.numero_documento or '—' }}</div></div>
+                        <div class="col-md-4"><div class="small text-muted">Nascimento</div><div>{{ aluno.data_nascimento.strftime('%d/%m/%Y') if aluno.data_nascimento else '—' }}</div></div>
+                        <div class="col-md-4"><div class="small text-muted">Idade</div><div>{{ aluno.idade if aluno.idade is not none else '—' }}</div></div>
+                        <div class="col-md-4"><div class="small text-muted">Sexo</div><div>{{ aluno.sexo|title if aluno.sexo else '—' }}</div></div>
+                        <div class="col-md-4"><div class="small text-muted">Nacionalidade</div><div>{{ aluno.nacionalidade or '—' }}</div></div>
+                        <div class="col-md-4"><div class="small text-muted">Naturalidade</div><div>{{ aluno.naturalidade or '—' }}</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <strong>Contactos e localização</strong>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6"><div class="small text-muted">E-mail</div><div>{{ aluno.email or '—' }}</div></div>
+                        <div class="col-md-3"><div class="small text-muted">Telefone</div><div>{{ aluno.telefone or '—' }}</div></div>
+                        <div class="col-md-3"><div class="small text-muted">Alternativo</div><div>{{ aluno.telefone_alternativo or '—' }}</div></div>
+                        <div class="col-md-4"><div class="small text-muted">Província</div><div>{{ aluno.provincia.nome if aluno.provincia else '—' }}</div></div>
+                        <div class="col-md-4"><div class="small text-muted">Município</div><div>{{ aluno.municipio.nome if aluno.municipio else '—' }}</div></div>
+                        <div class="col-md-4"><div class="small text-muted">Bairro</div><div>{{ aluno.bairro or '—' }}</div></div>
+                        <div class="col-12"><div class="small text-muted">Endereço</div><div>{{ aluno.endereco or '—' }}</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>Serviços da escola</strong>
+                        <div class="small text-muted">Serviços atualmente associados ao aluno.</div>
+                    </div>
+                    {% if aluno.estado != "arquivado" and current_user.possui_permissao("ALUNOS_EDITAR") %}
+                    <a href="{{ url_for('alunos.editar', aluno_id=aluno.id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-pencil me-1"></i>Gerir serviços
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if servicos_aluno %}
+                    <div class="row g-3">
+                        {% for item in servicos_aluno %}
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <div class="fw-semibold">{{ item.servico.nome }}</div>
+                                    {% if item.obrigatorio_no_momento %}
+                                    <span class="badge bg-primary">Obrigatório</span>
+                                    {% endif %}
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    {{ item.servico.categoria|replace('_', ' ')|title }} ·
+                                    {{ item.servico.periodicidade|title if item.servico.periodicidade and item.servico.periodicidade != 'nenhuma' else 'Cobrança única' }}
+                                </div>
+                                <div class="mt-2">{{ "{:,.2f}".format(item.valor_referencia) }} {{ item.servico.moeda }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-muted">Nenhum serviço associado ao aluno.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <strong>Encarregados de educação</strong>
+                    {% if current_user.possui_permissao("ALUNOS_GERIR_ENCARREGADOS") %}
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#novoEncarregado">
+                        <i class="bi bi-person-plus me-2"></i>Adicionar
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% for associacao in aluno.encarregados_associados %}
+                        {% if associacao.estado == "ativo" %}
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-semibold">{{ associacao.encarregado.nome_completo }}</div>
+                                    <div class="small text-muted">{{ associacao.parentesco|title }}</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    {% if associacao.e_principal %}<span class="badge bg-primary">Principal</span>{% endif %}
+                                    {% if associacao.responsavel_financeiro %}<span class="badge bg-success">Financeiro</span>{% endif %}
+                                </div>
+                            </div>
+                            <div class="row g-2 mt-2">
+                                <div class="col-md-4"><div class="small text-muted">Telefone</div><div>{{ associacao.encarregado.telefone }}</div></div>
+                                <div class="col-md-4"><div class="small text-muted">E-mail</div><div>{{ associacao.encarregado.email or '—' }}</div></div>
+                                <div class="col-md-4"><div class="small text-muted">Profissão</div><div>{{ associacao.encarregado.profissao or '—' }}</div></div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-muted">Nenhum encarregado associado.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Histórico de matrículas</strong>
+            <div class="small text-muted">
+                Matrículas académicas registadas para este aluno.
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        {% for matricula in aluno.matriculas %}
+        <div class="border rounded p-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <div class="fw-semibold">
+                            {{ matricula.numero_matricula }}
+                        </div>
+
+                        {% if matricula.estado == "ativa" %}
+                        <span class="badge bg-success">
+                            Ativa
+                        </span>
+                        {% elif matricula.estado == "concluida" %}
+                        <span class="badge bg-primary">
+                            Concluída
+                        </span>
+                        {% else %}
+                        <span class="badge bg-secondary">
+                            {{ matricula.estado|capitalize }}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="small text-muted">
+                        {{ matricula.classe.nome if matricula.classe else '—' }}
+
+                        {% if matricula.turma %}
+                            · {{ matricula.turma.nome }}
+                        {% endif %}
+
+                        {% if matricula.ano_letivo %}
+                            ·
+                            {% if matricula.ano_letivo.nome is defined %}
+                                {{ matricula.ano_letivo.nome }}
+                            {% else %}
+                                {{ matricula.ano_letivo.codigo }}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if current_user.possui_permissao("MATRICULAS_VER") %}
+                <a
+                    href="{{ url_for(
+                        'matriculas.detalhe',
+                        matricula_id=matricula.id
+                    ) }}"
+                    class="btn btn-sm btn-outline-primary"
+                >
+                    <i class="bi bi-eye me-1"></i>
+                    Ver matrícula
+                </a>
+                {% endif %}
+
+            </div>
+        </div>
+        {% else %}
+        <div class="text-muted">
+            Nenhuma matrícula registada.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+                <div class="card-body">
+                    {% for matricula in aluno.matriculas %}
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="fw-semibold">{{ matricula.numero_matricula }}</div>
+                                    <div class="small text-muted">
+                                        {{ matricula.classe.nome if matricula.classe else '—' }}
+                                        {% if matricula.turma %} · {{ matricula.turma.nome }}{% endif %}
+                                    </div>
+                                </div>
+                                <span class="badge {% if matricula.estado == 'ativa' %}bg-success{% elif matricula.estado == 'concluida' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                    {{ matricula.estado|capitalize }}
+                                </span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-muted">Nenhuma matrícula registada.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% if current_user.possui_permissao("ALUNOS_GERIR_ENCARREGADOS") %}
+<div class="modal fade" id="novoEncarregado" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('alunos.adicionar_encarregado', aluno_id=aluno.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar encarregado</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label">Nome *</label><input name="nome" class="form-control" required></div>
+                        <div class="col-md-6"><label class="form-label">Sobrenome</label><input name="sobrenome" class="form-control"></div>
+                        <div class="col-md-4"><label class="form-label">Parentesco *</label><select name="parentesco" class="form-select" required><option value="pai">Pai</option><option value="mae">Mãe</option><option value="tutor">Tutor</option><option value="irmao">Irmão/Irmã</option><option value="outro">Outro</option></select></div>
+                        <div class="col-md-4"><label class="form-label">Telefone *</label><input name="telefone" class="form-control" required></div>
+                        <div class="col-md-4"><label class="form-label">Alternativo</label><input name="telefone_alternativo" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">E-mail</label><input type="email" name="email" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">Profissão</label><input name="profissao" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">Local de trabalho</label><input name="local_trabalho" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">Documento</label><input name="numero_documento" class="form-control"></div>
+                        <div class="col-md-3 form-check ms-2"><input class="form-check-input" type="checkbox" name="e_principal" value="1" id="e_principal"><label class="form-check-label" for="e_principal">Principal</label></div>
+                        <div class="col-md-3 form-check"><input class="form-check-input" type="checkbox" name="responsavel_financeiro" value="1" id="financeiro"><label class="form-check-label" for="financeiro">Responsável financeiro</label></div>
+                        <div class="col-md-3 form-check"><input class="form-check-input" type="checkbox" name="autorizado_recolher" value="1" id="recolher"><label class="form-check-label" for="recolher">Pode recolher</label></div>
+                        <div class="col-md-3 form-check"><input class="form-check-input" type="checkbox" name="recebe_notificacoes" value="1" id="notificacoes" checked><label class="form-check-label" for="notificacoes">Recebe notificações</label></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Associar encarregado</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

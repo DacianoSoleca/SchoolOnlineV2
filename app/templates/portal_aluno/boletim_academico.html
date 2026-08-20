@@ -1,0 +1,251 @@
+{% extends "portal_aluno/base.html" %}
+
+{% block titulo %}Boletim Trimestral{% endblock %}
+
+{% block conteudo %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 d-print-none">
+
+    <div>
+        <h1 class="h2 fw-bold mb-1">
+            Boletim Trimestral
+        </h1>
+
+        <div class="text-muted">
+            {{ bloco.rotulo }}
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <button
+            type="button"
+            class="btn btn-primary"
+            onclick="window.print()"
+        >
+            <i class="bi bi-printer me-2"></i>
+            Imprimir / Guardar PDF
+        </button>
+
+        <a
+            href="{{ url_for(
+                'portal_aluno.academico',
+                matricula_id=painel.matricula.id
+            ) }}"
+            class="btn btn-outline-secondary"
+        >
+            Voltar
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="small text-muted">
+                    Escola
+                </div>
+                <div class="fw-bold">
+                    {{ escola.nome }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="small text-muted">
+                    Aluno
+                </div>
+                <div class="fw-bold">
+                    {{ aluno.nome_completo }}
+                </div>
+                <div class="small text-muted">
+                    {{ aluno.codigo }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="small text-muted">
+                    Matrícula
+                </div>
+                <div class="fw-bold">
+                    {{ painel.matricula.numero_matricula }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="small text-muted">
+                    Ano letivo
+                </div>
+                <div class="fw-semibold">
+                    {{
+                        painel.matricula.ano_letivo.descricao
+                        if painel.matricula.ano_letivo
+                        else painel.matricula.ano_letivo_id
+                    }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="small text-muted">
+                    Classe
+                </div>
+                <div class="fw-semibold">
+                    {{
+                        painel.matricula.classe.nome
+                        if painel.matricula.classe
+                        else "—"
+                    }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="small text-muted">
+                    Turma
+                </div>
+                <div class="fw-semibold">
+                    {{
+                        painel.matricula.turma.nome
+                        if painel.matricula.turma
+                        else "—"
+                    }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="card border-0 shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>
+                        Disciplina
+                    </th>
+                    <th class="text-center">
+                        MT
+                    </th>
+                    <th class="text-center">
+                        Resultado
+                    </th>
+                    <th class="text-center">
+                        Frequência
+                    </th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in bloco.celulas %}
+
+                <tr>
+
+                    <td class="fw-semibold">
+                        {{ item.disciplina_nome }}
+                    </td>
+
+                    <td class="text-center">
+                        {{
+                            item.media
+                            if item.media is not none
+                            else "—"
+                        }}
+                    </td>
+
+                    <td class="text-center">
+
+                        {% if item.estado == "aprovado" %}
+                        <span class="badge bg-success">
+                            Positivo
+                        </span>
+
+                        {% elif item.estado == "reprovado" %}
+                        <span class="badge bg-danger">
+                            Negativo
+                        </span>
+
+                        {% else %}
+                        <span class="badge bg-secondary">
+                            Incompleto
+                        </span>
+                        {% endif %}
+
+                    </td>
+
+                    <td class="text-center">
+                        {{ item.frequencia.percentual }}%
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="card-body">
+
+        <strong>
+            Resultado do período:
+        </strong>
+
+        {% if bloco.resultado.codigo == "aprovado" %}
+        <span class="badge bg-success ms-2">
+            Aprovado
+        </span>
+
+        {% elif bloco.resultado.codigo == "reprovado" %}
+        <span class="badge bg-danger ms-2">
+            Reprovado
+        </span>
+
+        {% else %}
+        <span class="badge bg-secondary ms-2">
+            Incompleto
+        </span>
+        {% endif %}
+
+        <div class="small text-muted mt-2">
+            {{ bloco.resultado.observacao }}
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+    @media print {
+        .portal-topbar,
+        .portal-sidebar {
+            display: none !important;
+        }
+
+        .portal-main {
+            margin-left: 0 !important;
+            padding-top: 0 !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+        }
+    }
+</style>
+
+{% endblock %}

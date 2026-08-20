@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+
+{% block titulo %}Disciplinas{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Disciplinas
+            </h1>
+
+            <div class="text-muted">
+                Catálogo académico da escola.
+            </div>
+        </div>
+
+
+{% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+<div class="d-flex flex-wrap gap-2">
+
+    <a
+        href="{{ url_for('academico.catalogo_disciplinas') }}"
+        class="btn btn-primary"
+    >
+        <i class="bi bi-plus-circle me-2"></i>
+        Adicionar do catálogo
+    </a>
+
+    <a
+        href="{{ url_for('academico.nova_disciplina') }}"
+        class="btn btn-outline-secondary"
+    >
+        <i class="bi bi-pencil-square me-2"></i>
+        Criar personalizada
+    </a>
+
+</div>
+
+{% endif %}
+
+    </div>
+
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-muted">
+                        Total
+                    </div>
+
+                    <div class="fs-3 fw-bold">
+                        {{ totais.total }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-muted">
+                        Ativas
+                    </div>
+
+                    <div class="fs-3 fw-bold text-success">
+                        {{ totais.ativas }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-muted">
+                        Inativas
+                    </div>
+
+                    <div class="fs-3 fw-bold">
+                        {{ totais.inativas }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-muted">
+                        Arquivadas
+                    </div>
+
+                    <div class="fs-3 fw-bold">
+                        {{ totais.arquivadas }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="GET"
+                class="row g-3 align-items-end"
+            >
+
+                <div class="col-lg-8">
+
+                    <label class="form-label">
+                        Pesquisar
+                    </label>
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        value="{{ filtros.q }}"
+                        placeholder="Código, nome, nome curto ou área"
+                    >
+
+                </div>
+
+
+                <div class="col-lg-2">
+
+                    <label class="form-label">
+                        Estado
+                    </label>
+
+                    <select
+                        name="estado"
+                        class="form-select"
+                    >
+                        <option value="">
+                            Atuais
+                        </option>
+
+                        <option
+                            value="ativo"
+                            {% if filtros.estado == "ativo" %}selected{% endif %}
+                        >
+                            Ativas
+                        </option>
+
+                        <option
+                            value="inativo"
+                            {% if filtros.estado == "inativo" %}selected{% endif %}
+                        >
+                            Inativas
+                        </option>
+
+                        <option
+                            value="arquivado"
+                            {% if filtros.estado == "arquivado" %}selected{% endif %}
+                        >
+                            Arquivadas
+                        </option>
+                    </select>
+
+                </div>
+
+
+                <div class="col-lg-2">
+
+                    <button
+                        type="submit"
+                        class="btn btn-outline-primary w-100"
+                    >
+                        <i class="bi bi-search me-1"></i>
+                        Filtrar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+            <strong>
+                Disciplinas encontradas
+            </strong>
+
+            <span class="small text-muted">
+                {{ disciplinas|length }} resultado(s)
+            </span>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            {% if disciplinas %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">
+                                Código
+                            </th>
+
+                            <th>
+                                Disciplina
+                            </th>
+
+                            <th>
+                                Área
+                            </th>
+
+                            <th>
+                                Componente
+                            </th>
+
+                            <th>
+                                Estado
+                            </th>
+
+                            <th class="text-end pe-4">
+                                Ações
+                            </th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for disciplina in disciplinas %}
+
+                        <tr>
+
+                            <td class="ps-4">
+                                <span class="font-monospace">
+                                    {{ disciplina.codigo }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ disciplina.nome }}
+                                </div>
+
+                                {% if disciplina.nome_curto %}
+                                <div class="small text-muted">
+                                    {{ disciplina.nome_curto }}
+                                </div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ disciplina.area or "—" }}
+                            </td>
+
+                            <td>
+                                {{ disciplina.componente or "—" }}
+                            </td>
+
+                            <td>
+
+                                {% if disciplina.arquivado_em %}
+
+                                <span class="badge bg-secondary">
+                                    Arquivada
+                                </span>
+
+                                {% elif disciplina.estado == "ativo" %}
+
+                                <span class="badge bg-success">
+                                    Ativa
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-secondary">
+                                    {{ disciplina.estado|capitalize }}
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td class="text-end pe-4">
+
+                                <a
+                                    href="{{ url_for(
+                                        'academico.detalhe_disciplina',
+                                        disciplina_id=disciplina.id
+                                    ) }}"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Ver disciplina"
+                                >
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-5">
+
+                <i class="bi bi-journal-bookmark fs-1 text-muted"></i>
+
+                <div class="fw-semibold mt-3">
+                    Nenhuma disciplina encontrada
+                </div>
+
+<div class="text-muted mt-1">
+    Adicione disciplinas do catálogo base da plataforma
+    ou crie uma disciplina personalizada.
+</div>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

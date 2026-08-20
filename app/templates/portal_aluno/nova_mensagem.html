@@ -1,0 +1,129 @@
+{% extends "portal_aluno/base.html" %}
+
+{% block titulo %}
+Nova mensagem
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="mb-4">
+
+    <a
+        href="{{ url_for('portal_aluno.mensagens_portal') }}"
+        class="text-decoration-none small"
+    >
+        <i class="bi bi-arrow-left me-1"></i>
+        Mensagens
+    </a>
+
+    <h1 class="h2 fw-bold mt-2 mb-1">
+        Nova mensagem
+    </h1>
+
+    <div class="text-muted">
+        Envie uma mensagem para a escola.
+    </div>
+
+</div>
+
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-body p-4">
+
+        <form
+            method="POST"
+            action="{{ url_for('portal_aluno.nova_mensagem_portal') }}"
+        >
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+                    Destinatário
+                </label>
+
+                <select
+                    name="destinatario_id"
+                    class="form-select"
+                    required
+                >
+                    <option value="">
+                        Selecione...
+                    </option>
+
+                    {% for utilizador in destinatarios %}
+
+                    <option value="{{ utilizador.id }}">
+                        {{ utilizador.nome }}
+                        {% if utilizador.apelido %}
+                            {{ utilizador.apelido }}
+                        {% endif %}
+                        ·
+                        {{ utilizador.perfil.nome if utilizador.perfil else "Escola" }}
+                    </option>
+
+                    {% endfor %}
+                </select>
+
+            </div>
+
+
+            <div class="mb-3">
+
+                <label class="form-label fw-semibold">
+                    Assunto
+                </label>
+
+                <input
+                    type="text"
+                    name="assunto"
+                    maxlength="180"
+                    class="form-control"
+                    required
+                >
+
+            </div>
+
+
+            <div class="mb-4">
+
+                <label class="form-label fw-semibold">
+                    Mensagem
+                </label>
+
+                <textarea
+                    name="conteudo"
+                    rows="7"
+                    class="form-control"
+                    required
+                ></textarea>
+
+            </div>
+
+
+            <div class="d-flex gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    <i class="bi bi-send me-2"></i>
+                    Enviar
+                </button>
+
+                <a
+                    href="{{ url_for('portal_aluno.mensagens_portal') }}"
+                    class="btn btn-outline-secondary"
+                >
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

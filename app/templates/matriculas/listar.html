@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block titulo %}Matrículas{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Matrículas</h1>
+            <div class="text-muted">
+                Gestão académica dos alunos de <strong>{{ escola.nome }}</strong>.
+            </div>
+        </div>
+
+        {% if current_user.possui_permissao("MATRICULAS_CRIAR") %}
+            <a href="{{ url_for('matriculas.nova') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>
+                Nova matrícula
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-3 mb-4">
+        {% for titulo, valor in [
+            ('Total', resumo.total),
+            ('Ativas', resumo.ativas),
+            ('Concluídas', resumo.concluidas),
+            ('Canceladas', resumo.canceladas)
+        ] %}
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted">{{ titulo }}</div>
+                    <div class="fs-3 fw-bold">{{ valor }}</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-lg-4">
+                    <label class="form-label">Pesquisar</label>
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        value="{{ filtros.q }}"
+                        placeholder="Aluno, código, documento ou matrícula">
+                </div>
+
+                <div class="col-lg-3">
+                    <label class="form-label">Ano letivo</label>
+                    <select name="ano_letivo_id" class="form-select">
+                        <option value="">Todos</option>
+                        {% for ano in anos_letivos %}
+                            <option
+                                value="{{ ano.id }}"
+                                {% if filtros.ano_letivo_id|string == ano.id|string %}selected{% endif %}>
+                                {{ ano.nome if ano.nome is defined else ano.codigo }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-3">
+                    <label class="form-label">Classe</label>
+                    <select name="classe_id" class="form-select">
+                        <option value="">Todas</option>
+                        {% for classe in classes %}
+                            <option
+                                value="{{ classe.id }}"
+                                {% if filtros.classe_id|string == classe.id|string %}selected{% endif %}>
+                                {{ classe.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="ativa" {% if filtros.estado == 'ativa' %}selected{% endif %}>Ativa</option>
+                        <option value="concluida" {% if filtros.estado == 'concluida' %}selected{% endif %}>Concluída</option>
+                        <option value="cancelada" {% if filtros.estado == 'cancelada' %}selected{% endif %}>Cancelada</option>
+                    </select>
+                </div>
+
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-funnel me-2"></i>
+                        Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Aluno</th>
+                        <th>Matrícula</th>
+                        <th>Ano letivo</th>
+                        <th>Classe</th>
+                        <th>Turma</th>
+                        <th>Data</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for matricula in matriculas %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-semibold">
+                                {{ matricula.aluno.nome_completo if matricula.aluno else '—' }}
+                            </div>
+                            <div class="small text-muted">
+                                {{ matricula.aluno.codigo if matricula.aluno else '' }}
+                            </div>
+                        </td>
+                        <td>{{ matricula.numero_matricula }}</td>
+                        <td>
+                            {{
+                                matricula.ano_letivo.nome
+                                if matricula.ano_letivo and matricula.ano_letivo.nome is defined
+                                else (
+                                    matricula.ano_letivo.codigo
+                                    if matricula.ano_letivo and matricula.ano_letivo.codigo is defined
+                                    else '—'
+                                )
+                            }}
+                        </td>
+                        <td>{{ matricula.classe.nome if matricula.classe else '—' }}</td>
+                        <td>{{ matricula.turma.nome if matricula.turma else '—' }}</td>
+                        <td>
+                            {{ matricula.data_matricula.strftime('%d/%m/%Y') if matricula.data_matricula else '—' }}
+                        </td>
+                        <td>
+                            {% if matricula.estado == "ativa" %}
+                                <span class="badge bg-success">Ativa</span>
+                            {% elif matricula.estado == "concluida" %}
+                                <span class="badge bg-primary">Concluída</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Cancelada</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+    <div class="d-flex justify-content-end gap-2">
+
+        {# VER DETALHE — disponível em qualquer estado #}
+        <a
+            href="{{ url_for('matriculas.detalhe', matricula_id=matricula.id) }}"
+            class="btn btn-sm btn-outline-primary"
+            title="Ver matrícula"
+        >
+            <i class="bi bi-eye"></i>
+        </a>
+
+        {# AÇÕES disponíveis apenas enquanto estiver ativa #}
+        {% if matricula.estado == "ativa" %}
+
+            {% if current_user.possui_permissao("MATRICULAS_CANCELAR") %}
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#cancelar{{ matricula.id }}"
+                title="Cancelar matrícula"
+            >
+                <i class="bi bi-x-circle"></i>
+            </button>
+            {% endif %}
+
+        {% endif %}
+
+        {% if matricula.estado == "concluida"
+              and current_user.possui_permissao("MATRICULAS_EDITAR") %}
+            <form
+                method="POST"
+                action="{{ url_for('matriculas.reativar', matricula_id=matricula.id) }}"
+                onsubmit="return confirm('Reativar esta matrícula? O aluno voltará a participar das operações académicas da turma.');"
+            >
+                <button
+                    type="submit"
+                    class="btn btn-sm btn-outline-success"
+                    title="Reativar matrícula"
+                >
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+            </form>
+        {% endif %}
+
+    </div>
+</td>
+                    </tr>
+
+                    <div class="modal fade" id="cancelar{{ matricula.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="POST" action="{{ url_for('matriculas.cancelar', matricula_id=matricula.id) }}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Cancelar matrícula</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <label class="form-label">Motivo *</label>
+                                        <textarea name="motivo" class="form-control" rows="3" required></textarea>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fechar</button>
+                                        <button type="submit" class="btn btn-danger">Cancelar matrícula</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            Nenhuma matrícula encontrada.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

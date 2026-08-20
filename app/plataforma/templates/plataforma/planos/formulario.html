@@ -1,0 +1,873 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+{% if modo == "criar" %}
+Criar Plano
+{% else %}
+Editar Plano
+{% endif %}
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+
+            <h1 class="h3 fw-bold mb-1">
+                {% if modo == "criar" %}
+                    Criar Plano
+                {% else %}
+                    Editar Plano
+                {% endif %}
+            </h1>
+
+            <p class="text-muted mb-0">
+                Configure as condições comerciais, limites,
+                consumo e funcionalidades da licença.
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('plataforma.listar_planos') }}"
+            class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Voltar
+
+        </a>
+
+    </div>
+
+    <form method="POST">
+
+
+        <!-- ================================================= -->
+        <!-- INFORMAÇÕES COMERCIAIS -->
+        <!-- ================================================= -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+                <strong>Informações comerciais</strong>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            Código *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="codigo"
+                            class="form-control text-uppercase"
+                            value="{{ dados_plano.codigo }}"
+                            placeholder="Ex.: BASIC100"
+                            maxlength="60"
+                            required>
+
+                        <div class="form-text">
+                            Código interno único do plano.
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-8">
+
+                        <label class="form-label fw-semibold">
+                            Nome *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="nome"
+                            class="form-control"
+                            value="{{ dados_plano.nome }}"
+                            placeholder="Ex.: Plano Básico 100"
+                            maxlength="120"
+                            required>
+
+                    </div>
+
+
+                    <div class="col-12">
+
+                        <label class="form-label fw-semibold">
+                            Descrição
+                        </label>
+
+                        <textarea
+                            name="descricao"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Descrição comercial do plano">{{ dados_plano.descricao }}</textarea>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <label class="form-label fw-semibold">
+                            Limite de alunos *
+                        </label>
+
+                        <input
+                            type="number"
+                            name="limite_alunos"
+                            class="form-control"
+                            min="1"
+                            step="1"
+                            value="{{ dados_plano.limite_alunos }}"
+                            required>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <label class="form-label fw-semibold">
+                            Duração *
+                        </label>
+
+                        <div class="input-group">
+
+                            <input
+                                type="number"
+                                name="duracao_dias"
+                                class="form-control"
+                                min="1"
+                                step="1"
+                                value="{{ dados_plano.duracao_dias }}"
+                                required>
+
+                            <span class="input-group-text">
+                                dias
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <label class="form-label fw-semibold">
+                            Carência
+                        </label>
+
+                        <div class="input-group">
+
+                            <input
+                                type="number"
+                                name="carencia_dias"
+                                class="form-control"
+                                min="0"
+                                step="1"
+                                value="{{ dados_plano.carencia_dias }}">
+
+                            <span class="input-group-text">
+                                dias
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <label class="form-label fw-semibold">
+                            Ordem
+                        </label>
+
+                        <input
+                            type="number"
+                            name="ordem_exibicao"
+                            class="form-control"
+                            min="0"
+                            step="1"
+                            value="{{ dados_plano.ordem_exibicao }}">
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Preço do plano *
+                        </label>
+
+                        <div class="input-group">
+
+                            <input
+                                type="number"
+                                id="valor"
+                                name="valor"
+                                class="form-control"
+                                min="0"
+                                step="0.01"
+                                value="{{ dados_plano.valor }}"
+                                placeholder="50000"
+                                required>
+
+                            <span class="input-group-text">
+                                {{ dados_plano.moeda or "AOA" }}
+                            </span>
+
+                        </div>
+
+                        <div class="form-text">
+                            Exemplo: para cinquenta mil Kwanzas,
+                            introduza <strong>50000</strong>.
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-3">
+
+                        <label class="form-label fw-semibold">
+                            Moeda *
+                        </label>
+
+                        <select
+                            name="moeda"
+                            class="form-select"
+                            required>
+
+                            <option
+                                value="AOA"
+                                {% if dados_plano.moeda == "AOA" %}selected{% endif %}>
+                                AOA — Kwanza
+                            </option>
+
+                            <option
+                                value="USD"
+                                {% if dados_plano.moeda == "USD" %}selected{% endif %}>
+                                USD — Dólar
+                            </option>
+
+                            <option
+                                value="EUR"
+                                {% if dados_plano.moeda == "EUR" %}selected{% endif %}>
+                                EUR — Euro
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-3 d-flex align-items-end">
+
+                        <div class="form-check form-switch mb-2">
+
+                            <input
+                                type="checkbox"
+                                id="destaque"
+                                name="destaque"
+                                value="1"
+                                class="form-check-input"
+                                {% if dados_plano.destaque %}checked{% endif %}>
+
+                            <label
+                                for="destaque"
+                                class="form-check-label fw-semibold">
+
+                                Plano em destaque
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- LIMITES -->
+        <!-- ================================================= -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+
+                <strong>
+                    Limites operacionais
+                </strong>
+
+                <div class="small text-muted">
+                    Estes recursos são sempre gravados na licença.
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    {% for recurso in recursos_padrao %}
+
+                        {% if recurso.categoria == "limites" %}
+
+                            {% set valor = valores_recursos[recurso.codigo] %}
+                            {% set prefixo = "recurso_" ~ recurso.codigo %}
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    {{ recurso.nome }}
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input
+                                        type="number"
+                                        name="{{ prefixo }}_valor"
+                                        class="form-control"
+                                        min="0"
+                                        step="1"
+                                        value="{{ valor.valor }}"
+                                        required>
+
+                                    {% if recurso.unidade %}
+
+                                        <span class="input-group-text">
+                                            {{ recurso.unidade }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="form-text">
+                                    {{ recurso.descricao }}
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- RECURSOS DE CONSUMO -->
+        <!-- ================================================= -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+
+                <strong>
+                    Recursos de consumo
+                </strong>
+
+                <div class="small text-muted">
+                    Controlados automaticamente pelo Motor de Consumo.
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-4">
+
+                    {% for recurso in recursos_padrao %}
+
+                        {% if recurso.categoria == "consumo" %}
+
+                            {% set valor = valores_recursos[recurso.codigo] %}
+                            {% set prefixo = "recurso_" ~ recurso.codigo %}
+
+                            <div class="col-lg-6">
+
+                                <div class="border rounded p-3 h-100">
+
+                                    <label class="form-label fw-semibold">
+                                        {{ recurso.nome }}
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <input
+                                            type="number"
+                                            name="{{ prefixo }}_valor"
+                                            class="form-control"
+                                            min="0"
+                                            step="{% if recurso.tipo_valor == 'decimal' %}0.01{% else %}1{% endif %}"
+                                            value="{{ valor.valor }}"
+                                            required>
+
+                                        {% if recurso.unidade %}
+
+                                            <span class="input-group-text">
+                                                {{ recurso.unidade }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    <div class="small text-muted mt-2">
+                                        {{ recurso.descricao }}
+                                    </div>
+
+
+                                    <hr>
+
+
+                                    <div class="form-check">
+
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input js-excedente-toggle"
+                                            id="{{ prefixo }}_permite_excedente"
+                                            name="{{ prefixo }}_permite_excedente"
+                                            value="1"
+                                            data-target="{{ prefixo }}_valor_excedente"
+                                            {% if valor.permite_excedente %}checked{% endif %}>
+
+                                        <label
+                                            for="{{ prefixo }}_permite_excedente"
+                                            class="form-check-label fw-semibold">
+
+                                            Permitir consumo excedente pago
+
+                                        </label>
+
+                                    </div>
+
+
+                                    <div class="mt-3">
+
+                                        <label class="form-label fw-semibold">
+
+                                            {% if recurso.codigo == "ARMAZENAMENTO_MB" %}
+
+                                                Preço por MB excedente
+
+                                            {% elif recurso.codigo == "SMS_MENSAIS" %}
+
+                                                Preço por SMS excedente
+
+                                            {% elif recurso.codigo == "EMAILS_MENSAIS" %}
+
+                                                Preço por e-mail excedente
+
+                                            {% else %}
+
+                                                Preço por unidade excedente
+
+                                            {% endif %}
+
+                                        </label>
+
+
+                                        <div class="input-group">
+
+                                            <input
+                                                type="number"
+                                                id="{{ prefixo }}_valor_excedente"
+                                                name="{{ prefixo }}_valor_excedente"
+                                                class="form-control js-excedente-preco"
+                                                min="0"
+                                                step="0.01"
+                                                value="{{ valor.valor_excedente if valor.valor_excedente is not none else '' }}"
+                                                placeholder="0.00"
+                                                {% if not valor.permite_excedente %}disabled{% endif %}>
+
+                                            <span class="input-group-text">
+                                                {{ dados_plano.moeda or "AOA" }}
+                                            </span>
+
+                                        </div>
+
+
+                                        <div class="form-text">
+
+                                            {% if recurso.codigo == "ARMAZENAMENTO_MB" %}
+
+                                                Valor cobrado por cada MB utilizado
+                                                acima do limite contratado.
+
+                                            {% elif recurso.codigo == "SMS_MENSAIS" %}
+
+                                                Valor cobrado por cada SMS enviado
+                                                acima do limite mensal.
+
+                                            {% elif recurso.codigo == "EMAILS_MENSAIS" %}
+
+                                                Valor cobrado por cada e-mail enviado
+                                                acima do limite mensal.
+
+                                            {% else %}
+
+                                                Valor cobrado por cada unidade
+                                                utilizada acima do limite.
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="small text-muted mt-3">
+
+                                        Renovação do limite:
+
+                                        <strong>
+
+                                            {% if recurso.periodicidade == "mensal" %}
+
+                                                Mensal
+
+                                            {% elif recurso.periodicidade == "assinatura" %}
+
+                                                Durante toda a assinatura
+
+                                            {% elif recurso.periodicidade == "diaria" %}
+
+                                                Diária
+
+                                            {% elif recurso.periodicidade == "anual" %}
+
+                                                Anual
+
+                                            {% else %}
+
+                                                {{ recurso.periodicidade|capitalize }}
+
+                                            {% endif %}
+
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- MÓDULOS -->
+        <!-- ================================================= -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+
+                <strong>
+                    Módulos incluídos
+                </strong>
+
+                <div class="small text-muted">
+                    Ative os módulos que fazem parte deste plano.
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    {% for recurso in recursos_padrao %}
+
+                        {% if recurso.categoria == "modulos" %}
+
+                            {% set valor = valores_recursos[recurso.codigo] %}
+                            {% set prefixo = "recurso_" ~ recurso.codigo %}
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded p-3 h-100">
+
+                                    <div class="form-check form-switch">
+
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            id="{{ prefixo }}_valor"
+                                            name="{{ prefixo }}_valor"
+                                            value="1"
+                                            {% if valor.ativo %}checked{% endif %}>
+
+                                        <label
+                                            for="{{ prefixo }}_valor"
+                                            class="form-check-label fw-semibold">
+
+                                            {{ recurso.nome }}
+
+                                        </label>
+
+                                    </div>
+
+                                    <div class="small text-muted mt-2">
+                                        {{ recurso.descricao }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- PORTAIS -->
+        <!-- ================================================= -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+
+                <strong>
+                    Portais
+                </strong>
+
+                <div class="small text-muted">
+                    Defina quais portais estarão disponíveis
+                    para esta licença.
+                </div>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    {% for recurso in recursos_padrao %}
+
+                        {% if recurso.categoria == "portais" %}
+
+                            {% set valor = valores_recursos[recurso.codigo] %}
+                            {% set prefixo = "recurso_" ~ recurso.codigo %}
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded p-3 h-100">
+
+                                    <div class="form-check form-switch">
+
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            id="{{ prefixo }}_valor"
+                                            name="{{ prefixo }}_valor"
+                                            value="1"
+                                            {% if valor.ativo %}checked{% endif %}>
+
+                                        <label
+                                            for="{{ prefixo }}_valor"
+                                            class="form-check-label fw-semibold">
+
+                                            {{ recurso.nome }}
+
+                                        </label>
+
+                                    </div>
+
+                                    <div class="small text-muted mt-2">
+                                        {{ recurso.descricao }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- INTEGRAÇÕES -->
+        <!-- ================================================= -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white py-3">
+
+                <strong>
+                    Integrações e canais adicionais
+                </strong>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    {% for recurso in recursos_padrao %}
+
+                        {% if recurso.categoria == "integracoes" %}
+
+                            {% set valor = valores_recursos[recurso.codigo] %}
+                            {% set prefixo = "recurso_" ~ recurso.codigo %}
+
+                            <div class="col-md-6">
+
+                                <div class="border rounded p-3 h-100">
+
+                                    <div class="form-check form-switch">
+
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            id="{{ prefixo }}_valor"
+                                            name="{{ prefixo }}_valor"
+                                            value="1"
+                                            {% if valor.ativo %}checked{% endif %}>
+
+                                        <label
+                                            for="{{ prefixo }}_valor"
+                                            class="form-check-label fw-semibold">
+
+                                            {{ recurso.nome }}
+
+                                        </label>
+
+                                    </div>
+
+                                    <div class="small text-muted mt-2">
+                                        {{ recurso.descricao }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- AÇÕES -->
+        <!-- ================================================= -->
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <a
+                href="{{ url_for('plataforma.listar_planos') }}"
+                class="btn btn-outline-secondary">
+
+                Cancelar
+
+            </a>
+
+            <button
+                type="submit"
+                class="btn btn-primary px-4">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                {% if modo == "criar" %}
+                    Criar plano
+                {% else %}
+                    Guardar alterações
+                {% endif %}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const toggles = document.querySelectorAll(
+        ".js-excedente-toggle"
+    );
+
+    toggles.forEach(function (toggle) {
+
+        const targetId = toggle.dataset.target;
+        const campoPreco = document.getElementById(
+            targetId
+        );
+
+        if (!campoPreco) {
+            return;
+        }
+
+        function atualizarEstado() {
+
+            campoPreco.disabled = !toggle.checked;
+
+            if (!toggle.checked) {
+                campoPreco.value = "";
+            }
+
+            if (toggle.checked) {
+                campoPreco.focus();
+            }
+        }
+
+        toggle.addEventListener(
+            "change",
+            atualizarEstado
+        );
+
+    });
+
+});
+</script>
+
+{% endblock %}

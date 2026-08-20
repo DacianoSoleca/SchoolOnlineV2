@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block titulo %}Extrato Financeiro{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Extrato Financeiro do Aluno
+            </h1>
+            <div class="text-muted">
+                Histórico consolidado de cobranças, pagamentos e estornos.
+            </div>
+        </div>
+
+        {% if extrato and extrato.sucesso %}
+        <button
+            type="button"
+            class="btn btn-outline-secondary d-print-none"
+            onclick="window.print()"
+        >
+            <i class="bi bi-printer me-2"></i>
+            Imprimir / PDF
+        </button>
+        {% endif %}
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4 d-print-none">
+        <div class="card-body">
+
+            <form method="GET" class="row g-3 align-items-end">
+
+                <div class="col-lg-10">
+                    <label class="form-label">
+                        Aluno
+                    </label>
+
+                    <select
+                        name="aluno_id"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">
+                            Selecione...
+                        </option>
+
+                        {% for aluno in alunos %}
+                        <option
+                            value="{{ aluno.id }}"
+                            {% if aluno_id == aluno.id %}selected{% endif %}
+                        >
+                            {{ aluno.nome_completo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+                        <i class="bi bi-search me-1"></i>
+                        Abrir
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    {% if extrato %}
+
+        {% if extrato.sucesso %}
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+                        <div class="small text-muted">
+                            Aluno
+                        </div>
+                        <div class="h5 fw-bold mb-0">
+                            {{ extrato.aluno.nome_completo }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">
+                            Código
+                        </div>
+                        <div class="fw-semibold">
+                            {{
+                                extrato.aluno.codigo
+                                if extrato.aluno.codigo
+                                else extrato.aluno.id
+                            }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="small text-muted mb-2">
+                            Total faturado
+                        </div>
+                        <div class="h4 fw-bold mb-0">
+                            {{ "{:,.2f}".format(extrato.total_faturado) }} Kz
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="small text-muted mb-2">
+                            Total pago
+                        </div>
+                        <div class="h4 fw-bold text-success mb-0">
+                            {{ "{:,.2f}".format(extrato.total_pago) }} Kz
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="small text-muted mb-2">
+                            Total estornado
+                        </div>
+                        <div class="h4 fw-bold text-danger mb-0">
+                            {{ "{:,.2f}".format(extrato.total_estornado) }} Kz
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="small text-muted mb-2">
+                            Saldo atual
+                        </div>
+                        <div class="h4 fw-bold mb-0">
+                            {{ "{:,.2f}".format(extrato.saldo_atual) }} Kz
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white py-3">
+                <strong>
+                    Movimentos
+                </strong>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Data</th>
+                            <th>Tipo</th>
+                            <th>Referência</th>
+                            <th>Descrição</th>
+                            <th class="text-end">Débito</th>
+                            <th class="text-end">Crédito</th>
+                            <th class="text-end pe-4">Saldo movimento</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in extrato.movimentos %}
+
+                        <tr>
+
+                            <td class="ps-4">
+                                {{
+                                    item.data.strftime("%d/%m/%Y")
+                                    if item.data
+                                    else "—"
+                                }}
+                            </td>
+
+                            <td>
+                                {% if item.tipo == "cobranca" %}
+                                <span class="badge bg-primary">
+                                    Cobrança
+                                </span>
+                                {% elif item.tipo == "pagamento" %}
+                                <span class="badge bg-success">
+                                    Pagamento
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger">
+                                    Estorno
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <code>
+                                    {{ item.referencia or "—" }}
+                                </code>
+                            </td>
+
+                            <td>
+                                {{ item.descricao }}
+                            </td>
+
+                            <td class="text-end">
+                                {% if item.debito > 0 %}
+                                {{ "{:,.2f}".format(item.debito) }} Kz
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end text-success">
+                                {% if item.credito > 0 %}
+                                {{ "{:,.2f}".format(item.credito) }} Kz
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end pe-4 fw-bold">
+                                {{ "{:,.2f}".format(item.saldo_movimento) }} Kz
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td
+                                colspan="7"
+                                class="text-center text-muted py-5"
+                            >
+                                O aluno ainda não possui movimentos financeiros.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-warning">
+            {{ extrato.mensagem }}
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+
+<style>
+@media print {
+    .navbar,
+    .sidebar,
+    footer,
+    .d-print-none {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+}
+</style>
+
+{% endblock %}

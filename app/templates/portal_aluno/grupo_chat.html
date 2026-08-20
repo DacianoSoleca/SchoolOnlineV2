@@ -1,0 +1,88 @@
+{% extends "portal_aluno/base.html" %}
+{% block titulo %}{{ grupo.nome }}{% endblock %}
+{% block conteudo %}
+<style>
+.group-shell{height:calc(100vh - 120px);min-height:620px}.group-messages{overflow-y:auto;background:#f7f9fc}.group-row{display:flex;margin-bottom:1rem}.group-row.mine{justify-content:flex-end}.group-wrap{max-width:min(78%,760px)}.group-bubble{background:white;border-radius:1rem;padding:.8rem 1rem;box-shadow:0 .125rem .35rem rgba(0,0,0,.05)}.group-bubble.mine{background:#0d6efd;color:white}.group-meta{font-size:.72rem;opacity:.7;margin-top:.35rem}.group-actions{opacity:0;transition:.15s;display:flex;gap:.15rem;align-items:center;flex-wrap:wrap}.group-row:hover .group-actions{opacity:1}.reaction-btn{border:0;background:transparent;padding:.1rem .2rem}.reply-preview{border-left:3px solid #6c757d;padding:.3rem .5rem;margin-bottom:.45rem;background:rgba(255,255,255,.3);border-radius:.25rem;font-size:.8rem}.group-image{max-width:320px;max-height:320px;object-fit:cover;border-radius:.7rem}.reply-box{border-left:3px solid #0d6efd;background:#eef5ff;padding:.55rem .75rem;border-radius:.4rem}.composer textarea{resize:none;max-height:140px}.avatar{width:42px;height:42px}.reaction-chip{background:rgba(255,255,255,.8);border:1px solid rgba(0,0,0,.08);border-radius:999px;padding:.08rem .35rem;font-size:.8rem}
+.community-header-avatar{width:42px;height:42px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#e7f0ff;color:#0d6efd}.community-header-avatar img{width:100%;height:100%;object-fit:cover}
+</style>
+<div class="card border-0 shadow-sm group-shell d-flex flex-column">
+    <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+            <a href="{{ url_for('portal_aluno.grupos_portal') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+            <div class="community-header-avatar flex-shrink-0">
+                {% if grupo.imagem_caminho %}
+                <img
+                    src="{{ url_for(
+                        'portal_aluno.grupo_imagem_portal',
+                        grupo_id=grupo.id
+                    ) }}"
+                    alt="{{ grupo.nome }}"
+                >
+                {% else %}
+                <i class="bi bi-people-fill"></i>
+                {% endif %}
+            </div>
+            <div>
+                <div class="fw-bold">{{ grupo.nome }}</div>
+                <div class="small text-muted">{{ grupo.descricao or 'Comunidade escolar' }}</div>
+            </div>
+        </div>
+        <span class="badge bg-primary-subtle text-primary-emphasis">{{ grupo.tipo|title }}</span>
+    </div>
+
+    <div id="groupMessages" class="group-messages flex-grow-1 p-4" data-endpoint="{{ url_for('portal_aluno.grupo_dados_portal', grupo_id=grupo.id) }}">
+        {% for mensagem in mensagens %}
+        {% set minha = mensagem.remetente_id == current_user.id %}
+        <div class="group-row {% if minha %}mine{% endif %}" data-message-id="{{ mensagem.id }}">
+            <div class="group-wrap">
+                <div class="small fw-semibold mb-1 {% if minha %}text-end{% endif %}">{{ 'Eu' if minha else mensagem.remetente.nome }}</div>
+                <div class="group-bubble {% if minha %}mine{% endif %}">
+                    {% if mensagem.mensagem_pai %}<div class="reply-preview"><i class="bi bi-reply me-1"></i>{{ mensagem.mensagem_pai.conteudo|truncate(90) }}</div>{% endif %}
+                    <div style="white-space:pre-line">{{ mensagem.conteudo }}</div>
+                    {% for anexo in mensagem.anexos %}
+                        {% if anexo.tipo == 'imagem' %}<a href="{{ url_for('portal_aluno.grupo_baixar_anexo_portal', anexo_id=anexo.id) }}" target="_blank"><img class="group-image mt-2" src="{{ url_for('portal_aluno.grupo_baixar_anexo_portal', anexo_id=anexo.id) }}"></a>
+                        {% elif anexo.tipo == 'audio' %}<audio controls class="w-100 mt-2"><source src="{{ url_for('portal_aluno.grupo_baixar_anexo_portal', anexo_id=anexo.id) }}" type="{{ anexo.mime_type }}"></audio>
+                        {% else %}<a class="d-inline-block mt-2 {% if minha %}text-white{% endif %}" href="{{ url_for('portal_aluno.grupo_baixar_anexo_portal', anexo_id=anexo.id) }}"><i class="bi bi-paperclip"></i> {{ anexo.nome_original }}</a>{% endif %}
+                    {% endfor %}
+                    {% if mensagem.reacoes %}<div class="mt-2">{% for r in mensagem.reacoes %}<span class="reaction-chip">{{ r.emoji }}</span>{% endfor %}</div>{% endif %}
+                    <div class="group-meta">{{ mensagem.criada_em.strftime('%H:%M') if mensagem.criada_em else '' }}</div>
+                </div>
+                <div class="group-actions {% if minha %}justify-content-end{% endif %}">
+                    <button type="button" class="btn btn-sm btn-link text-muted p-1 reply-btn" data-id="{{ mensagem.id }}" data-text="{{ mensagem.conteudo|e }}"><i class="bi bi-reply"></i></button>
+                    {% for emoji in ['👍','❤️','😂','😮','😢','👏'] %}<button type="button" class="reaction-btn" data-endpoint="{{ url_for('portal_aluno.grupo_reagir_portal', grupo_id=grupo.id, mensagem_id=mensagem.id) }}" data-emoji="{{ emoji }}">{{ emoji }}</button>{% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="composer border-top bg-white p-3">
+        <div id="replyBox" class="reply-box d-none mb-2"><div class="small text-muted">Respondendo a:</div><div id="replyText" class="small fw-semibold text-truncate"></div></div>
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('portal_aluno.grupo_enviar_portal', grupo_id=grupo.id) }}" class="d-flex align-items-end gap-2">
+            <input type="hidden" name="mensagem_pai_id" id="replyId">
+            <label class="btn btn-outline-secondary mb-0"><i class="bi bi-paperclip"></i><input type="file" name="anexo" id="attachment" class="d-none" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp3,.m4a,.wav,.ogg,.webm"></label>
+            <button type="button" class="btn btn-outline-secondary" id="recordAudio"><i class="bi bi-mic"></i></button>
+            <textarea name="conteudo" rows="1" maxlength="5000" class="form-control rounded-pill px-3" placeholder="Mensagem para o grupo..."></textarea>
+            <button class="btn btn-primary rounded-circle" style="width:44px;height:44px" type="submit"><i class="bi bi-send-fill"></i></button>
+        </form>
+        <div id="fileName" class="small text-muted mt-2 d-none"></div>
+        <div id="recordingStatus" class="small text-danger mt-2 d-none"></div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+ const box=document.getElementById('groupMessages'); if(!box)return;
+ const replyId=document.getElementById('replyId'),replyBox=document.getElementById('replyBox'),replyText=document.getElementById('replyText');
+ const attachment=document.getElementById('attachment'),fileName=document.getElementById('fileName'),record=document.getElementById('recordAudio'),status=document.getElementById('recordingStatus'); let recorder=null,chunks=[];
+ box.scrollTop=box.scrollHeight;
+ document.querySelectorAll('.reply-btn').forEach(b=>b.onclick=()=>{replyId.value=b.dataset.id;replyText.textContent=b.dataset.text;replyBox.classList.remove('d-none');});
+ document.querySelectorAll('.reaction-btn').forEach(b=>b.onclick=async()=>{const fd=new FormData();fd.append('emoji',b.dataset.emoji);await fetch(b.dataset.endpoint,{method:'POST',body:fd,headers:{'X-Requested-With':'XMLHttpRequest'}});location.reload();});
+ attachment.onchange=()=>{if(attachment.files.length){fileName.textContent='Anexo: '+attachment.files[0].name;fileName.classList.remove('d-none')}};
+ if(record&&navigator.mediaDevices&&window.MediaRecorder){record.onclick=async()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return;}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});const file=new File([blob],'audio-'+Date.now()+'.webm',{type:blob.type});const dt=new DataTransfer();dt.items.add(file);attachment.files=dt.files;fileName.textContent='Áudio gravado pronto para enviar';fileName.classList.remove('d-none');status.classList.add('d-none');stream.getTracks().forEach(t=>t.stop())};recorder.start();status.textContent='A gravar... clique novamente para terminar.';status.classList.remove('d-none')}catch(e){status.textContent='Não foi possível aceder ao microfone.';status.classList.remove('d-none')}}}
+ let last=Number((box.querySelector('[data-message-id]:last-of-type')||{}).dataset?.messageId||0);
+ setInterval(async()=>{try{const r=await fetch(box.dataset.endpoint,{cache:'no-store',headers:{'X-Requested-With':'XMLHttpRequest'}});if(!r.ok)return;const d=await r.json();if((d.mensagens||[]).some(m=>Number(m.id)>last))location.reload();}catch(e){}},5000);
+})();
+</script>
+{% endblock %}

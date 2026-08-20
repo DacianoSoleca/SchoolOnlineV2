@@ -1,0 +1,761 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Cobrança {{ cobranca.referencia }}
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+            <a
+                href="{{ url_for('financeiro_escolar.contas_receber') }}"
+                class="text-decoration-none small"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Financeiro
+            </a>
+
+            <h1 class="h2 fw-bold mt-2 mb-1">
+                {{ cobranca.servico_nome }}
+            </h1>
+
+            <div class="text-muted">
+                {{ cobranca.aluno.nome_completo }}
+                ·
+                {{ cobranca.referencia }}
+            </div>
+        </div>
+
+
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+
+            {% if cobranca.estado == "paga" %}
+            <span class="badge bg-success fs-6">
+                Paga
+            </span>
+
+            {% elif cobranca.estado == "parcial" %}
+            <span class="badge bg-warning text-dark fs-6">
+                Parcial
+            </span>
+
+            {% elif cobranca.estado == "isenta" %}
+            <span class="badge bg-info text-dark fs-6">
+                Isenta
+            </span>
+
+            {% elif cobranca.estado == "cancelada" %}
+            <span class="badge bg-danger fs-6">
+                Cancelada
+            </span>
+
+            {% else %}
+            <span class="badge bg-secondary fs-6">
+                {{ cobranca.estado|capitalize }}
+            </span>
+            {% endif %}
+
+
+            {% if cobranca.estado not in ["paga", "cancelada", "isenta"]
+                  and cobranca.saldo > 0
+                  and current_user.possui_permissao("FINANCEIRO_ESCOLAR_RECEBER") %}
+
+            <button
+                type="button"
+                class="btn btn-success"
+                data-bs-toggle="modal"
+                data-bs-target="#modalPagamento"
+            >
+                <i class="bi bi-cash-coin me-2"></i>
+                Registar pagamento
+            </button>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-8">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Dados da cobrança</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="small text-muted">
+                                Aluno
+                            </div>
+
+                            <div class="fw-semibold">
+                                {{ cobranca.aluno.nome_completo }}
+                            </div>
+
+                            <div class="small text-muted">
+                                {{ cobranca.aluno.codigo }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="small text-muted">
+                                Serviço
+                            </div>
+
+                            <div class="fw-semibold">
+                                {{ cobranca.servico_nome }}
+                            </div>
+
+                            <div class="small text-muted">
+                                {{ cobranca.servico_codigo }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Emissão
+                            </div>
+
+                            <div>
+                                {{
+                                    cobranca.data_emissao.strftime("%d/%m/%Y")
+                                    if cobranca.data_emissao
+                                    else "—"
+                                }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Primeiro vencimento
+                            </div>
+
+                            <div>
+                                {{
+                                    cobranca.primeiro_vencimento.strftime("%d/%m/%Y")
+                                    if cobranca.primeiro_vencimento
+                                    else "—"
+                                }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Parcelas
+                            </div>
+
+                            <div>
+                                {{ cobranca.quantidade_parcelas }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Categoria
+                            </div>
+
+                            <div>
+                                {{ cobranca.servico_categoria|replace("_", " ")|title }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Tipo
+                            </div>
+
+                            <div>
+                                {{ cobranca.tipo_cobranca|replace("_", " ")|title }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Periodicidade
+                            </div>
+
+                            <div>
+                                {{ cobranca.periodicidade|replace("_", " ")|title }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Resumo financeiro</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        <div class="small text-muted">
+                            Valor total
+                        </div>
+
+                        <div class="fs-4 fw-bold">
+                            {{ "{:,.2f}".format(cobranca.valor_total) }}
+                            {{ cobranca.moeda }}
+                        </div>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <div class="small text-muted">
+                            Valor pago
+                        </div>
+
+                        <div class="fs-5 fw-bold text-success">
+                            {{ "{:,.2f}".format(cobranca.valor_pago) }}
+                            {{ cobranca.moeda }}
+                        </div>
+                    </div>
+
+
+                    <div>
+                        <div class="small text-muted">
+                            Saldo
+                        </div>
+
+                        <div class="fs-4 fw-bold">
+                            {{ "{:,.2f}".format(cobranca.saldo) }}
+                            {{ cobranca.moeda }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+            <strong>Parcelas</strong>
+
+            <span class="small text-muted">
+                {{ cobranca.parcelas|length }} parcela(s)
+            </span>
+
+        </div>
+
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">
+                                Nº
+                            </th>
+
+                            <th>
+                                Competência
+                            </th>
+
+                            <th>
+                                Vencimento
+                            </th>
+
+                            <th class="text-end">
+                                Total
+                            </th>
+
+                            <th class="text-end">
+                                Pago
+                            </th>
+
+                            <th class="text-end">
+                                Saldo
+                            </th>
+
+                            <th class="text-end pe-4">
+                                Estado
+                            </th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for parcela in cobranca.parcelas %}
+
+                        <tr>
+
+                            <td class="ps-4 fw-semibold">
+                                {{ parcela.numero }}
+                            </td>
+
+                            <td>
+                                {{ parcela.competencia or "—" }}
+                            </td>
+
+                            <td>
+                                {{
+                                    parcela.data_vencimento.strftime("%d/%m/%Y")
+                                    if parcela.data_vencimento
+                                    else "—"
+                                }}
+                            </td>
+
+                            <td class="text-end">
+                                {{ "{:,.2f}".format(parcela.valor_total) }}
+                                {{ parcela.moeda }}
+                            </td>
+
+                            <td class="text-end text-success">
+                                {{ "{:,.2f}".format(parcela.valor_pago) }}
+                                {{ parcela.moeda }}
+                            </td>
+
+                            <td class="text-end fw-semibold">
+                                {{ "{:,.2f}".format(parcela.saldo) }}
+                                {{ parcela.moeda }}
+                            </td>
+
+                            <td class="text-end pe-4">
+
+                                {% if parcela.estado == "paga" %}
+                                <span class="badge bg-success">
+                                    Paga
+                                </span>
+
+                                {% elif parcela.estado == "parcial" %}
+                                <span class="badge bg-warning text-dark">
+                                    Parcial
+                                </span>
+
+                                {% elif parcela.estado == "vencida" %}
+                                <span class="badge bg-danger">
+                                    Vencida
+                                </span>
+
+                                {% elif parcela.estado == "isenta" %}
+                                <span class="badge bg-info text-dark">
+                                    Isenta
+                                </span>
+
+                                {% else %}
+                                <span class="badge bg-secondary">
+                                    {{ parcela.estado|capitalize }}
+                                </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td
+                                colspan="7"
+                                class="text-center text-muted py-4"
+                            >
+                                Nenhuma parcela encontrada.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% if cobranca.estado not in ["paga", "cancelada", "isenta"]
+      and cobranca.saldo > 0
+      and current_user.possui_permissao("FINANCEIRO_ESCOLAR_RECEBER") %}
+
+<div
+    class="modal fade"
+    id="modalPagamento"
+    tabindex="-1"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'financeiro_escolar.pagar',
+                    cobranca_id=cobranca.id
+                ) }}"
+            >
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title">
+                            Registar pagamento
+                        </h5>
+
+                        <div class="small text-muted">
+                            {{ cobranca.aluno.nome_completo }}
+                            ·
+                            {{ cobranca.servico_nome }}
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                    ></button>
+
+                </div>
+
+
+                <div class="modal-body">
+
+                    <div class="alert alert-light border">
+
+                        <div class="row g-3">
+
+                            <div class="col-sm-6">
+                                <div class="small text-muted">
+                                    Saldo da cobrança
+                                </div>
+
+                                <div class="fw-bold fs-5">
+                                    {{ "{:,.2f}".format(cobranca.saldo) }}
+                                    {{ cobranca.moeda }}
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="small text-muted">
+                                    Referência
+                                </div>
+
+                                <div class="font-monospace">
+                                    {{ cobranca.referencia }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Valor recebido *
+                            </label>
+
+                            <div class="input-group">
+
+                                <input
+                                    type="number"
+                                    name="valor"
+                                    class="form-control"
+                                    step="0.01"
+                                    min="0.01"
+                                    max="{{ cobranca.saldo }}"
+                                    value="{{ cobranca.saldo }}"
+                                    required
+                                >
+
+                                <span class="input-group-text">
+                                    {{ cobranca.moeda }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Data do pagamento *
+                            </label>
+
+                            <input
+                                type="date"
+                                name="data_pagamento"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label fw-semibold">
+                                Forma de pagamento *
+                            </label>
+
+                            <select
+                                name="forma_pagamento"
+                                class="form-select"
+                                required
+                            >
+                                <option value="">
+                                    Selecione...
+                                </option>
+
+                                <option value="numerario">
+                                    Numerário
+                                </option>
+
+                                <option value="transferencia">
+                                    Transferência bancária
+                                </option>
+
+                                <option value="deposito">
+                                    Depósito bancário
+                                </option>
+
+                                <option value="tpa">
+                                    TPA
+                                </option>
+
+                                <option value="multicaixa_express">
+                                    Multicaixa Express
+                                </option>
+
+                                <option value="outro">
+                                    Outro
+                                </option>
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Banco
+                            </label>
+
+                            <input
+                                type="text"
+                                name="banco"
+                                class="form-control"
+                                maxlength="100"
+                            >
+
+                        </div>
+
+
+                        <div class="col-12">
+
+                            <label class="form-label">
+                                Referência externa
+                            </label>
+
+                            <input
+                                type="text"
+                                name="referencia_externa"
+                                class="form-control"
+                                maxlength="120"
+                                placeholder="N.º da transferência, depósito, operação..."
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <hr class="my-4">
+
+
+                    <div class="mb-2">
+
+                        <div class="fw-semibold">
+                            Parcelas a liquidar
+                        </div>
+
+                        <div class="small text-muted">
+                            Se nenhuma for marcada, o sistema distribui
+                            automaticamente o valor pelas parcelas mais antigas.
+                        </div>
+
+                    </div>
+
+
+                    <div class="border rounded">
+
+                        {% for parcela in cobranca.parcelas %}
+
+                            {% if parcela.estado != "cancelada"
+                                  and parcela.saldo > 0 %}
+
+                            <label
+                                class="d-flex align-items-center gap-3 p-3
+                                {% if not loop.last %}border-bottom{% endif %}"
+                            >
+
+                                <input
+                                    class="form-check-input mt-0"
+                                    type="checkbox"
+                                    name="parcelas_ids"
+                                    value="{{ parcela.id }}"
+                                >
+
+                                <div class="flex-grow-1">
+
+                                    <div class="fw-semibold">
+                                        Parcela {{ parcela.numero }}
+                                        {% if parcela.competencia %}
+                                            · {{ parcela.competencia }}
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="small text-muted">
+                                        Vencimento:
+                                        {{
+                                            parcela.data_vencimento.strftime("%d/%m/%Y")
+                                            if parcela.data_vencimento
+                                            else "—"
+                                        }}
+                                    </div>
+
+                                </div>
+
+
+                                <div class="text-end">
+
+                                    <div class="small text-muted">
+                                        Saldo
+                                    </div>
+
+                                    <div class="fw-semibold">
+                                        {{ "{:,.2f}".format(parcela.saldo) }}
+                                        {{ parcela.moeda }}
+                                    </div>
+
+                                </div>
+
+                            </label>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="mt-3">
+
+                        <label class="form-label">
+                            Observações
+                        </label>
+
+                        <textarea
+                            name="observacoes"
+                            class="form-control"
+                            rows="3"
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-success"
+                        onclick="return confirm(
+                            'Confirmar o registo deste pagamento?'
+                        );"
+                    >
+                        <i class="bi bi-check-circle me-2"></i>
+                        Confirmar pagamento
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</div>
+
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const campoData = document.querySelector(
+        'input[name="data_pagamento"]'
+    );
+
+    if (campoData && !campoData.value) {
+        const hoje = new Date();
+        const ano = hoje.getFullYear();
+        const mes = String(
+            hoje.getMonth() + 1
+        ).padStart(2, "0");
+        const dia = String(
+            hoje.getDate()
+        ).padStart(2, "0");
+
+        campoData.value = `${ano}-${mes}-${dia}`;
+    }
+});
+</script>
+
+{% endblock %}

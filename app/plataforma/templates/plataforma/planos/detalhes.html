@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+{{ plano.nome }}
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+
+            <div class="d-flex align-items-center gap-2 mb-2">
+
+                <span class="badge text-bg-light border">
+                    {{ plano.codigo }}
+                </span>
+
+                {% if plano.estado == "ativo" %}
+
+                    <span class="badge bg-success">
+                        Ativo
+                    </span>
+
+                {% elif plano.estado == "descontinuado" %}
+
+                    <span class="badge bg-dark">
+                        Descontinuado
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-secondary">
+                        Inativo
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <h1 class="h3 fw-bold mb-1">
+                {{ plano.nome }}
+            </h1>
+
+            <p class="text-muted mb-0">
+                {{ plano.descricao or "Sem descrição." }}
+            </p>
+
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a
+                href="{{ url_for('plataforma.editar_plano', plano_id=plano.id) }}"
+                class="btn btn-outline-primary">
+
+                <i class="bi bi-pencil me-2"></i>
+                Editar
+
+            </a>
+
+            {% if plano.estado == "ativo" %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('plataforma.alterar_estado_plano', plano_id=plano.id) }}">
+
+                    <input
+                        type="hidden"
+                        name="estado"
+                        value="inativo">
+
+                    <button
+                        type="submit"
+                        class="btn btn-outline-danger">
+
+                        Desativar
+
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('plataforma.alterar_estado_plano', plano_id=plano.id) }}">
+
+                    <input
+                        type="hidden"
+                        name="estado"
+                        value="ativo">
+
+                    <button
+                        type="submit"
+                        class="btn btn-success">
+
+                        Ativar
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Valor
+                    </span>
+
+                    <h2 class="h4 fw-bold mt-2 mb-0">
+                        {{ "{:,.2f}".format(plano.valor) }}
+                        {{ plano.moeda }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Duração
+                    </span>
+
+                    <h2 class="h4 fw-bold mt-2 mb-0">
+                        {{ plano.duracao_dias }} dias
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Limite de alunos
+                    </span>
+
+                    <h2 class="h4 fw-bold mt-2 mb-0">
+                        {{ plano.limite_alunos }}
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <span class="text-muted">
+                        Carência
+                    </span>
+
+                    <h2 class="h4 fw-bold mt-2 mb-0">
+                        {{ plano.carencia_dias }} dias
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white">
+
+            <strong>
+                Recursos incluídos
+            </strong>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Recurso</th>
+                        <th>Código</th>
+                        <th>Controlo</th>
+                        <th>Periodicidade</th>
+                        <th>Valor</th>
+                        <th>Excedente</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td>
+                            <strong>Limite de alunos</strong>
+                        </td>
+
+                        <td>
+                            <code>LIMITE_ALUNOS</code>
+                        </td>
+
+                        <td>Quantidade atual</td>
+
+                        <td>Assinatura</td>
+
+                        <td>
+                            {{ plano.limite_alunos }} alunos
+                        </td>
+
+                        <td>Não</td>
+
+                    </tr>
+
+                    {% for recurso in plano.recursos %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    {{ recurso.nome }}
+                                </strong>
+
+                                {% if recurso.descricao %}
+
+                                    <div class="small text-muted">
+                                        {{ recurso.descricao }}
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                <code>{{ recurso.codigo }}</code>
+                            </td>
+
+                            <td>
+                                {{ recurso.tipo_controle|replace("_", " ")|capitalize }}
+                            </td>
+
+                            <td>
+                                {{ recurso.periodicidade|capitalize }}
+                            </td>
+
+                            <td>
+
+                                {% if recurso.tipo_valor == "booleano" %}
+
+                                    {% if recurso.obter_valor() %}
+
+                                        <span class="badge bg-success">
+                                            Incluído
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-secondary">
+                                            Não incluído
+                                        </span>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    {{ recurso.valor }}
+                                    {{ recurso.unidade or "" }}
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if recurso.permite_excedente %}
+
+                                    Sim
+
+                                    {% if recurso.valor_excedente is not none %}
+
+                                        · {{ recurso.valor_excedente }}
+                                        {{ plano.moeda }}
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    Não
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td
+                                colspan="6"
+                                class="text-center text-muted py-4">
+
+                                Este plano não possui recursos adicionais.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

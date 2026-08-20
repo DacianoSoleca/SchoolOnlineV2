@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block titulo %}Nova Matrícula{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('matriculas.listar') }}" class="text-decoration-none small">
+            <i class="bi bi-arrow-left me-1"></i>Matrículas
+        </a>
+        <h1 class="h2 fw-bold mt-2 mb-1">Nova matrícula</h1>
+        <div class="text-muted">
+            Registe a matrícula académica e configure os serviços financeiros.
+        </div>
+    </div>
+
+    <form method="POST">
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Aluno e ano letivo</strong></div>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-lg-6">
+                        <label class="form-label">Aluno *</label>
+                        <select name="aluno_id" class="form-select" required>
+                            <option value="">Selecione...</option>
+                            {% for aluno in alunos %}
+                            <option
+                                value="{{ aluno.id }}"
+                                {% if dados.aluno_id|string == aluno.id|string %}selected{% endif %}>
+                                {{ aluno.nome_completo }} — {{ aluno.codigo }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <label class="form-label">Ano letivo *</label>
+                        <select id="ano_letivo_id" name="ano_letivo_id" class="form-select" required>
+                            <option value="">Selecione...</option>
+                            {% for ano in anos_letivos %}
+                            <option
+                                value="{{ ano.id }}"
+                                {% if dados.ano_letivo_id|string == ano.id|string %}selected{% endif %}>
+                                {{ ano.nome if ano.nome is defined else ano.codigo }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Classe e turma</strong></div>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-lg-6">
+                        <label class="form-label">Classe *</label>
+                        <select id="classe_id" name="classe_id" class="form-select" required>
+                            <option value="">Selecione...</option>
+                            {% for classe in classes %}
+                            <option
+                                value="{{ classe.id }}"
+                                {% if dados.classe_id|string == classe.id|string %}selected{% endif %}>
+                                {{ classe.nome }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <label class="form-label">Turma</label>
+                        <select
+                            id="turma_id"
+                            name="turma_id"
+                            data-selecionado="{{ dados.turma_id }}"
+                            class="form-select">
+                            <option value="">Selecione ano letivo e classe</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3"><strong>Dados da matrícula</strong></div>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Tipo *</label>
+                        <select name="tipo" class="form-select" required>
+                            {% for valor,texto in [
+                                ('matricula','Matrícula'),
+                                ('confirmacao','Confirmação'),
+                                ('transferencia','Transferência'),
+                                ('reingresso','Reingresso')
+                            ] %}
+                            <option value="{{ valor }}" {% if dados.tipo == valor %}selected{% endif %}>
+                                {{ texto }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Data da matrícula</label>
+                        <input type="date" name="data_matricula" class="form-control" value="{{ dados.data_matricula }}">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Data de início</label>
+                        <input type="date" name="data_inicio" class="form-control" value="{{ dados.data_inicio }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Origem</label>
+                        <input type="text" name="origem" class="form-control" value="{{ dados.origem }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Observações</label>
+                        <textarea name="observacoes" class="form-control" rows="2">{{ dados.observacoes }}</textarea>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <strong>Serviços financeiros</strong>
+                <div class="small text-muted">
+                    Selecione os serviços que devem gerar cobrança nesta matrícula.
+                </div>
+            </div>
+
+            <div class="card-body">
+
+                <div class="alert alert-light border">
+                    <div class="form-check">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="incluir_servicos_obrigatorios"
+                            value="1"
+                            id="incluir_servicos_obrigatorios"
+                            {% if dados.incluir_servicos_obrigatorios %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold" for="incluir_servicos_obrigatorios">
+                            Incluir automaticamente os serviços obrigatórios
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    {% for servico in servicos %}
+                    <div class="col-lg-6">
+                        <div class="border rounded p-3 h-100">
+
+                            <div class="d-flex justify-content-between gap-3">
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        name="servicos_ids"
+                                        value="{{ servico.id }}"
+                                        id="servico_{{ servico.id }}"
+                                        {% if servico.id|string in dados.servicos_ids %}checked{% endif %}>
+                                    <label class="form-check-label fw-semibold" for="servico_{{ servico.id }}">
+                                        {{ servico.nome }}
+                                    </label>
+                                </div>
+
+                                {% if servico.obrigatorio %}
+                                <span class="badge bg-primary">Obrigatório</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="small text-muted mt-2">
+                                {{ servico.categoria|replace('_', ' ')|title }}
+                                ·
+                                {% if servico.tipo_cobranca == "recorrente" %}
+                                    Recorrente / {{ servico.periodicidade|title }}
+                                {% elif servico.tipo_cobranca == "gratuita" %}
+                                    Gratuito
+                                {% else %}
+                                    Cobrança única
+                                {% endif %}
+                            </div>
+
+                            <div class="fw-semibold mt-2">
+                                {% if servico.tipo_cobranca == "gratuita" %}
+                                    Gratuito
+                                {% else %}
+                                    {{ "{:,.2f}".format(servico.valor) }} {{ servico.moeda }}
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-12">
+                        <div class="text-muted border rounded p-4 text-center">
+                            Nenhum serviço ativo configurado.
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <strong>Plano de vencimentos</strong>
+                <div class="small text-muted">
+                    Para serviços recorrentes, informe número de parcelas ou período.
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-3">
+                        <label class="form-label">Primeiro vencimento</label>
+                        <input type="date" name="primeiro_vencimento" class="form-control" value="{{ dados.primeiro_vencimento }}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Início do período</label>
+                        <input type="date" name="periodo_inicio" class="form-control" value="{{ dados.periodo_inicio }}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Fim do período</label>
+                        <input type="date" name="periodo_fim" class="form-control" value="{{ dados.periodo_fim }}">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Nº de parcelas</label>
+                        <input type="number" min="1" name="quantidade_parcelas" class="form-control" value="{{ dados.quantidade_parcelas }}">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('matriculas.listar') }}" class="btn btn-light">
+                Cancelar
+            </a>
+
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check-circle me-2"></i>
+                Criar matrícula
+            </button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ano = document.getElementById('ano_letivo_id');
+    const classe = document.getElementById('classe_id');
+    const turma = document.getElementById('turma_id');
+
+    async function carregarTurmas() {
+        const selecionado = turma.dataset.selecionado || '';
+
+        turma.disabled = true;
+        turma.innerHTML = '<option value="">A carregar...</option>';
+
+        if (!ano.value || !classe.value) {
+            turma.innerHTML = '<option value="">Selecione ano letivo e classe</option>';
+            return;
+        }
+
+        try {
+            const params = new URLSearchParams({
+                ano_letivo_id: ano.value,
+                classe_id: classe.value
+            });
+
+            const resposta = await fetch(
+                `{{ url_for('matriculas.api_turmas') }}?${params.toString()}`
+            );
+
+            const resultado = await resposta.json();
+
+            turma.innerHTML = '<option value="">Sem turma / definir depois</option>';
+
+            resultado.dados.forEach(item => {
+                const opcao = document.createElement('option');
+                opcao.value = item.id;
+                opcao.textContent = item.nome;
+
+                if (String(item.id) === String(selecionado)) {
+                    opcao.selected = true;
+                }
+
+                turma.appendChild(opcao);
+            });
+
+            turma.disabled = false;
+
+        } catch (erro) {
+            turma.innerHTML = '<option value="">Erro ao carregar turmas</option>';
+        }
+    }
+
+    ano.addEventListener('change', carregarTurmas);
+    classe.addEventListener('change', carregarTurmas);
+
+    if (ano.value && classe.value) {
+        carregarTurmas();
+    }
+});
+</script>
+{% endblock %}

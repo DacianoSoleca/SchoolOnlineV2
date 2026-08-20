@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Escolas
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h1 class="h3 fw-bold mb-1">
+                Escolas
+            </h1>
+
+            <p class="text-muted mb-0">
+                {{ total }} escola(s) encontrada(s).
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('plataforma.criar_escola') }}"
+            class="btn btn-primary">
+
+            <i class="bi bi-building-add me-2"></i>
+            Nova escola
+
+        </a>
+
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="GET" class="row g-3">
+
+                <div class="col-md-8">
+
+                    <label class="form-label">
+                        Pesquisar
+                    </label>
+
+                    <input
+                        type="search"
+                        name="pesquisa"
+                        class="form-control"
+                        value="{{ pesquisa }}"
+                        placeholder="Nome, código, NIF ou e-mail">
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Estado
+                    </label>
+
+                    <select
+                        name="estado"
+                        class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        <option
+                            value="ativo"
+                            {% if estado == "ativo" %}selected{% endif %}>
+
+                            Ativas
+
+                        </option>
+
+                        <option
+                            value="inativo"
+                            {% if estado == "inativo" %}selected{% endif %}>
+
+                            Inativas
+
+                        </option>
+
+                        <option
+                            value="suspenso"
+                            {% if estado == "suspenso" %}selected{% endif %}>
+
+                            Suspensas
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-1 d-flex align-items-end">
+
+                    <button
+                        type="submit"
+                        class="btn btn-outline-primary w-100">
+
+                        <i class="bi bi-search"></i>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Escola</th>
+                        <th>Código</th>
+                        <th>NIF</th>
+                        <th>Contacto</th>
+                        <th>Estado</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for escola in escolas %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    {{ escola.nome }}
+                                </strong>
+
+                                {% if escola.nome_curto %}
+
+                                    <div class="small text-muted">
+                                        {{ escola.nome_curto }}
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>{{ escola.codigo }}</td>
+
+                            <td>{{ escola.nif or '-' }}</td>
+
+                            <td>
+
+                                {{ escola.telefone or '-' }}
+
+                                {% if escola.email %}
+
+                                    <div class="small text-muted">
+                                        {{ escola.email }}
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if escola.estado == "ativo" %}
+
+                                    <span class="badge bg-success">
+                                        Ativa
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        {{ escola.estado|capitalize }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td
+                                colspan="5"
+                                class="text-center text-muted py-5">
+
+                                Nenhuma escola encontrada.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

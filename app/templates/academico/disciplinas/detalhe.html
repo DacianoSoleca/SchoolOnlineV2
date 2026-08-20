@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ disciplina.nome }}{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+
+            <a
+                href="{{ url_for('academico.disciplinas') }}"
+                class="text-decoration-none small"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Disciplinas
+            </a>
+
+            <h1 class="h2 fw-bold mt-2 mb-1">
+                {{ disciplina.nome }}
+            </h1>
+
+            <div class="text-muted">
+                {{ disciplina.codigo }}
+            </div>
+
+        </div>
+
+
+        {% if current_user.possui_permissao("ACADEMICO_GERIR") %}
+
+        <div class="d-flex flex-wrap gap-2">
+
+            {% if disciplina.arquivado_em %}
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'academico.restaurar_disciplina',
+                    disciplina_id=disciplina.id
+                ) }}"
+            >
+                <button
+                    type="submit"
+                    class="btn btn-outline-success"
+                >
+                    <i class="bi bi-arrow-counterclockwise me-2"></i>
+                    Restaurar
+                </button>
+            </form>
+
+            {% else %}
+
+            <a
+                href="{{ url_for(
+                    'academico.editar_disciplina',
+                    disciplina_id=disciplina.id
+                ) }}"
+                class="btn btn-outline-primary"
+            >
+                <i class="bi bi-pencil me-2"></i>
+                Editar
+            </a>
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'academico.arquivar_disciplina',
+                    disciplina_id=disciplina.id
+                ) }}"
+            >
+                <button
+                    type="submit"
+                    class="btn btn-outline-danger"
+                    onclick="
+                        return confirm(
+                            'Arquivar esta disciplina?'
+                        );
+                    "
+                >
+                    <i class="bi bi-archive me-2"></i>
+                    Arquivar
+                </button>
+            </form>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <div class="col-xl-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Dados da disciplina</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Código
+                            </div>
+
+                            <div class="fw-semibold font-monospace">
+                                {{ disciplina.codigo }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-8">
+                            <div class="small text-muted">
+                                Nome
+                            </div>
+
+                            <div class="fw-semibold">
+                                {{ disciplina.nome }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Nome curto
+                            </div>
+
+                            <div>
+                                {{ disciplina.nome_curto or "—" }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Área
+                            </div>
+
+                            <div>
+                                {{ disciplina.area or "—" }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Componente
+                            </div>
+
+                            <div>
+                                {{ disciplina.componente or "—" }}
+                            </div>
+                        </div>
+
+
+                        <div class="col-12">
+                            <div class="small text-muted">
+                                Descrição
+                            </div>
+
+                            <div>
+                                {{
+                                    disciplina.descricao
+                                    or "Nenhuma descrição registada."
+                                }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-4">
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Estado</strong>
+                </div>
+
+                <div class="card-body">
+
+                    {% if disciplina.arquivado_em %}
+
+                    <div class="alert alert-secondary mb-0">
+                        Disciplina arquivada.
+                    </div>
+
+                    {% elif disciplina.estado == "ativo" %}
+
+                    <div class="alert alert-success mb-0">
+                        Disciplina ativa.
+                    </div>
+
+                    {% else %}
+
+                    <div class="alert alert-secondary mb-0">
+                        {{ disciplina.estado|capitalize }}
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Próxima etapa</strong>
+                </div>
+
+                <div class="card-body">
+                    <div class="text-muted small">
+                        Esta disciplina poderá ser adicionada à
+                        Matriz Curricular de uma classe e ano letivo.
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

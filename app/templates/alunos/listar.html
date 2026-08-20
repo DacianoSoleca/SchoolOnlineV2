@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block titulo %}Alunos{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Alunos</h1>
+            <div class="text-muted">Cadastro geral de alunos de <strong>{{ escola.nome }}</strong>.</div>
+        </div>
+
+        {% if current_user.possui_permissao("ALUNOS_CRIAR") %}
+        <a href="{{ url_for('alunos.novo') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-2"></i>
+            Novo aluno
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-lg-8">
+                    <label class="form-label">Pesquisar</label>
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ filtros.q }}"
+                        class="form-control"
+                        placeholder="Nome, código, processo, documento, telefone ou e-mail">
+                </div>
+
+                <div class="col-lg-2">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="ativo" {% if filtros.estado == 'ativo' %}selected{% endif %}>Ativo</option>
+                        <option value="inativo" {% if filtros.estado == 'inativo' %}selected{% endif %}>Inativo</option>
+                        <option value="arquivado" {% if filtros.estado == 'arquivado' %}selected{% endif %}>Arquivado</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-search me-2"></i>
+                        Pesquisar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Aluno</th>
+                        <th>Processo</th>
+                        <th>Documento</th>
+                        <th>Contacto</th>
+                        <th>Idade</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aluno in alunos %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                {% if aluno.fotografia %}
+                                    <img
+                                        src="{{ url_for('static', filename=aluno.fotografia) }}"
+                                        class="rounded-circle object-fit-cover"
+                                        style="width:44px;height:44px;">
+                                {% else %}
+                                    <div
+                                        class="rounded-circle bg-light border d-flex align-items-center justify-content-center"
+                                        style="width:44px;height:44px;">
+                                        <i class="bi bi-person text-muted"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-semibold">{{ aluno.nome_completo }}</div>
+                                    <div class="small text-muted">{{ aluno.codigo }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ aluno.numero_processo or '—' }}</td>
+                        <td>{{ aluno.numero_documento or '—' }}</td>
+                        <td>{{ aluno.telefone or aluno.email or '—' }}</td>
+                        <td>{{ aluno.idade if aluno.idade is not none else '—' }}</td>
+                        <td>
+                            {% if aluno.estado == "ativo" %}
+                                <span class="badge bg-success">Ativo</span>
+                            {% elif aluno.estado == "inativo" %}
+                                <span class="badge bg-warning text-dark">Inativo</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Arquivado</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{{ url_for('alunos.detalhe', aluno_id=aluno.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            Nenhum aluno encontrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

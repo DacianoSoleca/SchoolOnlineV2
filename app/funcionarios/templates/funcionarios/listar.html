@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block titulo %}Funcionários{% endblock %}
+
+{% block estilos %}
+<style>
+    .funcionarios-page { padding-top: 1.5rem; padding-bottom: 2rem; }
+    .indicador-card { min-height: 125px; }
+    .indicador-valor { font-size: 2rem; font-weight: 700; line-height: 1; }
+    .funcionarios-table { min-width: 1080px; }
+    .funcionarios-table th { white-space: nowrap; font-size: .9rem; }
+    .col-codigo { width: 110px; }
+    .col-funcionario { min-width: 240px; }
+    .col-departamento { min-width: 190px; }
+    .col-cargo { min-width: 170px; }
+    .col-funcao { min-width: 185px; }
+    .col-acesso { width: 135px; text-align: center; }
+    .col-estado { width: 100px; text-align: center; }
+    .codigo-funcionario { font-family: monospace; font-weight: 600; text-decoration: none; }
+</style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 funcionarios-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Funcionários</h1>
+            <p class="text-muted mb-0">Gestão dos colaboradores de <strong>{{ escola.nome }}</strong>.</p>
+        </div>
+        <a href="{{ url_for('funcionarios.novo') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus me-2"></i>Novo funcionário
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        {% for titulo, valor, classe in [
+            ('Total', resumo.total, ''),
+            ('Ativos', resumo.ativos, 'text-success'),
+            ('Com acesso ao sistema', resumo.com_acesso, 'text-primary'),
+            ('Sem acesso', resumo.sem_acesso, '')
+        ] %}
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm indicador-card">
+                <div class="card-body">
+                    <div class="text-muted mb-3">{{ titulo }}</div>
+                    <div class="indicador-valor {{ classe }}">{{ valor }}</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-xl-4 col-lg-6">
+                    <label class="form-label fw-semibold">Pesquisar</label>
+                    <input type="search" name="q" class="form-control" placeholder="Nome, código, e-mail, telefone..." value="{{ filtros.pesquisa }}">
+                </div>
+                <div class="col-xl-3 col-lg-6">
+                    <label class="form-label fw-semibold">Departamento</label>
+                    <select name="departamento_id" class="form-select">
+                        <option value="">Todos</option>
+                        {% for departamento in departamentos %}
+                        <option value="{{ departamento.id }}" {% if filtros.departamento_id|string == departamento.id|string %}selected{% endif %}>{{ departamento.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-xl-2 col-md-4">
+                    <label class="form-label fw-semibold">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="ativo" {% if filtros.estado == 'ativo' %}selected{% endif %}>Ativo</option>
+                        <option value="inativo" {% if filtros.estado == 'inativo' %}selected{% endif %}>Inativo</option>
+                        <option value="arquivado" {% if filtros.estado == 'arquivado' %}selected{% endif %}>Arquivado</option>
+                    </select>
+                </div>
+                <div class="col-xl-2 col-md-4">
+                    <label class="form-label fw-semibold">Acesso</label>
+                    <select name="acesso" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="com" {% if filtros.acesso == 'com' %}selected{% endif %}>Com acesso</option>
+                        <option value="sem" {% if filtros.acesso == 'sem' %}selected{% endif %}>Sem acesso</option>
+                    </select>
+                </div>
+                <div class="col-xl-1 col-md-4">
+                    <button type="submit" class="btn btn-primary w-100" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <div>
+                <strong>Funcionários encontrados</strong>
+                <div class="small text-muted">Resultado conforme os filtros selecionados.</div>
+            </div>
+            <span class="badge bg-light text-dark border fs-6">{{ funcionarios|length }}</span>
+        </div>
+
+        {% if funcionarios %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 funcionarios-table">
+                <thead class="table-light">
+                    <tr>
+                        <th class="col-codigo">Código</th>
+                        <th class="col-funcionario">Funcionário</th>
+                        <th class="col-departamento">Departamento</th>
+                        <th class="col-cargo">Cargo</th>
+                        <th class="col-funcao">Função</th>
+                        <th class="col-acesso">Acesso</th>
+                        <th class="col-estado">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for funcionario in funcionarios %}
+                    {% set vinculo = funcionario.vinculo_atual %}
+                    <tr>
+                        <td><a class="codigo-funcionario text-primary" href="{{ url_for('funcionarios.detalhe', funcionario_id=funcionario.id) }}">{{ funcionario.codigo }}</a></td>
+                        <td>
+                            <div class="fw-semibold">{{ funcionario.nome_completo }}</div>
+                            {% if funcionario.email %}<div class="small text-muted"><i class="bi bi-envelope me-1"></i>{{ funcionario.email }}</div>{% endif %}
+                            {% if funcionario.telefone %}<div class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ funcionario.telefone }}</div>{% endif %}
+                        </td>
+                        <td>{{ vinculo.departamento.nome if vinculo and vinculo.departamento else '—' }}</td>
+                        <td>{{ vinculo.cargo.nome if vinculo and vinculo.cargo else '—' }}</td>
+                        <td>{{ vinculo.funcao.nome if vinculo and vinculo.funcao else '—' }}</td>
+                        <td class="text-center">
+                            {% if funcionario.possui_acesso_sistema %}<span class="badge bg-primary"><i class="bi bi-check-circle me-1"></i>Com acesso</span>{% else %}<span class="badge bg-light text-dark border">Sem acesso</span>{% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if funcionario.estado == 'ativo' %}<span class="badge bg-success">Ativo</span>{% elif funcionario.estado == 'inativo' %}<span class="badge bg-warning text-dark">Inativo</span>{% else %}<span class="badge bg-secondary">{{ funcionario.estado|capitalize }}</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-body text-center py-5">
+            <div class="display-5 text-muted mb-3"><i class="bi bi-people"></i></div>
+            <h2 class="h5">Nenhum funcionário encontrado</h2>
+            <p class="text-muted mb-3">Altere os filtros ou cadastre um novo funcionário.</p>
+            <a href="{{ url_for('funcionarios.novo') }}" class="btn btn-primary"><i class="bi bi-person-plus me-2"></i>Novo funcionário</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

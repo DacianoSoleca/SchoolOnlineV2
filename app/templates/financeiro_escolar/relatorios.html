@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Relatórios Financeiros{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4"><div><h1 class="h2 fw-bold mb-1">Relatórios Financeiros</h1><div class="text-muted">Faturação, recebimentos e saldo por serviço escolar.</div></div><button type="button" onclick="window.print()" class="btn btn-outline-secondary d-print-none"><i class="bi bi-printer me-2"></i>Imprimir / PDF</button></div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Total faturado</div><div class="h4 fw-bold mb-0">{{ "{:,.2f}".format(relatorio.total_faturado) }} Kz</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Total recebido</div><div class="h4 fw-bold text-success mb-0">{{ "{:,.2f}".format(relatorio.total_recebido) }} Kz</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-muted">Saldo por receber</div><div class="h4 fw-bold text-danger mb-0">{{ "{:,.2f}".format(relatorio.total_saldo) }} Kz</div></div></div></div>
+  </div>
+  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th class="ps-4">Serviço</th><th class="text-center">Cobranças</th><th class="text-end">Faturado</th><th class="text-end">Recebido</th><th class="text-end">Saldo</th><th class="text-end pe-4">Taxa de cobrança</th></tr></thead><tbody>{% for item in relatorio.itens %}<tr><td class="ps-4 fw-semibold">{{ item.servico }}</td><td class="text-center">{{ item.quantidade }}</td><td class="text-end">{{ "{:,.2f}".format(item.faturado) }} Kz</td><td class="text-end text-success">{{ "{:,.2f}".format(item.recebido) }} Kz</td><td class="text-end text-danger">{{ "{:,.2f}".format(item.saldo) }} Kz</td><td class="text-end pe-4"><strong>{{ "{:.2f}".format(item.taxa_cobranca) }}%</strong></td></tr>{% else %}<tr><td colspan="6" class="text-center text-muted py-5">Ainda não existem cobranças para gerar o relatório.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<style>@media print{.sidebar,.navbar,footer,.d-print-none{display:none!important}.card{box-shadow:none!important;border:1px solid #ddd!important}}</style>
+{% endblock %}

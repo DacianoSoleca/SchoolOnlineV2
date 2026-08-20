@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block titulo %}Comprovativo de Matrícula{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-print-none d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Comprovativo de Matrícula</h1>
+            <div class="text-muted">Matrícula criada com sucesso.</div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button
+                type="button"
+                class="btn btn-outline-primary"
+                onclick="window.print();"
+            >
+                <i class="bi bi-printer me-2"></i>
+                Imprimir
+            </button>
+
+            <a
+                href="{{ url_for('matriculas.detalhe', matricula_id=matricula.id) }}"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-arrow-right me-2"></i>
+                Ir para matrícula
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mx-auto" style="max-width: 900px;">
+        <div class="card-body p-4 p-md-5">
+
+            <div class="text-center border-bottom pb-4 mb-4">
+                <h2 class="fw-bold mb-1">{{ escola.nome }}</h2>
+
+                {% if escola.codigo %}
+                <div class="text-muted">{{ escola.codigo }}</div>
+                {% endif %}
+
+                <h3 class="h5 fw-bold text-uppercase mt-4 mb-0">
+                    Comprovativo de Matrícula
+                </h3>
+            </div>
+
+            <div class="mb-4">
+                <h4 class="h6 fw-bold text-uppercase text-muted mb-3">
+                    Dados da matrícula
+                </h4>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Aluno</div>
+                        <div class="fw-semibold">{{ aluno.nome_completo }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted">Número da matrícula</div>
+                        <div class="fw-semibold">{{ matricula.numero_matricula }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted">Número de processo</div>
+                        <div>{{ aluno.numero_processo or aluno.codigo }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted">Data da matrícula</div>
+                        <div>
+                            {{ matricula.data_matricula.strftime('%d/%m/%Y') if matricula.data_matricula else '—' }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">Ano letivo</div>
+                        <div>
+                            {% if matricula.ano_letivo %}
+                                {% if matricula.ano_letivo.nome is defined %}
+                                    {{ matricula.ano_letivo.nome }}
+                                {% else %}
+                                    {{ matricula.ano_letivo.codigo }}
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">Classe</div>
+                        <div>{{ matricula.classe.nome if matricula.classe else '—' }}</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">Turma</div>
+                        <div>{{ matricula.turma.nome if matricula.turma else '—' }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border rounded p-4 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-person-lock fs-4"></i>
+                    <div>
+                        <h4 class="h6 fw-bold mb-0">Acesso ao sistema</h4>
+                        <div class="small text-muted">Credenciais pessoais do aluno</div>
+                    </div>
+                </div>
+
+                {% if username %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Utilizador</div>
+                        <div class="fw-bold fs-5">{{ username }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted">Palavra-passe temporária</div>
+
+                        {% if password_provisoria %}
+                        <div class="fw-bold fs-5 font-monospace">
+                            {{ password_provisoria }}
+                        </div>
+                        {% else %}
+                        <div class="text-muted">Conta já existente.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if password_provisoria %}
+                <div class="alert alert-warning mt-4 mb-0">
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <div>
+                            <strong>Primeiro acesso</strong>
+                            <div class="small mt-1">
+                                Esta palavra-passe é temporária. O aluno deverá
+                                alterá-la no primeiro acesso ao sistema.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="alert alert-secondary mb-0">
+                    Não foram disponibilizadas credenciais de acesso para esta matrícula.
+                </div>
+                {% endif %}
+            </div>
+
+            {% if password_provisoria %}
+            <div class="small text-muted mb-4">
+                <strong>Importante:</strong> por motivos de segurança, a palavra-passe
+                temporária é apresentada apenas nesta emissão. O sistema não guarda
+                esta palavra-passe em texto legível.
+            </div>
+            {% endif %}
+
+            <div class="border-top pt-4 mt-5">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Documento</div>
+                        <div>Comprovativo de Matrícula</div>
+                    </div>
+
+                    <div class="col-md-6 text-md-end">
+                        <div class="small text-muted">Emitido por</div>
+                        <div>Gestão Escolar V2</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    body {
+        background: white !important;
+    }
+
+    .sidebar,
+    nav,
+    header,
+    .navbar,
+    .d-print-none {
+        display: none !important;
+    }
+
+    .container-fluid {
+        padding: 0 !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .card-body {
+        padding: 0 !important;
+    }
+}
+</style>
+{% endblock %}

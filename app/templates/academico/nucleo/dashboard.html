@@ -1,0 +1,713 @@
+{% extends "base.html" %}
+
+{% block titulo %}Núcleo Académico{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+{% if modo_professor %}
+
+    <div class="mb-4">
+        <h1 class="h2 fw-bold mb-1">Meu Painel Académico</h1>
+        <div class="text-muted">
+            Aceda às suas turmas, avaliações, resultados e chamadas.
+        </div>
+    </div>
+
+    <div class="alert alert-info border-0 shadow-sm mb-4">
+        <i class="bi bi-person-check me-2"></i>
+        Este painel apresenta apenas operações académicas ligadas às disciplinas que lhe estão atribuídas.
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-xl-4">
+            <a href="{{ url_for('academico.nucleo_avaliacoes') }}" class="text-decoration-none text-dark">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-warning-subtle text-warning-emphasis d-inline-flex align-items-center justify-content-center mb-4" style="width:48px;height:48px;">
+                            <i class="bi bi-clipboard-data fs-4"></i>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2">Avaliações e Notas</h3>
+                        <div class="text-muted mb-4">
+                            Criar avaliações e lançar notas apenas nas suas turmas e disciplinas.
+                        </div>
+                        <div class="small text-muted">{{ totais.avaliacoes }} avaliação(ões) atribuída(s) a si</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <a href="{{ url_for('academico.nucleo_resultados_periodo') }}" class="text-decoration-none text-dark">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-warning-subtle text-warning-emphasis d-inline-flex align-items-center justify-content-center mb-4" style="width:48px;height:48px;">
+                            <i class="bi bi-calculator fs-4"></i>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2">Resultados do Período</h3>
+                        <div class="text-muted mb-4">
+                            Consultar MAC, NPP, NPT e média trimestral das disciplinas que leciona.
+                        </div>
+                        <div class="small text-success fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Disponível
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <a href="{{ url_for('academico.nucleo_frequencia') }}" class="text-decoration-none text-dark">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="rounded-3 bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-4" style="width:48px;height:48px;">
+                            <i class="bi bi-calendar-check fs-4"></i>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2">Presenças e Faltas</h3>
+                        <div class="text-muted mb-4">
+                            Abrir chamadas das suas aulas e registar a frequência dos alunos.
+                        </div>
+                        <div class="small text-success fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i> Disponível
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+{% else %}
+
+    <!-- =====================================================
+         CABEÇALHO
+         ===================================================== -->
+
+    <div class="mb-4">
+
+        <h1 class="h2 fw-bold mb-1">
+            Núcleo Académico
+        </h1>
+
+        <div class="text-muted">
+            Estrutura curricular e operação académica da escola.
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         1. ESTRUTURA ACADÉMICA
+         ===================================================== -->
+
+    <div class="d-flex align-items-center gap-2 mb-3">
+
+        <div
+            class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
+            style="width: 36px; height: 36px;"
+        >
+            <i class="bi bi-diagram-3"></i>
+        </div>
+
+        <div>
+            <h2 class="h5 fw-bold mb-0">
+                Estrutura Académica
+            </h2>
+
+            <div class="small text-muted">
+                Configuração curricular permanente e ofertas da escola.
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="row g-4 mb-5">
+
+        <!-- ESTRUTURA -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <a
+                href="{{ url_for('academico.nucleo_estrutura') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-diagram-3 fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Estrutura
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Subsistemas, ciclos, áreas e cursos.
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.subsistemas }} subsistema(s)
+                            · {{ totais.ciclos }} ciclo(s)
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.areas }} área(s)
+                            · {{ totais.cursos }} curso(s)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- DISCIPLINAS -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <a
+                href="/academico/disciplinas"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-journal-bookmark fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Disciplinas
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Catálogo permanente de disciplinas.
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.disciplinas }} disciplina(s)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- OFERTAS -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <a
+                href="{{ url_for('academico.nucleo_ofertas_classes') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-layers fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Ofertas de Classe
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Classe contextualizada por ano e estrutura.
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.ofertas }} oferta(s)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- MATRIZES -->
+
+        <div class="col-md-6 col-xl-3">
+
+            <a
+                href="{{ url_for('academico.nucleo_matrizes') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-table fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Matrizes Curriculares
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Planos de estudos e regras curriculares.
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.matrizes }} matriz(es)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         2. OPERAÇÃO ESCOLAR
+         ===================================================== -->
+
+    <div class="d-flex align-items-center gap-2 mb-3">
+
+        <div
+            class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center"
+            style="width: 36px; height: 36px;"
+        >
+            <i class="bi bi-building-gear"></i>
+        </div>
+
+        <div>
+            <h2 class="h5 fw-bold mb-0">
+                Operação Escolar
+            </h2>
+
+            <div class="small text-muted">
+                Organização das turmas, docentes, salas e horários.
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="row g-4 mb-5">
+
+        <!-- TURMAS -->
+
+        <div class="col-md-6 col-xl-4">
+
+            <a
+                href="{{ url_for('academico.nucleo_turmas') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-people fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Turmas e Professores
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Criar turmas, aplicar matrizes,
+                            gerir salas e associar docentes.
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.turmas }} turma(s)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- HORÁRIOS -->
+
+        <div class="col-md-6 col-xl-4">
+
+            <a
+                href="{{ url_for('academico.nucleo_horarios') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-calendar-week fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Horário Escolar
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Organizar aulas, professores,
+                            salas e horários das turmas.
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.horarios }} aula(s) programada(s)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- PRESENÇAS E FALTAS -->
+
+        <div class="col-md-6 col-xl-4">
+
+            <a
+                href="{{ url_for('academico.nucleo_frequencia') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-calendar-check fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Presenças e Faltas
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Chamada por aula, faltas justificadas
+                            e controlo de frequência dos alunos.
+                        </div>
+
+                        <div class="small text-success fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Disponível
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         3. AVALIAÇÃO ACADÉMICA
+         ===================================================== -->
+
+    <div class="d-flex align-items-center gap-2 mb-3">
+
+        <div
+            class="rounded-circle bg-warning-subtle text-warning-emphasis d-flex align-items-center justify-content-center"
+            style="width: 36px; height: 36px;"
+        >
+            <i class="bi bi-clipboard-data"></i>
+        </div>
+
+        <div>
+            <h2 class="h5 fw-bold mb-0">
+                Avaliação Académica
+            </h2>
+
+            <div class="small text-muted">
+                Avaliações, notas, médias e resultados académicos.
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- AVALIAÇÕES -->
+
+        <div class="col-md-6 col-xl-4">
+
+            <a
+                href="{{ url_for('academico.nucleo_avaliacoes') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-warning-subtle text-warning-emphasis d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-clipboard-data fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Avaliações e Notas
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Criar avaliações, lançar notas
+                            e fechar períodos letivos.
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.avaliacoes }} avaliação(ões)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- MÉDIAS -->
+
+        <div class="col-md-6 col-xl-4">
+
+            <a
+                href="{{ url_for('academico.nucleo_medias') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-warning-subtle text-warning-emphasis d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-calculator fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Médias
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Calcular e consultar médias por
+                            período, turma e disciplina.
+                        </div>
+
+                        <div class="small text-muted">
+                            {{ totais.medias }} média(s) calculada(s)
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+
+        <!-- FUTUROS RESULTADOS -->
+
+        <div class="col-md-6 col-xl-4">
+
+            <a
+                href="{{ url_for('academico.nucleo_pauta_trimestral') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-warning-subtle text-warning-emphasis d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-file-earmark-text fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Pautas e Boletins
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Pautas trimestrais, boletins dos alunos
+                            e consolidação anual dos resultados.
+                        </div>
+
+                        <div class="small text-success fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Disponível
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- ENCERRAMENTO ACADÉMICO -->
+
+        <div class="col-md-6 col-xl-4">
+
+            <a
+                href="{{ url_for('academico.nucleo_encerramento_academico') }}"
+                class="text-decoration-none text-dark"
+            >
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div
+                            class="rounded-3 bg-danger-subtle text-danger-emphasis d-inline-flex align-items-center justify-content-center mb-4"
+                            style="width: 48px; height: 48px;"
+                        >
+                            <i class="bi bi-mortarboard fs-4"></i>
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-2">
+                            Encerramento Académico
+                        </h3>
+
+                        <div class="text-muted mb-4">
+                            Consolidar o resultado anual,
+                            encerrar matrículas e preparar
+                            a transição para o próximo ano letivo.
+                        </div>
+
+                        <div class="small text-success fw-semibold">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Disponível
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        <!-- HISTÓRICO ACADÉMICO -->
+
+<div class="col-md-6 col-xl-4">
+    <a
+        href="{{ url_for('academico.nucleo_historico_academico') }}"
+        class="text-decoration-none text-dark"
+    >
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+
+                <div
+                    class="rounded-3 bg-info-subtle text-info-emphasis d-inline-flex align-items-center justify-content-center mb-4"
+                    style="width: 48px; height: 48px;"
+                >
+                    <i class="bi bi-clock-history fs-4"></i>
+                </div>
+
+                <h3 class="h5 fw-bold mb-2">
+                    Histórico Académico
+                </h3>
+
+                <div class="text-muted mb-4">
+                    Consultar o percurso escolar completo
+                    de cada aluno.
+                </div>
+
+                <div class="small text-success fw-semibold">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Disponível
+                </div>
+
+            </div>
+        </div>
+    </a>
+</div>
+
+
+    </div>
+
+
+{% endif %}
+
+</div>
+
+
+<style>
+    .card {
+        transition:
+            transform .18s ease,
+            box-shadow .18s ease;
+    }
+
+    a:hover .card {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .10) !important;
+    }
+</style>
+
+{% endblock %}

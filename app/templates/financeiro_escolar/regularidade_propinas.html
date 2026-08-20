@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block titulo %}Regularidade de Propinas{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Regularidade de Propinas
+            </h1>
+
+            <div class="text-muted">
+                Controlo automático de propinas vencidas,
+                multas e notificações.
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a
+                href="{{ url_for('financeiro_escolar.politica_financeira') }}"
+                class="btn btn-outline-secondary"
+            >
+                <i class="bi bi-gear me-2"></i>
+                Política
+            </a>
+
+            <form
+                method="POST"
+                action="{{ url_for('financeiro_escolar.processar_regularidade') }}"
+            >
+                <button class="btn btn-primary">
+                    <i class="bi bi-arrow-repeat me-2"></i>
+                    Processar agora
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted mb-2">
+                        Alunos irregulares
+                    </div>
+                    <div class="h3 fw-bold mb-0">
+                        {{ mapa.total_alunos }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted mb-2">
+                        Parcelas vencidas
+                    </div>
+                    <div class="h3 fw-bold mb-0">
+                        {{ mapa.total_parcelas }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted mb-2">
+                        Meses já encerrados
+                    </div>
+                    <div class="h3 fw-bold mb-0">
+                        {{ mapa.parcelas_meses_encerrados }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="small text-muted mb-2">
+                        Saldo vencido
+                    </div>
+                    <div class="h4 fw-bold text-danger mb-0">
+                        {{ "{:,.2f}".format(mapa.total_vencido) }} Kz
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <form
+        method="POST"
+        action="{{ url_for('financeiro_escolar.notificar_regularidade') }}"
+    >
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                <strong>
+                    Alunos com propinas por regularizar
+                </strong>
+
+                <button
+                    type="submit"
+                    class="btn btn-sm btn-outline-primary"
+                >
+                    <i class="bi bi-bell me-1"></i>
+                    Notificar selecionados
+                </button>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    onclick="
+                                        document
+                                        .querySelectorAll('.aluno-check')
+                                        .forEach(
+                                            c => c.checked = this.checked
+                                        )
+                                    "
+                                >
+                            </th>
+                            <th>Aluno</th>
+                            <th>Competência</th>
+                            <th>Vencimento</th>
+                            <th class="text-center">Atraso</th>
+                            <th class="text-end">Multa</th>
+                            <th class="text-end">Saldo</th>
+                            <th>Última notificação</th>
+                            <th class="text-center pe-4">Situação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in mapa.itens %}
+
+                        <tr>
+
+                            <td class="ps-4">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input aluno-check"
+                                    name="aluno_ids"
+                                    value="{{ item.aluno.id }}"
+                                >
+                            </td>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ item.aluno.nome_completo }}
+                                </div>
+                                <div class="small text-muted">
+                                    {{ item.aluno.codigo }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ item.parcela.competencia or "—" }}
+                            </td>
+
+                            <td>
+                                {{ item.parcela.data_vencimento.strftime("%d/%m/%Y") }}
+                            </td>
+
+                            <td class="text-center">
+                                <span class="badge bg-danger">
+                                    {{ item.dias_atraso }} dias
+                                </span>
+                            </td>
+
+                            <td class="text-end">
+                                {% if item.multa %}
+                                {{ "{:,.2f}".format(item.multa.valor_multa) }} Kz
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end fw-bold text-danger">
+                                {{ "{:,.2f}".format(item.saldo) }} Kz
+                            </td>
+
+                            <td>
+                                {% if item.ultima_notificacao %}
+                                {{ item.ultima_notificacao.criado_em.strftime("%d/%m/%Y %H:%M") }}
+                                <div class="small text-muted">
+                                    {{ item.ultima_notificacao.estado|title }}
+                                </div>
+                                {% else %}
+                                <span class="text-muted">
+                                    Não notificado
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center pe-4">
+                                {% if item.mes_encerrado %}
+                                <span class="badge bg-dark">
+                                    Mês encerrado
+                                </span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">
+                                    Em atraso
+                                </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td
+                                colspan="9"
+                                class="text-center text-muted py-5"
+                            >
+                                Não existem propinas vencidas
+                                por regularizar.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

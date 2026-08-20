@@ -1,0 +1,840 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Configurar Serviços
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-10">
+
+            <!-- ================================================= -->
+            <!-- CABEÇALHO -->
+            <!-- ================================================= -->
+
+            <div class="mb-4">
+
+                <span class="badge bg-primary mb-2">
+                    Configuração Inicial
+                </span>
+
+                <h1 class="h2 fw-bold mb-2">
+                    Criar serviços
+                </h1>
+
+                <p class="text-muted mb-0">
+                    Configure os serviços disponibilizados por
+                    <strong>{{ escola.nome }}</strong>.
+                </p>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- PROGRESSO -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <span class="text-muted">
+                            Progresso do onboarding
+                        </span>
+
+                        <strong>
+                            {{ progresso }}%
+                        </strong>
+
+                    </div>
+
+                    <div
+                        class="progress"
+                        style="height: 10px;">
+
+                        <div
+                            class="progress-bar"
+                            style="width: {{ progresso }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- FORMULÁRIO -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <h2 class="h5 fw-bold mb-1">
+                        Novo serviço
+                    </h2>
+
+                    <div class="text-muted small">
+                        Pode criar vários serviços antes de concluir esta etapa.
+                    </div>
+
+                </div>
+
+
+                <div class="card-body p-4">
+
+                    <form method="POST">
+
+                        <input
+                            type="hidden"
+                            name="acao"
+                            value="criar">
+
+
+                        <div class="row g-3">
+
+                            <!-- CÓDIGO -->
+
+                            <div class="col-md-4">
+
+                                <label
+                                    for="codigo"
+                                    class="form-label fw-semibold">
+
+                                    Código *
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="codigo"
+                                    name="codigo"
+                                    maxlength="40"
+                                    placeholder="Ex.: PROPINA"
+                                    value="{{ dados.codigo or '' }}"
+                                    required>
+
+                                <div class="form-text">
+                                    Identificador interno do serviço.
+                                </div>
+
+                            </div>
+
+
+                            <!-- NOME -->
+
+                            <div class="col-md-8">
+
+                                <label
+                                    for="nome"
+                                    class="form-label fw-semibold">
+
+                                    Nome do serviço *
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="nome"
+                                    name="nome"
+                                    maxlength="150"
+                                    placeholder="Ex.: Propina mensal"
+                                    value="{{ dados.nome or '' }}"
+                                    required>
+
+                            </div>
+
+
+                            <!-- CATEGORIA -->
+
+                            <div class="col-md-4">
+
+                                <label
+                                    for="categoria"
+                                    class="form-label fw-semibold">
+
+                                    Categoria *
+
+                                </label>
+
+                                <select
+                                    id="categoria"
+                                    name="categoria"
+                                    class="form-select"
+                                    required>
+
+                                    {% set categorias = [
+                                        ("matricula", "Matrícula"),
+                                        ("propina", "Propina"),
+                                        ("academico", "Académico"),
+                                        ("documento", "Documentos"),
+                                        ("transporte", "Transporte"),
+                                        ("alimentacao", "Alimentação"),
+                                        ("biblioteca", "Biblioteca"),
+                                        ("uniforme", "Uniforme"),
+                                        ("atividade", "Atividade"),
+                                        ("outro", "Outro")
+                                    ] %}
+
+                                    {% for valor, nome_categoria in categorias %}
+
+                                        <option
+                                            value="{{ valor }}"
+                                            {% if dados.categoria == valor %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ nome_categoria }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- TIPO DE COBRANÇA -->
+
+                            <div class="col-md-4">
+
+                                <label
+                                    for="tipo_cobranca"
+                                    class="form-label fw-semibold">
+
+                                    Tipo de cobrança *
+
+                                </label>
+
+                                <select
+                                    id="tipo_cobranca"
+                                    name="tipo_cobranca"
+                                    class="form-select"
+                                    required>
+
+                                    <option
+                                        value="unica"
+                                        {% if dados.tipo_cobranca == "unica" %}
+                                            selected
+                                        {% endif %}>
+
+                                        Cobrança única
+
+                                    </option>
+
+                                    <option
+                                        value="recorrente"
+                                        {% if dados.tipo_cobranca == "recorrente" %}
+                                            selected
+                                        {% endif %}>
+
+                                        Recorrente
+
+                                    </option>
+
+                                    <option
+                                        value="gratuita"
+                                        {% if dados.tipo_cobranca == "gratuita" %}
+                                            selected
+                                        {% endif %}>
+
+                                        Gratuito
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- PERIODICIDADE -->
+
+                            <div class="col-md-4">
+
+                                <label
+                                    for="periodicidade"
+                                    class="form-label fw-semibold">
+
+                                    Periodicidade
+
+                                </label>
+
+                                <select
+                                    id="periodicidade"
+                                    name="periodicidade"
+                                    class="form-select">
+
+                                    {% set periodicidades = [
+                                        ("nenhuma", "Nenhuma"),
+                                        ("mensal", "Mensal"),
+                                        ("trimestral", "Trimestral"),
+                                        ("semestral", "Semestral"),
+                                        ("anual", "Anual")
+                                    ] %}
+
+                                    {% for valor, nome_periodicidade in periodicidades %}
+
+                                        <option
+                                            value="{{ valor }}"
+                                            {% if dados.periodicidade == valor %}
+                                                selected
+                                            {% endif %}>
+
+                                            {{ nome_periodicidade }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- VALOR -->
+
+                            <div class="col-md-8">
+
+                                <label
+                                    for="valor"
+                                    class="form-label fw-semibold">
+
+                                    Valor *
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input
+                                        type="number"
+                                        class="form-control"
+                                        id="valor"
+                                        name="valor"
+                                        min="0"
+                                        step="0.01"
+                                        value="{{ dados.valor or '' }}"
+                                        required>
+
+                                    <span class="input-group-text">
+                                        AOA
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- MOEDA -->
+
+                            <div class="col-md-4">
+
+                                <label
+                                    for="moeda"
+                                    class="form-label fw-semibold">
+
+                                    Moeda
+
+                                </label>
+
+                                <select
+                                    id="moeda"
+                                    name="moeda"
+                                    class="form-select">
+
+                                    <option
+                                        value="AOA"
+                                        selected>
+
+                                        AOA - Kwanza
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- DESCRIÇÃO -->
+
+                            <div class="col-12">
+
+                                <label
+                                    for="descricao"
+                                    class="form-label fw-semibold">
+
+                                    Descrição
+
+                                </label>
+
+                                <textarea
+                                    id="descricao"
+                                    name="descricao"
+                                    class="form-control"
+                                    rows="3"
+                                    placeholder="Descrição ou observações sobre o serviço.">{{ dados.descricao or '' }}</textarea>
+
+                            </div>
+
+
+                            <!-- OPÇÕES -->
+
+                            <div class="col-12">
+
+                                <hr>
+
+                                <h3 class="h6 fw-bold mb-3">
+                                    Regras financeiras
+                                </h3>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-check">
+
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                value="1"
+                                                id="obrigatorio"
+                                                name="obrigatorio"
+                                                {% if dados.obrigatorio %}
+                                                    checked
+                                                {% endif %}>
+
+                                            <label
+                                                class="form-check-label"
+                                                for="obrigatorio">
+
+                                                Serviço obrigatório
+
+                                            </label>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-check">
+
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                value="1"
+                                                id="gera_divida"
+                                                name="gera_divida"
+                                                {% if dados.gera_divida %}
+                                                    checked
+                                                {% endif %}>
+
+                                            <label
+                                                class="form-check-label"
+                                                for="gera_divida">
+
+                                                Gera dívida
+
+                                            </label>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-check">
+
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                value="1"
+                                                id="permite_desconto"
+                                                name="permite_desconto"
+                                                {% if dados.permite_desconto %}
+                                                    checked
+                                                {% endif %}>
+
+                                            <label
+                                                class="form-check-label"
+                                                for="permite_desconto">
+
+                                                Permitir descontos
+
+                                            </label>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-check">
+
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                value="1"
+                                                id="permite_isencao"
+                                                name="permite_isencao"
+                                                {% if dados.permite_isencao %}
+                                                    checked
+                                                {% endif %}>
+
+                                            <label
+                                                class="form-check-label"
+                                                for="permite_isencao">
+
+                                                Permitir isenção
+
+                                            </label>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-check">
+
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                value="1"
+                                                id="aplica_multa"
+                                                name="aplica_multa"
+                                                {% if dados.aplica_multa %}
+                                                    checked
+                                                {% endif %}>
+
+                                            <label
+                                                class="form-check-label"
+                                                for="aplica_multa">
+
+                                                Permitir aplicação de multa
+
+                                            </label>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="d-flex justify-content-end mt-4">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary">
+
+                                <i class="bi bi-plus-circle me-2"></i>
+
+                                Adicionar serviço
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- SERVIÇOS CADASTRADOS -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+
+                            <h2 class="h5 fw-bold mb-1">
+                                Serviços cadastrados
+                            </h2>
+
+                            <div class="text-muted small">
+                                {{ total_ativos }} serviço(s) ativo(s).
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                {% if servicos %}
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle mb-0">
+
+                            <thead class="table-light">
+
+                                <tr>
+
+                                    <th>
+                                        Serviço
+                                    </th>
+
+                                    <th>
+                                        Categoria
+                                    </th>
+
+                                    <th>
+                                        Cobrança
+                                    </th>
+
+                                    <th>
+                                        Periodicidade
+                                    </th>
+
+                                    <th class="text-end">
+                                        Valor
+                                    </th>
+
+                                    <th>
+                                        Estado
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {% for servico in servicos %}
+
+                                    <tr>
+
+                                        <td>
+
+                                            <div class="fw-semibold">
+                                                {{ servico.nome }}
+                                            </div>
+
+                                            <code>
+                                                {{ servico.codigo }}
+                                            </code>
+
+                                            {% if servico.obrigatorio %}
+
+                                                <span class="badge bg-warning text-dark ms-1">
+                                                    Obrigatório
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+                                            {{ servico.categoria|capitalize }}
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if servico.tipo_cobranca == "recorrente" %}
+
+                                                Recorrente
+
+                                            {% elif servico.tipo_cobranca == "gratuita" %}
+
+                                                Gratuito
+
+                                            {% else %}
+
+                                                Única
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if servico.periodicidade == "nenhuma" %}
+
+                                                —
+
+                                            {% else %}
+
+                                                {{ servico.periodicidade|capitalize }}
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td class="text-end fw-semibold">
+
+                                            {% if servico.tipo_cobranca == "gratuita" %}
+
+                                                Gratuito
+
+                                            {% else %}
+
+                                                {{ "{:,.2f}".format(servico.valor) }}
+                                                {{ servico.moeda }}
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <td>
+
+                                            {% if servico.estado == "ativo" %}
+
+                                                <span class="badge bg-success">
+                                                    Ativo
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge bg-secondary">
+                                                    {{ servico.estado|capitalize }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="card-body text-center py-5">
+
+                        <div class="text-muted fs-1 mb-3">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+
+                        <h3 class="h5">
+                            Nenhum serviço criado
+                        </h3>
+
+                        <p class="text-muted mb-0">
+                            Utilize o formulário acima para criar
+                            o primeiro serviço da escola.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- ================================================= -->
+            <!-- CONCLUSÃO -->
+            <!-- ================================================= -->
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="row align-items-center g-3">
+
+                        <div class="col">
+
+                            <h2 class="h5 fw-bold mb-1">
+                                Concluir configuração dos serviços
+                            </h2>
+
+                            <p class="text-muted mb-0">
+                                Depois de criar os serviços necessários,
+                                avance para a próxima etapa do onboarding.
+                            </p>
+
+                        </div>
+
+
+                        <div class="col-md-auto">
+
+                            <form method="POST">
+
+                                <input
+                                    type="hidden"
+                                    name="acao"
+                                    value="concluir">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-success"
+                                    {% if total_ativos == 0 %}
+                                        disabled
+                                    {% endif %}>
+
+                                    <i class="bi bi-check-circle me-2"></i>
+
+                                    Concluir serviços
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="mt-4">
+
+                <a
+                    href="{{ url_for('onboarding.dashboard') }}"
+                    class="btn btn-light">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Voltar
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

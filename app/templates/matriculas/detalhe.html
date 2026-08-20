@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block titulo %}Matrícula {{ matricula.numero_matricula }}{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <a href="{{ url_for('matriculas.listar') }}" class="text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i>Matrículas
+            </a>
+            <h1 class="h2 fw-bold mt-2 mb-1">{{ matricula.aluno.nome_completo }}</h1>
+            <div class="text-muted">Matrícula {{ matricula.numero_matricula }}</div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            {% if matricula.estado == "ativa" and current_user.possui_permissao("MATRICULAS_EDITAR") %}
+            <a href="{{ url_for('matriculas.editar', matricula_id=matricula.id) }}" class="btn btn-outline-primary">
+                <i class="bi bi-pencil me-2"></i>Editar
+            </a>
+            {% endif %}
+
+            {% if current_user.possui_permissao("MATRICULAS_EDITAR") %}
+                {% if not matricula.aluno.possui_acesso_sistema %}
+                <form
+                    method="POST"
+                    action="{{ url_for('matriculas.garantir_acesso', matricula_id=matricula.id) }}"
+                >
+                    <button
+                        type="submit"
+                        class="btn btn-outline-dark"
+                        onclick="return confirm('Criar uma conta de acesso ao sistema para este aluno?');"
+                    >
+                        <i class="bi bi-person-lock me-2"></i>
+                        Gerar acesso
+                    </button>
+                </form>
+                {% elif matricula.aluno.utilizador %}
+                <span
+                    class="btn btn-outline-success disabled"
+                    aria-disabled="true"
+                    title="{{ matricula.aluno.utilizador.username }}"
+                >
+                    <i class="bi bi-person-check me-2"></i>
+                    Acesso ativo
+                </span>
+                {% endif %}
+            {% endif %}
+
+            {% if matricula.estado == "ativa" and current_user.possui_permissao("MATRICULAS_EDITAR") %}
+            <form
+                method="POST"
+                action="{{ url_for('matriculas.sincronizar_financeiro', matricula_id=matricula.id) }}"
+            >
+                <button
+                    type="submit"
+                    class="btn btn-outline-primary"
+                    onclick="return confirm('Sincronizar os serviços desta matrícula com o financeiro?');"
+                >
+                    <i class="bi bi-arrow-repeat me-2"></i>
+                    Sincronizar financeiro
+                </button>
+            </form>
+            {% endif %}
+
+            {% if matricula.estado == "ativa" and current_user.possui_permissao("MATRICULAS_CONCLUIR") %}
+            <form method="POST" action="{{ url_for('matriculas.concluir', matricula_id=matricula.id) }}">
+                <input type="hidden" name="situacao_academica" value="concluido">
+                <button
+                    type="submit"
+                    class="btn btn-outline-secondary"
+                    onclick="return confirm('Esta ação encerra a matrícula académica e só deve ser usada depois do fim do ano letivo. Deseja continuar?');"
+                >
+                    <i class="bi bi-calendar-check me-2"></i>Encerrar matrícula
+                </button>
+            </form>
+            {% endif %}
+
+            {% if matricula.estado == "concluida" and current_user.possui_permissao("MATRICULAS_EDITAR") %}
+            <form
+                method="POST"
+                action="{{ url_for('matriculas.reativar', matricula_id=matricula.id) }}"
+                onsubmit="return confirm('Reativar esta matrícula? O aluno voltará a aparecer em avaliações, notas, médias e demais operações da turma.');"
+            >
+                <button type="submit" class="btn btn-outline-success">
+                    <i class="bi bi-arrow-counterclockwise me-2"></i>Reativar matrícula
+                </button>
+            </form>
+            {% endif %}
+
+            {% if matricula.estado == "ativa" and current_user.possui_permissao("MATRICULAS_CANCELAR") %}
+            <button
+                type="button"
+                class="btn btn-outline-danger"
+                data-bs-toggle="modal"
+                data-bs-target="#modalCancelar"
+            >
+                <i class="bi bi-x-circle me-2"></i>Cancelar
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if matricula.aluno.possui_acesso_sistema and matricula.aluno.utilizador %}
+    <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <i class="bi bi-person-check-fill me-2"></i>
+            <strong>Acesso ao sistema ativo.</strong>
+            Utilizador:
+            <span class="font-monospace">{{ matricula.aluno.utilizador.username }}</span>
+        </div>
+
+        {% if matricula.aluno.utilizador.deve_alterar_password %}
+        <span class="badge bg-warning text-dark">
+            Palavra-passe inicial por alterar
+        </span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3"><strong>Situação académica</strong></div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="small text-muted">Ano letivo</div>
+                            <div class="fw-semibold">
+                                {{ matricula.ano_letivo.nome if matricula.ano_letivo and matricula.ano_letivo.nome is defined else matricula.ano_letivo.codigo }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Classe</div>
+                            <div class="fw-semibold">{{ matricula.classe.nome if matricula.classe else '—' }}</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Turma</div>
+                            <div class="fw-semibold">{{ matricula.turma.nome if matricula.turma else '—' }}</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Tipo</div>
+                            <div>{{ matricula.tipo|replace('_', ' ')|title }}</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Data da matrícula</div>
+                            <div>{{ matricula.data_matricula.strftime('%d/%m/%Y') if matricula.data_matricula else '—' }}</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Início</div>
+                            <div>{{ matricula.data_inicio.strftime('%d/%m/%Y') if matricula.data_inicio else '—' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3"><strong>Histórico académico do aluno</strong></div>
+                <div class="card-body">
+                    {% for item in historico %}
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between gap-3">
+                            <div>
+                                <div class="fw-semibold">{{ item.numero_matricula }}</div>
+                                <div class="small text-muted">
+                                    {{ item.classe.nome if item.classe else '—' }}
+                                    {% if item.turma %} · {{ item.turma.nome }}{% endif %}
+                                </div>
+                            </div>
+
+                            {% if item.estado == "ativa" %}
+                            <span class="badge bg-success">Ativa</span>
+                            {% elif item.estado == "concluida" %}
+                            <span class="badge bg-primary">Concluída</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Cancelada</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-muted">Nenhum histórico académico disponível.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3"><strong>Estado</strong></div>
+                <div class="card-body">
+                    {% if matricula.estado == "ativa" %}
+                    <div class="alert alert-success mb-0">Matrícula ativa.</div>
+                    {% elif matricula.estado == "concluida" %}
+                    <div class="alert alert-primary mb-0">Matrícula concluída.</div>
+                    {% else %}
+                    <div class="alert alert-secondary mb-0">Matrícula cancelada.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3"><strong>Observações</strong></div>
+                <div class="card-body">{{ matricula.observacoes or 'Nenhuma observação registada.' }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCancelar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('matriculas.cancelar', matricula_id=matricula.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cancelar matrícula</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <label class="form-label">Motivo *</label>
+                    <textarea name="motivo" class="form-control" rows="3" required></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fechar</button>
+                    <button type="submit" class="btn btn-danger">Confirmar cancelamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

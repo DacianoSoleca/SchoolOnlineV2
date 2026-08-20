@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+
+{% block titulo %}Turmas{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div
+        class="
+            d-flex
+            flex-wrap
+            justify-content-between
+            align-items-center
+            gap-3
+            mb-4
+        ">
+
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Turmas
+            </h1>
+
+            <div class="text-muted">
+                Gestão das turmas de
+                <strong>{{ escola.nome }}</strong>.
+            </div>
+        </div>
+
+        {% if current_user.possui_permissao(
+            "TURMAS_CRIAR"
+        ) %}
+
+            <a
+                href="{{ url_for('turmas.nova') }}"
+                class="btn btn-primary">
+
+                <i class="bi bi-plus-circle me-2"></i>
+                Nova turma
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form
+                method="GET"
+                class="row g-3 align-items-end">
+
+                <div class="col-lg-4">
+
+                    <label class="form-label">
+                        Ano letivo
+                    </label>
+
+                    <select
+                        name="ano_letivo_id"
+                        class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        {% for ano in anos_letivos %}
+
+                            <option
+                                value="{{ ano.id }}"
+                                {% if filtros.ano_letivo_id|string == ano.id|string %}
+                                    selected
+                                {% endif %}>
+
+                                {{ ano.nome if ano.nome is defined else ano.codigo }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-lg-4">
+
+                    <label class="form-label">
+                        Classe
+                    </label>
+
+                    <select
+                        name="classe_id"
+                        class="form-select">
+
+                        <option value="">
+                            Todas
+                        </option>
+
+                        {% for classe in classes %}
+
+                            <option
+                                value="{{ classe.id }}"
+                                {% if filtros.classe_id|string == classe.id|string %}
+                                    selected
+                                {% endif %}>
+
+                                {{ classe.nome }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-lg-2">
+
+                    <label class="form-label">
+                        Estado
+                    </label>
+
+                    <select
+                        name="estado"
+                        class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        <option
+                            value="ativo"
+                            {% if filtros.estado == "ativo" %}
+                                selected
+                            {% endif %}>
+                            Ativo
+                        </option>
+
+                        <option
+                            value="inativo"
+                            {% if filtros.estado == "inativo" %}
+                                selected
+                            {% endif %}>
+                            Inativo
+                        </option>
+
+                        <option
+                            value="arquivado"
+                            {% if filtros.estado == "arquivado" %}
+                                selected
+                            {% endif %}>
+                            Arquivado
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-lg-2 d-grid">
+
+                    <button
+                        type="submit"
+                        class="btn btn-outline-primary">
+
+                        <i class="bi bi-funnel me-2"></i>
+                        Filtrar
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table
+                    class="
+                        table
+                        table-hover
+                        align-middle
+                        mb-0
+                    ">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th class="ps-4">
+                                Turma
+                            </th>
+                            <th>
+                                Ano letivo
+                            </th>
+                            <th>
+                                Classe
+                            </th>
+                            <th>
+                                Turno
+                            </th>
+                            <th>
+                                Sala
+                            </th>
+                            <th>
+                                Capacidade
+                            </th>
+                            <th>
+                                Diretor de turma
+                            </th>
+                            <th>
+                                Estado
+                            </th>
+                            <th
+                                class="
+                                    text-end
+                                    pe-4
+                                ">
+                                Ações
+                            </th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for turma in turmas %}
+
+                            <tr>
+
+                                <td class="ps-4">
+
+                                    <div class="fw-semibold">
+                                        {{ turma.nome }}
+                                    </div>
+
+                                    <div class="small text-muted">
+                                        {{ turma.codigo }}
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    {{
+                                        turma.ano_letivo.nome
+                                        if turma.ano_letivo
+                                        and turma.ano_letivo.nome is defined
+                                        else (
+                                            turma.ano_letivo.codigo
+                                            if turma.ano_letivo
+                                            and turma.ano_letivo.codigo is defined
+                                            else '—'
+                                        )
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        turma.classe.nome
+                                        if turma.classe
+                                        else '—'
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        turma.turno
+                                        |replace('_', ' ')
+                                        |title
+                                        if turma.turno
+                                        else '—'
+                                    }}
+                                </td>
+
+                                <td>
+                                    {{ turma.sala or '—' }}
+                                </td>
+
+                                <td>
+                                    {{ turma.capacidade or '—' }}
+                                </td>
+
+                                <td>
+                                    {{
+                                        turma.diretor_turma.nome_completo
+                                        if turma.diretor_turma
+                                        else '—'
+                                    }}
+                                </td>
+
+                                <td>
+
+                                    {% if turma.estado == "ativo" %}
+
+                                        <span class="badge bg-success">
+                                            Ativo
+                                        </span>
+
+                                    {% elif turma.estado == "inativo" %}
+
+                                        <span class="badge bg-warning text-dark">
+                                            Inativo
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-secondary">
+                                            Arquivado
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td class="text-end pe-4">
+
+                                    <div
+                                        class="
+                                            d-flex
+                                            justify-content-end
+                                            flex-wrap
+                                            gap-2
+                                        ">
+
+                                        {% if (
+                                            turma.estado != "arquivado"
+                                            and current_user.possui_permissao(
+                                                "TURMAS_EDITAR"
+                                            )
+                                        ) %}
+
+                                            <a
+                                                href="{{ url_for(
+                                                    'turmas.editar',
+                                                    turma_id=turma.id
+                                                ) }}"
+                                                class="btn btn-sm btn-outline-primary">
+
+                                                <i class="bi bi-pencil"></i>
+
+                                            </a>
+
+                                        {% endif %}
+
+                                        {% if (
+                                            turma.estado == "ativo"
+                                            and current_user.possui_permissao(
+                                                "TURMAS_DESATIVAR"
+                                            )
+                                        ) %}
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for(
+                                                    'turmas.desativar',
+                                                    turma_id=turma.id
+                                                ) }}">
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm btn-outline-warning">
+
+                                                    <i class="bi bi-pause-circle"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                        {% if (
+                                            turma.estado == "inativo"
+                                            and current_user.possui_permissao(
+                                                "TURMAS_ATIVAR"
+                                            )
+                                        ) %}
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for(
+                                                    'turmas.ativar',
+                                                    turma_id=turma.id
+                                                ) }}">
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm btn-outline-success">
+
+                                                    <i class="bi bi-play-circle"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                        {% if (
+                                            turma.estado != "arquivado"
+                                            and current_user.possui_permissao(
+                                                "TURMAS_ARQUIVAR"
+                                            )
+                                        ) %}
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for(
+                                                    'turmas.arquivar',
+                                                    turma_id=turma.id
+                                                ) }}"
+                                                onsubmit="
+                                                    return confirm(
+                                                        'Pretende arquivar esta turma?'
+                                                    );
+                                                ">
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+
+                                                    <i class="bi bi-archive"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td
+                                    colspan="9"
+                                    class="
+                                        text-center
+                                        text-muted
+                                        py-5
+                                    ">
+
+                                    <i
+                                        class="
+                                            bi
+                                            bi-people
+                                            fs-2
+                                            d-block
+                                            mb-2
+                                        "></i>
+
+                                    Nenhuma turma encontrada.
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

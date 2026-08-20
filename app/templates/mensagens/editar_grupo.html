@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+Gerir {{ grupo.nome }}
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+        <div>
+            <a
+                href="{{ url_for(
+                    'mensagens.grupo_chat',
+                    grupo_id=grupo.id
+                ) }}"
+                class="small text-decoration-none"
+            >
+                <i class="bi bi-arrow-left me-1"></i>
+                Voltar à comunidade
+            </a>
+
+            <h1 class="h2 fw-bold mt-2 mb-1">
+                Gerir comunidade
+            </h1>
+
+            <div class="text-muted">
+                Personalização, membros e administração.
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <div class="col-xl-5">
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <strong>
+                        Perfil da comunidade
+                    </strong>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="text-center mb-4">
+
+                        <div class="community-edit-avatar mx-auto mb-3">
+
+                            {% if grupo.imagem_caminho %}
+                            <img
+                                src="{{ url_for(
+                                    'mensagens.grupo_imagem',
+                                    grupo_id=grupo.id
+                                ) }}"
+                                alt="{{ grupo.nome }}"
+                            >
+                            {% else %}
+                            <i class="bi bi-people-fill"></i>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="fw-bold">
+                            {{ grupo.nome }}
+                        </div>
+
+                        <div class="small text-muted">
+                            Criada por
+                            {{ grupo.criado_por.nome if grupo.criado_por else 'Utilizador' }}
+                        </div>
+
+                    </div>
+
+
+                    <form
+                        method="POST"
+                        enctype="multipart/form-data"
+                        action="{{ url_for(
+                            'mensagens.editar_grupo',
+                            grupo_id=grupo.id
+                        ) }}"
+                    >
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Nome
+                            </label>
+
+                            <input
+                                type="text"
+                                name="nome"
+                                class="form-control"
+                                maxlength="180"
+                                value="{{ grupo.nome }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Descrição
+                            </label>
+
+                            <textarea
+                                name="descricao"
+                                rows="4"
+                                maxlength="500"
+                                class="form-control"
+                            >{{ grupo.descricao or '' }}</textarea>
+
+                        </div>
+
+
+                        <div class="mb-4">
+
+                            <label class="form-label fw-semibold">
+                                Imagem da comunidade
+                            </label>
+
+                            <input
+                                type="file"
+                                name="imagem"
+                                class="form-control"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            >
+
+                            <div class="form-text">
+                                JPG, PNG ou WEBP.
+                            </div>
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            <i class="bi bi-check2 me-2"></i>
+                            Guardar alterações
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-7">
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center gap-3">
+                    <strong>
+                        Membros
+                    </strong>
+
+                    <span class="badge bg-light text-dark border">
+                        {{ membros|length }}
+                    </span>
+                </div>
+
+                <div class="list-group list-group-flush">
+
+                    {% for membro in membros %}
+
+                    <div class="list-group-item p-3">
+
+                        <div class="d-flex align-items-center justify-content-between gap-3">
+
+                            <div class="d-flex align-items-center gap-3 min-w-0">
+
+                                <div class="member-avatar flex-shrink-0">
+                                    {{ (
+                                        membro.utilizador.nome[:1]
+                                        if membro.utilizador and membro.utilizador.nome
+                                        else '?'
+                                    )|upper }}
+                                </div>
+
+                                <div class="min-w-0">
+
+                                    <div class="fw-semibold text-truncate">
+                                        {{ membro.utilizador.nome if membro.utilizador else 'Utilizador' }}
+                                        {% if membro.utilizador and membro.utilizador.apelido %}
+                                            {{ membro.utilizador.apelido }}
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="small text-muted">
+                                        {{ membro.papel|title }}
+
+                                        {% if membro.utilizador and membro.utilizador.perfil %}
+                                            · {{ membro.utilizador.perfil.nome }}
+                                        {% endif %}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            {% if membro.utilizador_id == grupo.criado_por_id %}
+
+                            <span class="badge bg-primary-subtle text-primary-emphasis">
+                                Criador
+                            </span>
+
+                            {% else %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'mensagens.grupo_remover_membro',
+                                    grupo_id=grupo.id,
+                                    membro_id=membro.id
+                                ) }}"
+                                class="m-0"
+                            >
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Remover este membro da comunidade?');"
+                                >
+                                    <i class="bi bi-person-dash me-1"></i>
+                                    Remover
+                                </button>
+                            </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="p-4 text-center text-muted">
+                        Nenhum membro ativo.
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+                    <strong>
+                        Adicionar membro
+                    </strong>
+                </div>
+
+                <div class="card-body p-4">
+
+                    {% if candidatos %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'mensagens.grupo_adicionar_membro',
+                            grupo_id=grupo.id
+                        ) }}"
+                    >
+
+                        <div class="row g-2">
+
+                            <div class="col-md">
+
+                                <select
+                                    name="utilizador_id"
+                                    class="form-select"
+                                    required
+                                >
+                                    <option value="">
+                                        Selecione um utilizador...
+                                    </option>
+
+                                    {% for utilizador in candidatos %}
+
+                                    <option value="{{ utilizador.id }}">
+                                        {{ utilizador.nome }}
+                                        {% if utilizador.apelido %}
+                                            {{ utilizador.apelido }}
+                                        {% endif %}
+                                        ·
+                                        {{ utilizador.perfil.nome if utilizador.perfil else 'Utilizador' }}
+                                    </option>
+
+                                    {% endfor %}
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-auto">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-primary w-100"
+                                >
+                                    <i class="bi bi-person-plus me-2"></i>
+                                    Adicionar
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                    {% else %}
+
+                    <div class="text-muted">
+                        Todos os utilizadores ativos desta escola já pertencem à comunidade.
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+    .community-edit-avatar {
+        width: 104px;
+        height: 104px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #e7f0ff;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+
+    .community-edit-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .member-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #eef5ff;
+        color: #0d6efd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+
+    .min-w-0 {
+        min-width: 0;
+    }
+</style>
+
+{% endblock %}

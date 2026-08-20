@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block titulo %}Encerramento Académico{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Encerramento do Ano Letivo
+            </h1>
+
+            <div class="text-muted">
+                Resultado final, conclusão da matrícula e preparação da transição.
+            </div>
+        </div>
+
+        <a
+            href="{{ url_for('academico.nucleo_pauta_anual') }}"
+            class="btn btn-outline-secondary"
+        >
+            <i class="bi bi-table me-2"></i>
+            Pauta Anual
+        </a>
+    </div>
+
+
+    <div class="alert alert-info">
+        <i class="bi bi-shield-check me-2"></i>
+        O encerramento é definitivo para a matrícula atual.
+        Alunos em <strong>Recurso</strong> não podem ser encerrados
+        até existir resultado final do recurso.
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <strong>Selecionar matrícula</strong>
+        </div>
+
+        <div class="card-body">
+
+            <form method="GET" class="row g-3 align-items-end">
+
+                <div class="col-lg-10">
+                    <label class="form-label">
+                        Matrícula ativa *
+                    </label>
+
+                    <select
+                        name="matricula_id"
+                        class="form-select"
+                        required
+                    >
+                        <option value="">
+                            Selecione...
+                        </option>
+
+                        {% for matricula in matriculas %}
+                        <option
+                            value="{{ matricula.id }}"
+                            {% if matricula_selecionada and matricula_selecionada.id == matricula.id %}selected{% endif %}
+                        >
+                            {{ matricula.aluno.nome_completo }}
+                            — {{ matricula.ano_letivo.nome if matricula.ano_letivo else '' }}
+                            — {{ matricula.classe.nome if matricula.classe else '' }}
+                            {% if matricula.turma %}
+                            — {{ matricula.turma.nome }}
+                            {% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <button
+                        class="btn btn-outline-primary w-100"
+                    >
+                        Analisar
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    {% if analise %}
+
+        {% if analise.sucesso %}
+
+            {% if analise.ja_encerrado %}
+
+            <div class="alert alert-success">
+                Esta matrícula já foi encerrada academicamente.
+            </div>
+
+            {% else %}
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Resultado anual apurado</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">Aluno</div>
+                            <div class="fw-bold">
+                                {{ analise.matricula.aluno.nome_completo }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="small text-muted">Classe</div>
+                            <div class="fw-bold">
+                                {{ analise.matricula.classe.nome }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="small text-muted">Turma</div>
+                            <div class="fw-bold">
+                                {{ analise.matricula.turma.nome if analise.matricula.turma else '—' }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Resultado Final
+                            </div>
+
+                            {% if analise.resultado_final == "aprovado" %}
+                            <span class="badge bg-success fs-6">
+                                APROVADO
+                            </span>
+
+                            {% elif analise.resultado_final == "reprovado" %}
+                            <span class="badge bg-danger fs-6">
+                                REPROVADO
+                            </span>
+
+                            {% elif analise.resultado_final == "recurso" %}
+                            <span class="badge bg-warning text-dark fs-6">
+                                RECURSO
+                            </span>
+
+                            {% elif analise.resultado_final == "transita_pendente" %}
+                            <span class="badge bg-primary fs-6">
+                                TRANSITA COM PENDÊNCIA
+                            </span>
+
+                            {% else %}
+                            <span class="badge bg-secondary fs-6">
+                                {{ analise.resultado_final|upper }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Destino académico
+                            </div>
+                            <div class="fw-bold">
+                                {% if analise.destino_academico == "promovido" %}
+                                    <span class="badge bg-success">PROMOVIDO</span>
+                                {% elif analise.destino_academico == "repetente" %}
+                                    <span class="badge bg-danger">REPETENTE</span>
+                                {% elif analise.destino_academico == "concluinte" %}
+                                    <span class="badge bg-primary">CONCLUINTE</span>
+                                {% elif analise.destino_academico in ["aguardando_ano", "aguardando_oferta"] %}
+                                    <span class="badge bg-warning text-dark">AGUARDANDO CONFIGURAÇÃO</span>
+                                {% elif analise.destino_academico == "destino_ambiguo" %}
+                                    <span class="badge bg-warning text-dark">DESTINO A DEFINIR</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ analise.destino_academico|upper }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Próximo ano letivo
+                            </div>
+                            <div class="fw-semibold">
+                                {{ analise.proximo_ano.nome if analise.proximo_ano else "Não configurado" }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="small text-muted">
+                                Classe de destino
+                            </div>
+                            <div class="fw-semibold">
+                                {{ analise.proxima_classe.nome if analise.proxima_classe else "Não aplicável" }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {% if analise.destino_mensagem %}
+                    <div class="alert alert-light border mt-4 mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        {{ analise.destino_mensagem }}
+                    </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            {% if analise.resultado_final != "recurso" %}
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+                    <strong>Confirmar encerramento</strong>
+                </div>
+
+                <div class="card-body">
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'academico.nucleo_encerrar_matricula_academica',
+                            matricula_id=analise.matricula.id
+                        ) }}"
+                    >
+
+                        {% if analise.destino_academico != "concluinte" %}
+                        <div class="form-check mb-3">
+
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                value="1"
+                                name="preparar_proxima_matricula"
+                                id="prepararProxima"
+                                {% if analise.destino_academico not in ["promovido", "repetente"] %}disabled{% endif %}
+                            >
+
+                            <label
+                                class="form-check-label"
+                                for="prepararProxima"
+                            >
+                                Preparar automaticamente a matrícula
+                                no próximo ano letivo
+                            </label>
+
+                            <div class="form-text">
+                                {% if analise.destino_academico in ["promovido", "repetente"] %}
+                                    O financeiro não será gerado automaticamente.
+                                    A nova matrícula ficará disponível para configuração
+                                    e posterior sincronização financeira.
+                                {% else %}
+                                    A preparação automática será liberada quando o próximo
+                                    destino académico estiver completamente configurado.
+                                {% endif %}
+                            </div>
+
+                        </div>
+                        {% else %}
+                        <div class="alert alert-success">
+                            <strong>Aluno concluinte.</strong> Não será criada matrícula para uma classe seguinte.
+                        </div>
+                        {% endif %}
+
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Observações
+                            </label>
+
+                            <textarea
+                                name="observacoes"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Opcional"
+                            ></textarea>
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="btn btn-danger"
+                            onclick="return confirm(
+                                'Confirmar o encerramento académico desta matrícula?'
+                            );"
+                        >
+                            <i class="bi bi-lock me-2"></i>
+                            Encerrar ano letivo do aluno
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-warning">
+                O aluno encontra-se em <strong>Recurso</strong>.
+                O encerramento definitivo ficará disponível
+                somente depois do resultado do recurso.
+            </div>
+
+            {% endif %}
+
+            {% endif %}
+
+        {% else %}
+
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            {{ analise.mensagem }}
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

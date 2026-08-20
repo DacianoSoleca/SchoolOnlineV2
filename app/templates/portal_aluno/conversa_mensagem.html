@@ -1,0 +1,145 @@
+{% extends "portal_aluno/base.html" %}
+
+{% block titulo %}
+{{ conversa.assunto }}
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+    <div>
+
+        <a
+            href="{{ url_for('portal_aluno.mensagens_portal') }}"
+            class="text-decoration-none small"
+        >
+            <i class="bi bi-arrow-left me-1"></i>
+            Mensagens
+        </a>
+
+        <h1 class="h3 fw-bold mt-2 mb-1">
+            {{ conversa.assunto }}
+        </h1>
+
+        <div class="text-muted">
+            Conversa com {{ conversa.outro_nome }}
+        </div>
+
+    </div>
+
+    <form
+        method="POST"
+        action="{{ url_for(
+            'portal_aluno.arquivar_mensagem_portal',
+            conversa_id=conversa.conversa_id
+        ) }}"
+    >
+        <button
+            type="submit"
+            class="btn btn-outline-secondary"
+            onclick="return confirm('Arquivar esta conversa?');"
+        >
+            <i class="bi bi-archive me-2"></i>
+            Arquivar
+        </button>
+    </form>
+
+</div>
+
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        {% for mensagem in conversa.mensagens %}
+
+        {% set minha = mensagem.remetente_id == current_user.id %}
+
+        <div class="d-flex {% if minha %}justify-content-end{% endif %} mb-3">
+
+            <div
+                class="
+                    border
+                    rounded-3
+                    p-3
+                    {% if minha %}
+                        bg-primary-subtle
+                    {% else %}
+                        bg-light
+                    {% endif %}
+                "
+                style="max-width: 82%;"
+            >
+
+                <div class="small fw-semibold mb-1">
+                    {% if minha %}
+                        Eu
+                    {% else %}
+                        {{ conversa.outro_nome }}
+                    {% endif %}
+                </div>
+
+                <div style="white-space: pre-line;">
+                    {{ mensagem.conteudo }}
+                </div>
+
+                <div class="small text-muted mt-2">
+                    {% if mensagem.criada_em %}
+                        {{ mensagem.criada_em.strftime("%d/%m/%Y %H:%M") }}
+                    {% endif %}
+
+                    {% if minha and mensagem.lida_em %}
+                        · Lida
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-body p-4">
+
+        <form
+            method="POST"
+            action="{{ url_for(
+                'portal_aluno.responder_mensagem_portal',
+                conversa_id=conversa.conversa_id
+            ) }}"
+        >
+
+            <label class="form-label fw-semibold">
+                Responder
+            </label>
+
+            <textarea
+                name="conteudo"
+                rows="4"
+                class="form-control mb-3"
+                required
+            ></textarea>
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-reply me-2"></i>
+                Enviar resposta
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block titulo %}Contas a Receber{% endblock %}
+
+{% block conteudo %}
+
+<div class="container-fluid px-4 py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">
+                Contas a Receber
+            </h1>
+            <div class="text-muted">
+                Cobranças escolares, saldos, vencimentos e inadimplência.
+            </div>
+        </div>
+
+        <a
+            href="{{ url_for('financeiro_escolar.dashboard') }}"
+            class="btn btn-outline-primary"
+        >
+            <i class="bi bi-speedometer2 me-2"></i>
+            Dashboard
+        </a>
+    </div>
+
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-muted">A receber</div>
+                    <div class="h5 fw-bold mb-0">
+                        {{ "{:,.2f}".format(resumo.total_a_receber) }} Kz
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-muted">Vencido</div>
+                    <div class="h5 fw-bold text-danger mb-0">
+                        {{ "{:,.2f}".format(resumo.total_vencido) }} Kz
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="small text-muted">Recebido</div>
+                    <div class="h5 fw-bold text-success mb-0">
+                        {{ "{:,.2f}".format(resumo.total_recebido) }} Kz
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="GET" class="row g-3 align-items-end">
+
+                <div class="col-lg-4">
+                    <label class="form-label">
+                        Pesquisar
+                    </label>
+                    <input
+                        type="search"
+                        name="q"
+                        class="form-control"
+                        value="{{ filtros.q }}"
+                        placeholder="Aluno, cobrança, referência ou serviço"
+                    >
+                </div>
+
+                <div class="col-md-4 col-lg-2">
+                    <label class="form-label">
+                        Estado
+                    </label>
+                    <select name="estado" class="form-select">
+                        <option value="">Todos</option>
+                        {% for valor, titulo in [
+                            ("pendente", "Pendente"),
+                            ("parcial", "Parcial"),
+                            ("paga", "Paga"),
+                            ("isenta", "Isenta"),
+                            ("cancelada", "Cancelada")
+                        ] %}
+                        <option
+                            value="{{ valor }}"
+                            {% if filtros.estado == valor %}selected{% endif %}
+                        >
+                            {{ titulo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4 col-lg-2">
+                    <label class="form-label">
+                        Competência
+                    </label>
+                    <input
+                        type="month"
+                        name="competencia"
+                        class="form-control"
+                        value="{{ filtros.competencia }}"
+                    >
+                </div>
+
+                <div class="col-md-4 col-lg-2">
+                    <div class="form-check mb-2">
+                        <input
+                            type="checkbox"
+                            class="form-check-input"
+                            id="apenasVencidas"
+                            name="vencidas"
+                            value="1"
+                            {% if filtros.vencidas %}checked{% endif %}
+                        >
+                        <label
+                            for="apenasVencidas"
+                            class="form-check-label"
+                        >
+                            Só vencidas
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-lg-2">
+                    <button class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>
+                        Filtrar
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Aluno</th>
+                        <th>Cobrança</th>
+                        <th>Serviço</th>
+                        <th>Emissão</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end">Pago</th>
+                        <th class="text-end">Saldo</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Atraso</th>
+                        <th class="text-end pe-4">Ação</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in contas %}
+
+                    {% set cobranca = item.cobranca %}
+
+                    <tr>
+
+                        <td class="ps-4">
+                            <div class="fw-semibold">
+                                {{ item.aluno.nome_completo if item.aluno else "Aluno #" ~ cobranca.aluno_id }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <code>{{ cobranca.codigo }}</code>
+                        </td>
+
+                        <td>
+                            {{ cobranca.servico_nome }}
+                        </td>
+
+                        <td>
+                            {{ cobranca.data_emissao.strftime("%d/%m/%Y") if cobranca.data_emissao else "—" }}
+                        </td>
+
+                        <td class="text-end">
+                            {{ "{:,.2f}".format(cobranca.valor_total or 0) }}
+                        </td>
+
+                        <td class="text-end text-success">
+                            {{ "{:,.2f}".format(cobranca.valor_pago or 0) }}
+                        </td>
+
+                        <td class="text-end fw-bold">
+                            {{ "{:,.2f}".format(cobranca.saldo or 0) }}
+                        </td>
+
+                        <td class="text-center">
+
+                            {% if cobranca.estado == "paga" %}
+                            <span class="badge bg-success">Paga</span>
+
+                            {% elif cobranca.estado == "parcial" %}
+                            <span class="badge bg-warning text-dark">Parcial</span>
+
+                            {% elif cobranca.estado == "cancelada" %}
+                            <span class="badge bg-secondary">Cancelada</span>
+
+                            {% elif cobranca.estado == "isenta" %}
+                            <span class="badge bg-info text-dark">Isenta</span>
+
+                            {% else %}
+                            <span class="badge bg-primary">Pendente</span>
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-center">
+
+                            {% if item.parcelas_vencidas > 0 %}
+                            <div class="text-danger fw-semibold">
+                                {{ item.parcelas_vencidas }} parcela(s)
+                            </div>
+                            <div class="small text-muted">
+                                {{ item.dias_atraso }} dia(s)
+                            </div>
+                            {% else %}
+                            <span class="text-muted">—</span>
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-end pe-4">
+
+                            <a
+    href="{{ url_for(
+        'financeiro_escolar.cobranca',
+        cobranca_id=cobranca.id
+    ) }}"
+    class="btn btn-sm btn-outline-primary"
+>
+    Abrir
+</a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td
+                            colspan="10"
+                            class="text-center text-muted py-5"
+                        >
+                            Nenhuma cobrança encontrada para os filtros informados.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
